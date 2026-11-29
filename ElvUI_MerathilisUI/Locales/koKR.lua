@@ -222,6 +222,22 @@ L["After joining a Group Finder group for a current season dungeon, a small wind
 L["You have not learned this teleport yet."] = true
 L["Don't show again"] = true
 L["Turns the Teleport Prompt off. You can turn it back on in the MerathilisUI options."] = true
+L["Bulk Buy"] = true
+L["Shift-click on a vendor item opens a window to buy any amount, also more than one stack. It shows the total cost and how much fits in your bags, and asks before expensive purchases or ones paid with items or currencies."] = true
+L["Bulk Buy stopped after %d of %d."] = true
+L["Buy %d x %s for %s?"] = true
+L["This purchase is not refundable."] = true
+L["Total:"] = true
+L["Amount:"] = true
+L["+1 Stack"] = true
+L["Max"] = true
+L["Buy"] = true
+L["You can buy"] = true
+L["Fits in your bags"] = true
+L["You can afford"] = true
+L["Vendor has"] = true
+L["Goes to"] = true
+L["Room in partial stacks"] = true
 L["Adds a button to the trainer that learns everything available you can afford."] =
 	"구매 가능한 기술을 한 번에 모두 배우는 버튼을 훈련사 창에 추가합니다."
 L["Learns %d available entries for %s."] = "배울 수 있는 %d개 항목을 %s에 배웠습니다."

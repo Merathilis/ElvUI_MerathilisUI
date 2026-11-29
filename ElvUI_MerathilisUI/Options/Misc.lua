@@ -284,6 +284,24 @@ module:AddOptions(function()
 					}),
 				},
 			}, "enable"),
+			bulkBuy = module.ModuleCard("miscBulkBuy", {
+				order = 49,
+				name = F.NewFeatureText(L["Bulk Buy"]),
+				get = function(info)
+					return E.db.mui.misc.bulkBuy[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.bulkBuy[info[#info]] = value
+					MI:BulkBuy()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = L["Enable"],
+						desc = L["Shift-click on a vendor item opens a window to buy any amount, also more than one stack. It shows the total cost and how much fits in your bags, and asks before expensive purchases or ones paid with items or currencies."],
+					}),
+				},
+			}, "enable"),
 			copyMog = module.ModuleCard("miscCopyMog", {
 				order = 50,
 				name = L["Copy Transmog"],

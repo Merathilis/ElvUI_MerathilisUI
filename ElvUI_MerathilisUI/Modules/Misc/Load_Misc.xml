@@ -6,6 +6,7 @@
 	<Script file="AuctionEnhanced.lua"/>
 	<Script file="AuctionFavorites.lua"/>
 	<Script file="AutoCombatLog.lua"/>
+	<Script file="BulkBuy.lua"/>
 	<Script file="ColorModifiers.lua"/>
 	<Script file="CopyMog.lua"/>
 	<Script file="DialogKeys.lua"/>

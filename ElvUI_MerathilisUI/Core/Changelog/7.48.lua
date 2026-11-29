@@ -13,6 +13,7 @@ MER.Changelog[748] = {
 		"[Auction Favorites]: Shares your auction house favorites between all characters of the account. Optionally keeps the current season's flasks, potions, gems and weapon oils as favorites, and can clear out the consumables of older expansions.",
 		"[Group Finder]: Region Flags option shows the leader's country flag instead of the region tag (NA, DE, FR, ...). Off by default.",
 		"[Teleport Prompt]: After joining a Group Finder group for a current season dungeon, a small window offers the dungeon's teleport with one click. It hides when you enter the dungeon, leave the group or enter combat. Can be moved with the ElvUI movers.",
+		"[Bulk Buy]: Shift-click on a vendor item opens a window to buy any amount, also more than one stack, with +1 Stack and Max buttons, the total cost and how much fits in your bags. Expensive purchases and ones paid with items or currencies ask first.",
 	},
 	IMPROVEMENTS = {},
 }

@@ -41393,6 +41393,9 @@ read_globals = {
 	},
 	Enum = {
 		fields = {
+			InputDeviceInterfaceType = { -- WoW Forever (C_InputInterfaceStyle, verified against wow-ui-source forever)
+				fields = { "Gamepad" },
+			},
 			AccountCurrencyTransferResult = {
 				fields = {
 					"InvalidCurrency",

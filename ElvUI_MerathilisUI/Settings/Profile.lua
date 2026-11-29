@@ -418,6 +418,9 @@ P.misc = {
 	teleportPrompt = {
 		enable = true,
 	},
+	bulkBuy = {
+		enable = true,
+	},
 	singingSockets = {
 		enable = true,
 	},
