@@ -1484,6 +1484,7 @@ P.buffReminder = {
 	raidBuffs = {
 		enable = true,
 		-- spirit: Divine Spirit, WoW Forever only
+		-- shadowprot: Shadow Protection, WoW Forever only, opt-in (absent = off)
 		enabled = { motw = true, bshout = true, fort = true, ai = true, bronze = true, sky = true, spirit = true },
 		fromGroup = false, -- also remind of buffs a groupmate provides and you lack
 	},

@@ -282,6 +282,16 @@ if E.Forever then
 			benefit = "intellect",
 			talent = true,
 		},
+		-- Opt-in (no profile default). Only these apply the resistance, the
+		-- same-named potions are absorbs.
+		{
+			key = "shadowprot",
+			class = "PRIEST",
+			name = "Shadow Protection",
+			castSpell = 976,
+			single = { 976, 10957, 10958 },
+			buffIDs = { 976, 10957, 10958, 27683 },
+		},
 	}
 end
 
