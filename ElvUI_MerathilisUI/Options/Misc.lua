@@ -265,6 +265,25 @@ module:AddOptions(function()
 					},
 				},
 			}, "enable"),
+			teleportPrompt = module.ModuleCard("miscTeleportPrompt", {
+				order = 48,
+				name = F.NewFeatureText(L["Teleport Prompt"]),
+				hidden = E.Forever,
+				get = function(info)
+					return E.db.mui.misc.teleportPrompt[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.teleportPrompt[info[#info]] = value
+					MI:TeleportPrompt()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = L["Enable"],
+						desc = L["After joining a Group Finder group for a current season dungeon, a small window offers the dungeon's teleport with one click. It hides when you enter the dungeon, leave the group or enter combat."],
+					}),
+				},
+			}, "enable"),
 			copyMog = module.ModuleCard("miscCopyMog", {
 				order = 50,
 				name = L["Copy Transmog"],

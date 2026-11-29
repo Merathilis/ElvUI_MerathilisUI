@@ -4,12 +4,13 @@ local WS = W:GetModule("Skins")
 
 local _G = _G
 local format, ipairs, pairs, pcall, type = format, ipairs, pairs, pcall, type
-local sort, tinsert, wipe = table.sort, table.insert, wipe
+local sort, strlower, tinsert, wipe = table.sort, strlower, table.insert, wipe
 local ceil, floor, random = math.ceil, math.floor, math.random
 local time = time
 
 local CreateFrame = CreateFrame
 local GetBindLocation = GetBindLocation
+local GetLFGDungeonInfo = GetLFGDungeonInfo
 local GetTime = GetTime
 local SecondsToTime = SecondsToTime
 local UnitGUID = UnitGUID
@@ -33,17 +34,19 @@ local PortalFlyout = F.PortalFlyout
 
 -------------------------------------------------------------------------------
 -- Current Mythic+ season portals. Update this list once per season -- spellID
--- is the teleport spell, short is the abbreviated flyout button label.
+-- is the teleport spell, short is the abbreviated flyout button label,
+-- dungeonID the LFG dungeon (GetLFGDungeonInfo), which gives the dungeon's
+-- instance map and its name in the client language.
 -------------------------------------------------------------------------------
 local SEASON_PORTALS = {
-	{ spellID = 1286801, short = "BV" }, -- The Blinding Vale
-	{ spellID = 1286804, short = "VA" }, -- Voidscar Arena
-	{ spellID = 1286807, short = "DoN" }, -- Den of Nalorakk
-	{ spellID = 1286809, short = "MR" }, -- Murder Row
-	{ spellID = 1286812, short = "AoF" }, -- Altar of Fangs
-	{ spellID = 393256, short = "RLP" }, -- Ruby Life Pools
-	{ spellID = 1286828, short = "ToS" }, -- Temple of Sethraliss
-	{ spellID = 1286831, short = "KR" }, -- Kings' Rest
+	{ spellID = 1286801, short = "BV", dungeonID = 3102 }, -- The Blinding Vale
+	{ spellID = 1286804, short = "VA", dungeonID = 3106 }, -- Voidscar Arena
+	{ spellID = 1286807, short = "DoN", dungeonID = 3051 }, -- Den of Nalorakk
+	{ spellID = 1286809, short = "MR", dungeonID = 3090 }, -- Murder Row
+	{ spellID = 1286812, short = "AoF", dungeonID = 3191 }, -- Altar of Fangs
+	{ spellID = 393256, short = "RLP", dungeonID = 2361 }, -- Ruby Life Pools
+	{ spellID = 1286828, short = "ToS", dungeonID = 1694 }, -- Temple of Sethraliss
+	{ spellID = 1286831, short = "KR", dungeonID = 1785 }, -- Kings' Rest
 }
 
 -- Class and race travel spells plus travel items, in a row below the portals
@@ -723,6 +726,90 @@ end
 -- Data access for other features that offer the same teleports (Quick Grid)
 function PortalFlyout.GetSeasonPortals()
 	return SEASON_PORTALS
+end
+
+-- Cooldown swipe of a teleport spell, secret-safe (see SetSpellCooldown)
+PortalFlyout.SetSpellCooldown = SetSpellCooldown
+
+-------------------------------------------------------------------------------
+-- Season dungeon -> teleport spell, by instance map ID (GetInstanceInfo's 8th
+-- return, a Group Finder activity's mapID) or by the dungeon's name in the
+-- client language. Built from GetLFGDungeonInfo and the challenge map table,
+-- whose data can still be uncached right after login, so the tables are
+-- rebuilt on a miss until every season dungeon is known.
+-------------------------------------------------------------------------------
+local teleportByMap, teleportByName = {}, {}
+local teleportTablesComplete = false
+
+local function NormalizeDungeonName(name)
+	-- "Skyreach (Mythic Keystone)" -> "skyreach"
+	return (strlower(name):gsub("%s*%b()%s*$", ""))
+end
+
+local function RebuildTeleportTables()
+	local complete = true
+
+	for _, entry in ipairs(SEASON_PORTALS) do
+		local name, mapID
+		if entry.dungeonID then
+			local ok, dungeonName, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, lfgMapID =
+				pcall(GetLFGDungeonInfo, entry.dungeonID)
+			if ok then
+				name, mapID = dungeonName, lfgMapID
+			end
+		end
+
+		if type(name) == "string" and name ~= "" and not E:IsSecretValue(name) then
+			teleportByName[NormalizeDungeonName(name)] = entry.spellID
+		else
+			complete = false
+		end
+
+		if type(mapID) == "number" and mapID > 0 and not E:IsSecretValue(mapID) then
+			teleportByMap[mapID] = entry.spellID
+		end
+	end
+
+	-- The challenge map table names every M+ dungeon with its instance map, which
+	-- covers a season dungeon whose LFG entry has no map
+	local maps = C_ChallengeMode and C_ChallengeMode.GetMapTable and C_ChallengeMode.GetMapTable()
+	if type(maps) == "table" then
+		for _, challengeMapID in ipairs(maps) do
+			local name, _, _, _, _, mapID = C_ChallengeMode.GetMapUIInfo(challengeMapID)
+			local spellID = type(name) == "string" and teleportByName[NormalizeDungeonName(name)]
+			if spellID and type(mapID) == "number" then
+				teleportByMap[mapID] = spellID
+			end
+		end
+	end
+
+	teleportTablesComplete = complete
+end
+
+local function LookupTeleport(tbl, key)
+	local spellID = tbl[key]
+	if not spellID and not teleportTablesComplete then
+		RebuildTeleportTables()
+		spellID = tbl[key]
+	end
+	return spellID
+end
+
+-- Teleport spell of a season dungeon by its instance map ID, or nil
+function PortalFlyout.GetTeleportForMap(mapID)
+	if type(mapID) ~= "number" or E:IsSecretValue(mapID) then
+		return nil
+	end
+	return LookupTeleport(teleportByMap, mapID)
+end
+
+-- Teleport spell of a season dungeon by its name in the client language (a
+-- trailing "(...)" difficulty suffix is ignored), or nil
+function PortalFlyout.GetTeleportForName(name)
+	if type(name) ~= "string" or E:IsSecretValue(name) then
+		return nil
+	end
+	return LookupTeleport(teleportByName, NormalizeDungeonName(name))
 end
 
 -- type ("spell"/"item"), id and icon of the hearthstone slot, see ResolveHearthSlot

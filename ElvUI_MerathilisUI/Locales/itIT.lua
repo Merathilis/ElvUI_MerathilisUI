@@ -197,6 +197,11 @@ L["The number keys 1-0, on the top row or the numpad, pick the numbered choices.
 L["Confirm Popups"] = true
 L["The dialog key also presses Yes on the popup that asks before abandoning a quest."] = true
 L["Immersion is loaded: in its window the number keys pick Immersion's choices and quest rewards, while Immersion's own accept key answers the window instead of the Dialog Key."] = true
+L["Teleport Prompt"] = true
+L["After joining a Group Finder group for a current season dungeon, a small window offers the dungeon's teleport with one click. It hides when you enter the dungeon, leave the group or enter combat."] = true
+L["You have not learned this teleport yet."] = true
+L["Don't show again"] = true
+L["Turns the Teleport Prompt off. You can turn it back on in the MerathilisUI options."] = true
 L["Adds a button to the trainer that learns everything available you can afford."] = true
 L["Learns %d available entries for %s."] = true
 L["Nothing to learn that you can afford."] = true

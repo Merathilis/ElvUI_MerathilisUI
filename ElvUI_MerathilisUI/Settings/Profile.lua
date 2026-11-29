@@ -415,6 +415,9 @@ P.misc = {
 		numbers = true,
 		popups = false,
 	},
+	teleportPrompt = {
+		enable = true,
+	},
 	singingSockets = {
 		enable = true,
 	},
