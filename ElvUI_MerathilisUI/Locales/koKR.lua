@@ -2070,6 +2070,7 @@ L["Interrupt on Cooldown"] = "차단기 재사용 대기 중"
 -- Castbar Shield
 L["Castbar Shield"] = "시전 바 방패"
 L["Shows a shield icon on the castbar of hostile units while their cast can't be interrupted."] =
+	"적대적 유닛의 시전이 차단 불가인 동안 시전 바에 방패 아이콘을 표시합니다."
 
 -- Important Cast Glow
 L["Important Cast Glow"] = true
@@ -2085,7 +2086,6 @@ L["Shake"] = true
 L["The castbar shakes briefly. Only visible while ElvUI's Time To Hold keeps the bar shown."] = true
 L["Show Interrupter"] = true
 L["Adds who interrupted the cast to the castbar text, like ElvUI's nameplates do. Needs a Time To Hold above 0 in ElvUI's castbar settings."] = true
-	"적대적 유닛의 시전이 차단 불가인 동안 시전 바에 방패 아이콘을 표시합니다."
 
 -- Portraits
 L["Portraits"] = "초상화"
