@@ -779,6 +779,11 @@ module:AddOptions(function()
 					end, function()
 						MNP:UpdateImportantCast()
 					end, module.RequirementsDisabled(I.Requirements.NamePlates), "nameplates"),
+					interruptFlash = module.InterruptFlashOptions(4.8, function()
+						return E.db.mui.nameplates.interruptFlash
+					end, function()
+						MNP:UpdateInterruptFlash()
+					end, module.RequirementsDisabled(I.Requirements.NamePlates), "nameplates"),
 					castTarget = {
 						order = 5,
 						type = "group",

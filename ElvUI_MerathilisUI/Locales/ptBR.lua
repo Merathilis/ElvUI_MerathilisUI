@@ -1852,6 +1852,15 @@ L["Puts Blizzard's important cast glow around the castbar of hostile units while
 L["The glow fades in and out while the cast lasts."] = true
 L["Tints the glow instead of using Blizzard's own colors."] = true
 
+-- Interrupt Flash
+L["Interrupt Flash"] = true
+L["Plays Blizzard's interrupt effects when a cast gets interrupted: a red glow around the castbar that fades out, and a short shake of the bar."] = true
+L["A red glow around the castbar that fades out over a second."] = true
+L["Shake"] = true
+L["The castbar shakes briefly. Only visible while ElvUI's Time To Hold keeps the bar shown."] = true
+L["Show Interrupter"] = true
+L["Adds who interrupted the cast to the castbar text, like ElvUI's nameplates do. Needs a Time To Hold above 0 in ElvUI's castbar settings."] = true
+
 -- Portraits
 L["Portraits"] = true
 L["Shows a portrait next to the unitframes, cut to a shape and framed by a ring in the unit's color."] = true

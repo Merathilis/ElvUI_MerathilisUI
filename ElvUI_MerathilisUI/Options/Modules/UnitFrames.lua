@@ -277,6 +277,53 @@ module:AddOptions(function()
 							},
 						}
 					),
+					interruptFlash = module.InterruptFlashOptions(
+						12.8,
+						function()
+							return E.db.mui.unitframes.interruptFlash
+						end,
+						function()
+							MUF:UpdateInterruptFlash()
+						end,
+						UnitFramesDisabled,
+						"unitframes",
+						{
+							interrupter = {
+								order = 5,
+								type = "toggle",
+								name = L["Show Interrupter"],
+								desc = L["Adds who interrupted the cast to the castbar text, like ElvUI's nameplates do. Needs a Time To Hold above 0 in ElvUI's castbar settings."],
+							},
+							interrupterClassColor = {
+								order = 6,
+								type = "toggle",
+								name = L["Class Color"],
+								disabled = function()
+									local db = E.db.mui.unitframes.interruptFlash
+									return UnitFramesDisabled() or not db.enable or not db.interrupter
+								end,
+							},
+							units = {
+								order = 7,
+								type = "multiselect",
+								name = L["Units"],
+								values = {
+									player = L["Player"],
+									target = L["Target"],
+									focus = L["Focus"],
+									boss = L["Boss"],
+									arena = L["Arena"],
+								},
+								get = function(_, key)
+									return E.db.mui.unitframes.interruptFlash.units[key]
+								end,
+								set = function(_, key, value)
+									E.db.mui.unitframes.interruptFlash.units[key] = value
+									MUF:UpdateInterruptFlash()
+								end,
+							},
+						}
+					),
 					executeLine = module.ExecuteLineOptions(
 						13,
 						function()

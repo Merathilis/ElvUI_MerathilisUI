@@ -1168,6 +1168,11 @@ P.nameplates = {
 		tick = true,
 		tickColor = { r = 1, g = 1, b = 1 },
 	},
+	interruptFlash = {
+		enable = true,
+		glow = true,
+		shake = true,
+	},
 	importantCast = {
 		enable = true,
 		pulse = true,
@@ -1278,6 +1283,20 @@ P.unitframes = {
 			raid = true,
 			tank = true,
 			assist = true,
+			arena = true,
+		},
+	},
+	interruptFlash = {
+		enable = true,
+		glow = true,
+		shake = true,
+		interrupter = true,
+		interrupterClassColor = true,
+		units = {
+			player = true,
+			target = true,
+			focus = true,
+			boss = true,
 			arena = true,
 		},
 	},

@@ -74,6 +74,8 @@ function module:Initialize()
 	module:CastbarShield()
 	-- Important Cast Glow
 	module:ImportantCast()
+	-- Interrupt Flash
+	module:InterruptFlash()
 	-- Execute Line
 	module:ExecuteLine()
 	-- Resting Indicator
@@ -95,6 +97,7 @@ function module:ProfileUpdate()
 	module:UpdatePingIndicators()
 	module:UpdateCastbarShield()
 	module:UpdateImportantCast()
+	module:UpdateInterruptFlash()
 	module:UpdateExecuteLines()
 	module:UpdateRestingIndicator()
 	module:UpdateRoundedCorners()

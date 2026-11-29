@@ -1644,6 +1644,15 @@ L["Puts Blizzard's important cast glow around the castbar of hostile units while
 L["The glow fades in and out while the cast lasts."] = "Das Leuchten wird während des Zaubers ein- und ausgeblendet."
 L["Tints the glow instead of using Blizzard's own colors."] = "Färbt das Leuchten ein, statt Blizzards eigene Farben zu verwenden."
 
+-- Interrupt Flash
+L["Interrupt Flash"] = "Unterbrechungs-Blitz"
+L["Plays Blizzard's interrupt effects when a cast gets interrupted: a red glow around the castbar that fades out, and a short shake of the bar."] = "Spielt Blizzards Unterbrechungs-Effekte ab, wenn ein Zauber unterbrochen wird: ein rotes Leuchten um die Zauberleiste, das ausblendet, und ein kurzes Wackeln der Leiste."
+L["A red glow around the castbar that fades out over a second."] = "Ein rotes Leuchten um die Zauberleiste, das innerhalb einer Sekunde ausblendet."
+L["Shake"] = "Wackeln"
+L["The castbar shakes briefly. Only visible while ElvUI's Time To Hold keeps the bar shown."] = "Die Zauberleiste wackelt kurz. Nur sichtbar, solange ElvUIs Haltezeit die Leiste anzeigt."
+L["Show Interrupter"] = "Unterbrecher anzeigen"
+L["Adds who interrupted the cast to the castbar text, like ElvUI's nameplates do. Needs a Time To Hold above 0 in ElvUI's castbar settings."] = "Ergänzt den Text der Zauberleiste um den Unterbrecher, wie es ElvUIs Namensplaketten tun. Benötigt eine Haltezeit über 0 in ElvUIs Zauberleisten-Einstellungen."
+
 -- Portraits
 L["Portraits"] = "Portraits"
 L["Shows a portrait next to the unitframes, cut to a shape and framed by a ring in the unit's color."] = "Zeigt ein Portrait neben den Einheitenfenstern, in eine Form geschnitten und von einem Ring in der Farbe der Einheit umrahmt."

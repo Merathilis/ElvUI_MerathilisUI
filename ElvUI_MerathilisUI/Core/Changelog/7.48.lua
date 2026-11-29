@@ -16,6 +16,7 @@ MER.Changelog[748] = {
 		"[Teleport Prompt]: After joining a Group Finder group for a current season dungeon, a small window offers the dungeon's teleport with one click. It hides when you enter the dungeon, leave the group or enter combat. Can be moved with the ElvUI movers.",
 		"[Bulk Buy]: Shift-click on a vendor item opens a window to buy any amount, also more than one stack, with +1 Stack and Max buttons, the total cost and how much fits in your bags. Expensive purchases and ones paid with items or currencies ask first.",
 		"[Unit Frames / Nameplates]: Important Cast Glow puts Blizzard's important cast glow around the castbar of hostile units while they cast a spell the game marks as important. On by default, optionally without the pulse or in your own color.",
+		"[Unit Frames / Nameplates]: Interrupt Flash plays Blizzard's interrupt effects on an interrupted cast, a red glow around the castbar that fades out and a short shake of the bar. On unitframes it can also add who interrupted the cast to the castbar text. On by default.",
 	},
 	IMPROVEMENTS = {},
 }

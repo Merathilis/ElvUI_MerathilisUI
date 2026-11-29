@@ -1051,6 +1051,82 @@ function module.ImportantCastOptions(order, getDB, update, requirementsDisabled,
 	return group
 end
 
+---Settings of Blizzard's interrupt effects on castbars, shared by UnitFrames and NamePlates
+---@param order number
+---@param getDB function returns the settings table
+---@param update function refresh after a change
+---@param requirementsDisabled function disabled check of the owning module
+---@param previewKey string settings key under E.db.mui ("unitframes", "nameplates") for the sample castbar
+---@param extraArgs table? more options, merged into the group's args
+---@return table option
+function module.InterruptFlashOptions(order, getDB, update, requirementsDisabled, previewKey, extraArgs)
+	-- Own disabled replaces the group's, so the children repeat the requirement
+	local function Disabled()
+		return requirementsDisabled() or not getDB().enable
+	end
+
+	local group = {
+		order = order,
+		type = "group",
+		name = L["Interrupt Flash"],
+		guiInline = true,
+		get = function(info)
+			return getDB()[info[#info]]
+		end,
+		set = function(info, value)
+			getDB()[info[#info]] = value
+			update()
+		end,
+		disabled = requirementsDisabled,
+		args = {
+			desc = {
+				order = 1,
+				type = "description",
+				name = L["Plays Blizzard's interrupt effects when a cast gets interrupted: a red glow around the castbar that fades out, and a short shake of the bar."],
+			},
+			preview = {
+				order = 1.5,
+				type = "description",
+				dialogControl = "MERInterruptFlashPreview",
+				name = previewKey,
+				width = "full",
+			},
+			enable = {
+				order = 2,
+				type = "toggle",
+				name = F.NewFeatureText(L["Enable"]),
+			},
+			glow = {
+				order = 3,
+				type = "toggle",
+				name = L["Glow"],
+				desc = L["A red glow around the castbar that fades out over a second."],
+				disabled = Disabled,
+			},
+			shake = {
+				order = 4,
+				type = "toggle",
+				name = L["Shake"],
+				desc = L["The castbar shakes briefly. Only visible while ElvUI's Time To Hold keeps the bar shown."],
+				disabled = Disabled,
+			},
+		},
+	}
+
+	if extraArgs then
+		for key, option in pairs(extraArgs) do
+			if option.disabled == nil and option.type ~= "description" then
+				option.disabled = Disabled
+			end
+			group.args[key] = option
+		end
+	end
+
+	module.ModuleCard("interruptFlash" .. previewKey, group, "enable")
+
+	return group
+end
+
 ---Settings of the Execute Line on the health bar, shared by UnitFrames and NamePlates
 ---@param order number
 ---@param getDB function returns the settings table
