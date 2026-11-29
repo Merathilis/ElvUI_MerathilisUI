@@ -1953,11 +1953,12 @@ local function ResolveBinding(b)
 end
 
 -- OnEnter/OnLeave secure script generation (frame-based keyboard bindings).
--- Returns enterScript, leaveScript, kbClearLines. kbClearLines uses
+-- Returns enterScript, leaveScript, kbClearLines, frameKeys. kbClearLines uses
 -- self:ClearBinding (state-driver context, self=header); leaveScript uses
--- control:ClearBinding (WrapScript context, control=header).
+-- control:ClearBinding (WrapScript context, control=header). frameKeys is a
+-- set of every key the enter/leave scripts write on the header.
 local function GenerateKeyBindSnippets(bindings)
-	local enter, leave, selfClear = {}, {}, {}
+	local enter, leave, selfClear, frameKeys = {}, {}, {}, {}
 	local kbBindings = {}
 	for i, b in ipairs(bindings) do
 		if IsFrameBinding(b) then
@@ -1968,7 +1969,7 @@ local function GenerateKeyBindSnippets(bindings)
 		end
 	end
 	if #kbBindings == 0 then
-		return "", "", selfClear
+		return "", "", selfClear, frameKeys
 	end
 
 	enter[#enter + 1] = [[local name = self:GetName()]]
@@ -1988,8 +1989,9 @@ local function GenerateKeyBindSnippets(bindings)
 	for _, kb in ipairs(kbBindings) do
 		leave[#leave + 1] = format([[control:ClearBinding(%q)]], kb.binding.key)
 		selfClear[#selfClear + 1] = format([[self:ClearBinding(%q)]], kb.binding.key)
+		frameKeys[kb.binding.key] = true
 	end
-	return tconcat(enter, "\n"), tconcat(leave, "\n"), selfClear
+	return tconcat(enter, "\n"), tconcat(leave, "\n"), selfClear, frameKeys
 end
 
 -------------------------------------------------------------------------------
@@ -2118,15 +2120,16 @@ local function DoRegisterFrame(frame)
 			"OnEnter",
 			[[
 			-- Record the hovered frame (the state-driver clear guard reads it),
-			-- run the per-frame keyboard setup, then SET the hover override binding
-			-- right now if it isn't already active -- so a keypress on arrival can
-			-- never lose the race against the binding being set.
+			-- SET the hover override binding right now if it isn't already active,
+			-- so a keypress on arrival can never lose the race against the binding
+			-- being set. The per-frame keyboard setup goes last so a frame binding
+			-- wins a key it shares with a hover one on the frame, as clicks do.
 			mer_hoverframe = self
-			control:RunFor(self, control:GetAttribute("mer_setup_onenter"))
 			if not mer_hoveractive then
 				control:RunAttribute("mer_hover_set")
 				mer_hoveractive = true
 			end
+			control:RunFor(self, control:GetAttribute("mer_setup_onenter"))
 		]]
 		)
 		header:WrapScript(
@@ -2135,9 +2138,11 @@ local function DoRegisterFrame(frame)
 			[[
 			-- Forget the hovered frame (so the guard stops protecting it) and run
 			-- the per-frame keyboard teardown. The hover binding itself is left to
-			-- the guarded state driver so moving onto another frame keeps it.
+			-- the guarded state driver so moving onto another frame keeps it;
+			-- a hover key the teardown just cleared (shared key) is set again.
 			if mer_hoverframe == self then mer_hoverframe = nil end
 			control:RunFor(self, control:GetAttribute("mer_setup_onleave"))
+			if mer_hoveractive then control:RunAttribute("mer_hover_shared") end
 		]]
 		)
 	end
@@ -2459,7 +2464,7 @@ function module:ApplyBindings()
 		end
 	end
 
-	local enterScript, leaveScript, kbClearLines = GenerateKeyBindSnippets(bindings)
+	local enterScript, leaveScript, kbClearLines, frameKeys = GenerateKeyBindSnippets(bindings)
 	header:SetAttribute("mer_setup_onenter", enterScript)
 	header:SetAttribute("mer_setup_onleave", leaveScript)
 
@@ -2484,6 +2489,7 @@ function module:ApplyBindings()
 
 	local hoverSetLines = {}
 	local hoverClearLines = {}
+	local hoverSharedLines = {}
 	local gbName = globalBtn:GetName()
 
 	for hi, hb in ipairs(hoverBindings) do
@@ -2520,6 +2526,10 @@ function module:ApplyBindings()
 			-- menu/target gate does not touch
 			hoverSetLines[#hoverSetLines + 1] =
 				format([[self:SetBindingClick(true, %q, %q, %q)]], hb.b.key, gbName, suffix)
+			-- Keys the per-frame keyboard teardown also clears on this header
+			if frameKeys[hb.b.key] then
+				hoverSharedLines[#hoverSharedLines + 1] = hoverSetLines[#hoverSetLines]
+			end
 			hoverClearLines[#hoverClearLines + 1] = format([[self:ClearBinding(%q)]], hb.b.key)
 		end
 	end
@@ -2529,6 +2539,7 @@ function module:ApplyBindings()
 	-- always run with self=header (owner of the override bindings)
 	header:SetAttribute("mer_hover_set", tconcat(hoverSetLines, "\n"))
 	header:SetAttribute("mer_hover_clear", tconcat(hoverClearLines, "\n"))
+	header:SetAttribute("mer_hover_shared", tconcat(hoverSharedLines, "\n"))
 
 	-- Teardown (next rebuild): self:ClearBindings() wipes every override this
 	-- header owns in one shot (they re-establish on next hover). A per-key list
@@ -2543,6 +2554,10 @@ function module:ApplyBindings()
 				if not mer_hoveractive then
 					self:RunAttribute("mer_hover_set")
 					mer_hoveractive = true
+					-- A rebuild under the cursor wiped the hovered frame's keys too
+					if mer_hoverframe and mer_hoverframe:IsUnderMouse() then
+						self:RunFor(mer_hoverframe, self:GetAttribute("mer_setup_onenter"))
+					end
 				end
 			elseif not (mer_hoverframe and mer_hoverframe:IsUnderMouse()) then
 				self:RunAttribute("mer_hover_clear")
@@ -2553,7 +2568,11 @@ function module:ApplyBindings()
 		]])
 		-- State values are deliberately non-numeric: the driver coerces with
 		-- tonumber(newValue) or newValue, so a "1; 0" driver would arrive as
-		-- NUMBER 1 and never match a quoted "1"
+		-- NUMBER 1 and never match a quoted "1".
+		-- The driver only writes a CHANGED state and the teardown above cleared
+		-- the bindings without touching it: reset it so a rebuild while a unit
+		-- is moused over still delivers "on".
+		header:SetAttribute("state-mer_cc", nil)
 		RegisterStateDriver(header, "mer_cc", "[@mouseover,exists] on; off")
 	end
 
@@ -3073,6 +3092,7 @@ function module:SetupHoverCast()
 	header:SetAttribute("mer_setup_onleave", "")
 	header:SetAttribute("mer_hover_set", "")
 	header:SetAttribute("mer_hover_clear", "")
+	header:SetAttribute("mer_hover_shared", "")
 
 	HookElvUIClickRegistration()
 

@@ -4,6 +4,7 @@ MER.Changelog[748] = {
 	RELEASE_DATE = "TBD",
 	FIXES = {
 		"[Buff Reminder]: WoW Forever: Divine Spirit no longer counts warriors and rogues as missing it, and Battle Shout no longer counts hunters.",
+		"[HoverCast]: A key bound both on the frame and as a hover binding now uses the frame binding while over the frame and the hover binding again after leaving it. Hover bindings also keep working after a rebuild while the cursor is over a unit.",
 		"[Group Finder]: A filter expression that can't be read now names the text you typed instead of an internal token name.",
 		"[Minimap Buttons]: The mail icon tooltip now lists every known sender when one of the last three is unknown.",
 		"[Profiles]: WoW Forever: Applying the Permoks Account Manager profile no longer throws a Lua error, and it uses its own Forever profile.",
