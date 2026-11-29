@@ -10,6 +10,7 @@
 	<Script file="EnemyForces.lua"/>
 	<Script file="InterruptReady.lua"/>
 	<Script file="CastbarShield.lua"/>
+	<Script file="ImportantCast.lua"/>
 	<Script file="CastTarget.lua"/>
 	<Script file="ExecuteLine.lua"/>
 	<Script file="NeutralNameOnly.lua"/>

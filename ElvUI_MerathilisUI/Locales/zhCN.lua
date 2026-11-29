@@ -1848,6 +1848,12 @@ L["Interrupt on Cooldown"] = true
 L["Castbar Shield"] = true
 L["Shows a shield icon on the castbar of hostile units while their cast can't be interrupted."] = true
 
+-- Important Cast Glow
+L["Important Cast Glow"] = true
+L["Puts Blizzard's important cast glow around the castbar of hostile units while they cast a spell the game marks as important, e.g. one that is lethal if it is not interrupted."] = true
+L["The glow fades in and out while the cast lasts."] = true
+L["Tints the glow instead of using Blizzard's own colors."] = true
+
 -- Portraits
 L["Portraits"] = true
 L["Shows a portrait next to the unitframes, cut to a shape and framed by a ring in the unit's color."] = true

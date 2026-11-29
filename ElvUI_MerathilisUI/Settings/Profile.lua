@@ -1168,6 +1168,12 @@ P.nameplates = {
 		tick = true,
 		tickColor = { r = 1, g = 1, b = 1 },
 	},
+	importantCast = {
+		enable = true,
+		pulse = true,
+		customColor = false,
+		color = F.Table.HexToRGB("#ff3b30"),
+	},
 	castbarShield = {
 		enable = true,
 		size = 16,
@@ -1272,6 +1278,18 @@ P.unitframes = {
 			raid = true,
 			tank = true,
 			assist = true,
+			arena = true,
+		},
+	},
+	importantCast = {
+		enable = true,
+		pulse = true,
+		customColor = false,
+		color = F.Table.HexToRGB("#ff3b30"),
+		units = {
+			target = true,
+			focus = true,
+			boss = true,
 			arena = true,
 		},
 	},

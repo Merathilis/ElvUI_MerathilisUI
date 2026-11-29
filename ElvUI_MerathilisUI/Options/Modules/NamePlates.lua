@@ -119,6 +119,7 @@ module:AddOptions(function()
 		}
 	end
 
+	F.MarkTabAsNew("nameplates")
 	options.nameplates = {
 		type = "group",
 		name = module:AddCategorieIcon(L["NamePlates"], "nameplates"),
@@ -773,6 +774,11 @@ module:AddOptions(function()
 							},
 						}
 					),
+					importantCast = module.ImportantCastOptions(4.7, function()
+						return E.db.mui.nameplates.importantCast
+					end, function()
+						MNP:UpdateImportantCast()
+					end, module.RequirementsDisabled(I.Requirements.NamePlates), "nameplates"),
 					castTarget = {
 						order = 5,
 						type = "group",

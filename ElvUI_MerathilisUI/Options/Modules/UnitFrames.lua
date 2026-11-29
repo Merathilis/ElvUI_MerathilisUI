@@ -142,6 +142,7 @@ module:AddOptions(function()
 		return group
 	end
 
+	F.MarkTabAsNew("unitframes")
 	options.unitframes = {
 		type = "group",
 		name = module:AddCategorieIcon(L["UnitFrames"], "unitframes"),
@@ -241,6 +242,37 @@ module:AddOptions(function()
 								set = function(_, key, value)
 									E.db.mui.unitframes.castbarShield.units[key] = value
 									MUF:UpdateCastbarShield()
+								end,
+							},
+						}
+					),
+					importantCast = module.ImportantCastOptions(
+						12.7,
+						function()
+							return E.db.mui.unitframes.importantCast
+						end,
+						function()
+							MUF:UpdateImportantCast()
+						end,
+						UnitFramesDisabled,
+						"unitframes",
+						{
+							units = {
+								order = 6,
+								type = "multiselect",
+								name = L["Units"],
+								values = {
+									target = L["Target"],
+									focus = L["Focus"],
+									boss = L["Boss"],
+									arena = L["Arena"],
+								},
+								get = function(_, key)
+									return E.db.mui.unitframes.importantCast.units[key]
+								end,
+								set = function(_, key, value)
+									E.db.mui.unitframes.importantCast.units[key] = value
+									MUF:UpdateImportantCast()
 								end,
 							},
 						}

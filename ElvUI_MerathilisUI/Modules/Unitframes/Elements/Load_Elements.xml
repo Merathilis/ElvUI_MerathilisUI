@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="CastbarShield.lua"/>
+	<Script file="ImportantCast.lua"/>
 	<Script file="FactionIndicator.lua"/>
 	<Script file="InterruptReady.lua"/>
 	<Script file="PingIndicator.lua"/>

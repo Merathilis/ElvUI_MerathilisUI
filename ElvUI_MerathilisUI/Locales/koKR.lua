@@ -2070,6 +2070,12 @@ L["Interrupt on Cooldown"] = "차단기 재사용 대기 중"
 -- Castbar Shield
 L["Castbar Shield"] = "시전 바 방패"
 L["Shows a shield icon on the castbar of hostile units while their cast can't be interrupted."] =
+
+-- Important Cast Glow
+L["Important Cast Glow"] = true
+L["Puts Blizzard's important cast glow around the castbar of hostile units while they cast a spell the game marks as important, e.g. one that is lethal if it is not interrupted."] = true
+L["The glow fades in and out while the cast lasts."] = true
+L["Tints the glow instead of using Blizzard's own colors."] = true
 	"적대적 유닛의 시전이 차단 불가인 동안 시전 바에 방패 아이콘을 표시합니다."
 
 -- Portraits

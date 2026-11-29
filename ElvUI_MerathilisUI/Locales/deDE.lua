@@ -1638,6 +1638,12 @@ L["Interrupt on Cooldown"] = "Unterbrechung klingt ab"
 L["Castbar Shield"] = "Zauberleisten-Schild"
 L["Shows a shield icon on the castbar of hostile units while their cast can't be interrupted."] = "Zeigt ein Schild-Symbol auf der Zauberleiste feindlicher Einheiten, solange ihr Zauber nicht unterbrochen werden kann."
 
+-- Important Cast Glow
+L["Important Cast Glow"] = "Leuchten bei wichtigen Zaubern"
+L["Puts Blizzard's important cast glow around the castbar of hostile units while they cast a spell the game marks as important, e.g. one that is lethal if it is not interrupted."] = "Legt Blizzards Leuchten für wichtige Zauber um die Zauberleiste feindlicher Einheiten, solange sie einen Zauber wirken, den das Spiel als wichtig markiert, z. B. einen, der tödlich ist, wenn er nicht unterbrochen wird."
+L["The glow fades in and out while the cast lasts."] = "Das Leuchten wird während des Zaubers ein- und ausgeblendet."
+L["Tints the glow instead of using Blizzard's own colors."] = "Färbt das Leuchten ein, statt Blizzards eigene Farben zu verwenden."
+
 -- Portraits
 L["Portraits"] = "Portraits"
 L["Shows a portrait next to the unitframes, cut to a shape and framed by a ring in the unit's color."] = "Zeigt ein Portrait neben den Einheitenfenstern, in eine Form geschnitten und von einem Ring in der Farbe der Einheit umrahmt."

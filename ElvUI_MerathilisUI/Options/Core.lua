@@ -951,6 +951,106 @@ function module.CastbarShieldOptions(order, getDB, update, requirementsDisabled,
 	return group
 end
 
+---Settings of the glow around castbars of important casts, shared by UnitFrames and NamePlates
+---@param order number
+---@param getDB function returns the settings table
+---@param update function refresh after a change
+---@param requirementsDisabled function disabled check of the owning module
+---@param previewKey string settings key under E.db.mui ("unitframes", "nameplates") for the sample castbar
+---@param extraArgs table? more options, merged into the group's args
+---@return table option
+function module.ImportantCastOptions(order, getDB, update, requirementsDisabled, previewKey, extraArgs)
+	-- Clients without the API or the art (older WoW Forever builds) can't show it
+	local function Unavailable()
+		return requirementsDisabled() or not MER.ImportantCast:IsAvailable()
+	end
+
+	-- Own disabled replaces the group's, so the children repeat the requirement
+	local function Disabled()
+		return Unavailable() or not getDB().enable
+	end
+
+	local group = {
+		order = order,
+		type = "group",
+		name = L["Important Cast Glow"],
+		guiInline = true,
+		get = function(info)
+			return getDB()[info[#info]]
+		end,
+		set = function(info, value)
+			getDB()[info[#info]] = value
+			update()
+		end,
+		disabled = Unavailable,
+		args = {
+			desc = {
+				order = 1,
+				type = "description",
+				name = L["Puts Blizzard's important cast glow around the castbar of hostile units while they cast a spell the game marks as important, e.g. one that is lethal if it is not interrupted."],
+			},
+			preview = {
+				order = 1.5,
+				type = "description",
+				dialogControl = "MERImportantCastPreview",
+				name = previewKey,
+				width = "full",
+			},
+			enable = {
+				order = 2,
+				type = "toggle",
+				name = F.NewFeatureText(L["Enable"]),
+			},
+			pulse = {
+				order = 3,
+				type = "toggle",
+				name = L["Pulse"],
+				desc = L["The glow fades in and out while the cast lasts."],
+				disabled = Disabled,
+			},
+			customColor = {
+				order = 4,
+				type = "toggle",
+				name = L["Custom Color"],
+				desc = L["Tints the glow instead of using Blizzard's own colors."],
+				disabled = Disabled,
+			},
+			color = {
+				order = 5,
+				type = "color",
+				name = L["Color"],
+				hasAlpha = false,
+				disabled = function()
+					return Disabled() or not getDB().customColor
+				end,
+				get = function()
+					local db = getDB().color
+					local default = P[previewKey].importantCast.color
+					return db.r, db.g, db.b, nil, default.r, default.g, default.b, nil
+				end,
+				set = function(_, r, g, b)
+					local db = getDB().color
+					db.r, db.g, db.b = r, g, b
+					update()
+				end,
+			},
+		},
+	}
+
+	if extraArgs then
+		for key, option in pairs(extraArgs) do
+			if option.disabled == nil and option.type ~= "description" then
+				option.disabled = Disabled
+			end
+			group.args[key] = option
+		end
+	end
+
+	module.ModuleCard("importantCast" .. previewKey, group, "enable")
+
+	return group
+end
+
 ---Settings of the Execute Line on the health bar, shared by UnitFrames and NamePlates
 ---@param order number
 ---@param getDB function returns the settings table
