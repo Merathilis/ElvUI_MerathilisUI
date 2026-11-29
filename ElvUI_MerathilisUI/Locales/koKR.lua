@@ -972,7 +972,7 @@ L["Blizzard Inspect Button Fallback"] = "블리자드 살펴보기 버튼 대체
 L["Blizzard Tool Tip"] = "블리자드 툴팁"
 L["Blizzard ToolTip Options"] = "블리자드 툴팁 설정"
 L["Boss"] = "보스(Boss)"
-L["Button Size"] = "버튼 크기"
+L["Button Size"] = "버튼 �������������기"
 L["Button Width"] = "버튼 너비"
 L["Buttons"] = "버튼 수"
 L["Capping"] = "Capping"
@@ -1895,7 +1895,7 @@ L["Charges"] = "충전"
 L["Recharge Time"] = "재충전 시간"
 L["Bloodlust"] = "피의 욕망"
 L["The Bloodlust tracker shows your Sated lockout, the active lust and optionally when a lust is ready again."] =
-	"피의 욕망 추적기는 만족 제한, 활성화된 피의 욕망, 그리고 선택적으로 피의 욕망을 다시 사용할 수 있는 시점을 표시합니다."
+	"피�� 욕망 추적기는 만족 제한, 활성화된 피의 욕망, 그리고 선택적으로 피의 욕망을 다시 사용할 수 있는 시점을 표시합니다."
 L["Show Sated"] = "만족 표시"
 L["Shows the remaining time of your Sated lockout. The active lust itself is always shown."] =
 	"만족 제한의 남은 시간을 표시합니다. 활성화된 피의 욕망 자체는 항상 표시됩니다."
@@ -2664,7 +2664,7 @@ L["Inside an instance, the Loadout Manager can save a loadout for just the diffi
 	"인스턴스 안에서 구성 관리자는 현재 난이도에 대해서만(예: 신화 난이도만) 구성을 저장할 수 있습니다."
 L["Clear Stuck Spell Targeting"] = "멈춘 주문 대상 지정 해제"
 L["Before a binding casts, cancel any spell still waiting for a target (the glowing hand cursor left by a cast on a unit it can't take), so the press casts instead of being swallowed."] =
-	"지정된 키가 시전되기 전에, 대상을 기다리는 주문(받을 수 없는 유닛에 시전해서 남은 빛나는 손 커서)을 취소하여 키 입력이 무시되지 않고 시전되도록 합니다."
+	"지정된 키가 시전되기 전에, 대상을 기다리는 주문(받을 수 없는 유닛에 시전해서 남은 빛나는 손 커서)을 취소하여 키 입력이 무시되지 않��� 시전되도록 합��다."
 L["Talent loadout %s did not fully apply."] = "특성 구성 %s이(가) 완전히 적용되지 않았습니다."
 L["Talent loadout %s did not load."] = "특성 구성 %s을(를) 불러오지 못했습니다."
 L["Talent swap held: a talent change is in progress."] = "특성 교체 보류: 특성 변경이 진행 중입니다."
@@ -2706,10 +2706,9 @@ L["Members In Tooltip"] = "툴팁에 멤버 표시"
 L["Lists the group members by role in the tooltip. With the Group Info tooltip of WindTools, only the names are added."] =
 	"툴팁에 그룹 멤버를 역할별로 나열합니다. WindTools의 그룹 정보 툴팁이 있으면 이름만 추가됩니다."
 L["Region Tags"] = "지역 태그"
-L["Shows where the group leader plays from after the activity: the region on US realms (NA, OCE, MEX, BRA), the realm language on EU realms (EN, DE, FR, ES, IT, PT, RU)."] =
+L["Shows where the group leader plays from after the activity: the region on US realms (NA, OCE, MEX, BRA), the realm language on EU realms (EN, DE, FR, ES, IT, PT, RU)."] = true
 L["Region Flags"] = true
-L["Shows a flag instead of the region text."] = true
-	"활동 이름 뒤에 파티장이 접속한 지역을 표시합니다: 미국 서버는 지역(NA, OCE, MEX, BRA), 유럽 서버는 서버 언어(EN, DE, FR, ES, IT, PT, RU)입니다."
+L["Shows a flag instead of the region text."] = "활동 이름 뒤에 파티장이 접속한 지역을 표시합니다: 미국 서버는 지역(NA, OCE, MEX, BRA), 유럽 서버는 서버 언어(EN, DE, FR, ES, IT, PT, RU)입니다."
 L["Group Notes"] = "그룹 메모"
 L["Shows the note of a group in its row, after the play style. Blizzard only shows it in the tooltip."] =
 	"플레이 방식 뒤에 그룹의 메모를 행에 표시합니다. 블리자드는 툴팁에만 표시합니다."
