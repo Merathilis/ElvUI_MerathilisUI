@@ -2963,3 +2963,14 @@ L["Remove Older Expansions"] = true
 L["Unfavorites consumables, gems, trade goods and item enhancements of older expansions on all characters. Equipment, recipes, pets, mounts and decor are kept."] = true
 L["Removed %d favorites of older expansions."] = true
 L["%d items are still loading, click again in a moment."] = true
+
+-- Details embed slide animation
+L["Slide Animation"] = true
+L["Slide Duration"] = true
+L["Hide After Combat"] = true
+L["Hide Delay"] = true
+L["Keep Shown in Instances"] = true
+L["The Details windows slide out over the screen edge in the toggle direction instead of disappearing."] = true
+L["Slides the windows in when combat starts."] = true
+L["Slides the windows out after combat. Waits while the cursor is over a window."] = true
+L["Slides the windows in when you enter a dungeon, raid, arena or battleground and doesn't slide them out there after combat."] = true

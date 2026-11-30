@@ -275,6 +275,79 @@ module:AddOptions(function()
 		}
 	end
 
+	local function SlideDisabled()
+		return not E.private.mui.skins.embed.enable or not E.private.mui.skins.embed.slide.enable
+	end
+
+	options.Embed.args.slide = {
+		order = 20,
+		type = "group",
+		inline = true,
+		name = L["Slide Animation"],
+		disabled = function()
+			return not E.private.mui.skins.embed.enable
+		end,
+		get = function(info)
+			return E.private.mui.skins.embed.slide[info[#info]]
+		end,
+		set = function(info, value)
+			E.private.mui.skins.embed.slide[info[#info]] = value
+			Skins:UpdateDetailsSlide()
+		end,
+		args = {
+			header = {
+				order = 0,
+				type = "header",
+				name = F.NewFeatureText(L["Slide Animation"]),
+			},
+			enable = {
+				order = 1,
+				type = "toggle",
+				name = L["Enable"],
+				desc = L["The Details windows slide out over the screen edge in the toggle direction instead of disappearing."],
+			},
+			duration = {
+				order = 2,
+				type = "range",
+				name = L["Slide Duration"],
+				min = 0.1,
+				max = 1,
+				step = 0.05,
+				disabled = SlideDisabled,
+			},
+			combatShow = {
+				order = 3,
+				type = "toggle",
+				name = L["Show in Combat"],
+				desc = L["Slides the windows in when combat starts."],
+			},
+			combatHide = {
+				order = 4,
+				type = "toggle",
+				name = L["Hide After Combat"],
+				desc = L["Slides the windows out after combat. Waits while the cursor is over a window."],
+			},
+			hideDelay = {
+				order = 5,
+				type = "range",
+				name = L["Hide Delay"],
+				min = 0,
+				max = 30,
+				step = 1,
+				disabled = function()
+					return not E.private.mui.skins.embed.enable or not E.private.mui.skins.embed.slide.combatHide
+				end,
+			},
+			keepInInstance = {
+				order = 6,
+				type = "toggle",
+				name = L["Keep Shown in Instances"],
+				desc = L["Slides the windows in when you enter a dungeon, raid, arena or battleground and doesn't slide them out there after combat."],
+			},
+		},
+	}
+	F.MarkTabAsNew("Embed")
+
 	options.advancedSettings = {
 		order = 10,
 		type = "group",

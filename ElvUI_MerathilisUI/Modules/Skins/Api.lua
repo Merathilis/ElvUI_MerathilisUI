@@ -458,7 +458,47 @@ function module:CreateToggle(frame)
 	return open, close
 end
 
+-- With the slide animation the open button is the tab the windows come out of,
+-- a thin line in the theme color marks the side facing the screen center
+local ACCENT_SIDE = { [1] = "LEFT", [2] = "RIGHT", [3] = "TOP", [4] = "BOTTOM" }
+
+local function UpdateOpenAccent(open)
+	local db = E.private.mui.skins.embed
+	local side = ACCENT_SIDE[db.toggleDirection]
+	local accent = open.merAccent
+
+	if not (side and db.slide and db.slide.enable) then
+		if accent then
+			accent:Hide()
+		end
+		return
+	end
+
+	if not accent then
+		accent = open:CreateTexture(nil, "OVERLAY")
+		accent:SetTexture(E.media.blankTex)
+		open.merAccent = accent
+	end
+
+	accent:SetVertexColor(F.r, F.g, F.b)
+	accent:ClearAllPoints()
+	if side == "LEFT" or side == "RIGHT" then
+		local inset = side == "LEFT" and 1 or -1
+		accent:SetPoint("TOP" .. side, open, "TOP" .. side, inset, -1)
+		accent:SetPoint("BOTTOM" .. side, open, "BOTTOM" .. side, inset, 1)
+		accent:SetWidth(2)
+	else
+		local inset = side == "BOTTOM" and 1 or -1
+		accent:SetPoint(side .. "LEFT", open, side .. "LEFT", 1, inset)
+		accent:SetPoint(side .. "RIGHT", open, side .. "RIGHT", -1, inset)
+		accent:SetHeight(2)
+	end
+	accent:Show()
+end
+
 function module:SetToggleDirection(frame)
+	UpdateOpenAccent(frame.openButton)
+
 	local str1, str2, rel1, rel2, x, y, width, height = module:GetToggleDirection()
 	local parent = frame.backdrop
 	local close = frame.closeButton

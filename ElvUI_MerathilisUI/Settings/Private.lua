@@ -70,6 +70,14 @@ V.skins = {
 			[4] = { width = 340, height = 144 },
 			[5] = { width = 340, height = 144 },
 		},
+		slide = {
+			enable = true,
+			duration = 0.35,
+			combatShow = false,
+			combatHide = false,
+			hideDelay = 5,
+			keepInInstance = false,
+		},
 	},
 }
 

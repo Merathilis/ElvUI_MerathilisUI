@@ -4,8 +4,14 @@ local WS = W:GetModule("Skins")
 
 local _G = _G
 local next, wipe = next, wipe
+local floor, min, max = floor, min, max
+local tinsert = tinsert
 
+local C_Timer_NewTimer = C_Timer.NewTimer
 local CreateColor = CreateColor
+local CreateFrame = CreateFrame
+local InCombatLockdown = InCombatLockdown
+local IsInInstance = IsInInstance
 
 local Details = _G.Details
 
@@ -189,6 +195,291 @@ local function GetWindowOffset(index)
 	return offset
 end
 
+-- Slide animation: the embedded windows leave over the screen edge in the toggle direction
+-- instead of vanishing. Only baseframe is moved, rowframe and the click overlay are its
+-- siblings with SetAllPoints on it, so they follow. Details doesn't save the position on
+-- its own while the windows are locked, and the original anchor is put back at the end.
+local SLIDE_MARGIN = 6
+local TITLE_SPACE = 20
+
+local slideInstances = {}
+local sliding = {}
+local skipAnimation = false
+
+local function GetSlideDB()
+	return E.private.mui.skins.embed.slide
+end
+
+local function IsSlideEnabled()
+	local db = GetSlideDB()
+	return db and db.enable and not skipAnimation
+end
+
+local function GetSlideOffset(frame)
+	local left, right, top, bottom = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
+	if not (left and right and top and bottom) then
+		return
+	end
+
+	-- SetPoint offsets are in the frame's own scale, the screen edges in E.UIParent's
+	local ratio = E.UIParent:GetEffectiveScale() / frame:GetEffectiveScale()
+	local direction = E.private.mui.skins.embed.toggleDirection
+	if direction == 2 then
+		return -(right + SLIDE_MARGIN), 0
+	elseif direction == 3 then
+		return 0, -(top + TITLE_SPACE + SLIDE_MARGIN)
+	elseif direction == 4 then
+		return 0, E.UIParent:GetTop() * ratio - bottom + SLIDE_MARGIN
+	end
+	return E.UIParent:GetRight() * ratio - left + SLIDE_MARGIN, 0
+end
+
+local function CreateSlideState(instance)
+	local frame = instance.baseframe
+	if frame:GetNumPoints() ~= 1 then
+		return
+	end
+
+	local dx, dy = GetSlideOffset(frame)
+	if not dx then
+		return
+	end
+
+	-- Details clamps its windows to the screen, that would stop them at the edge
+	local clamped = frame:IsClampedToScreen()
+	frame:SetClampedToScreen(false)
+
+	local point, relativeTo, relativePoint, x, y = frame:GetPoint(1)
+	return {
+		point = point,
+		relativeTo = relativeTo,
+		relativePoint = relativePoint,
+		x = x,
+		y = y,
+		dx = dx,
+		dy = dy,
+		clamped = clamped,
+		-- one screen pixel in the frame's units, the steps snap to it so the edges don't shimmer
+		pixel = PixelUtil.GetPixelToUIUnitFactor() / frame:GetEffectiveScale(),
+		progress = 0,
+		target = 0,
+	}
+end
+
+local function ApplySlideOffset(instance, state)
+	local progress = state.progress
+	local eased = progress * progress * (3 - 2 * progress)
+	local pixel = state.pixel
+	instance.baseframe:SetPoint(
+		state.point,
+		state.relativeTo,
+		state.relativePoint,
+		state.x + floor(state.dx * eased / pixel + 0.5) * pixel,
+		state.y + floor(state.dy * eased / pixel + 0.5) * pixel
+	)
+end
+
+local function FinishSlide(instance, state)
+	instance.__merSlide = nil
+	if state.target == 1 then
+		instance:HideWindow()
+	end
+
+	instance.baseframe:SetPoint(state.point, state.relativeTo, state.relativePoint, state.x, state.y)
+	instance.baseframe:SetClampedToScreen(state.clamped)
+
+	if state.target == 1 then
+		instance.baseframe.openButton:Show()
+	end
+end
+
+local slideDriver = CreateFrame("Frame")
+slideDriver:Hide()
+slideDriver:SetScript("OnUpdate", function(self, elapsed)
+	local db = GetSlideDB()
+	local step = elapsed / max(db and db.duration or 0.35, 0.05)
+
+	for instance, state in next, sliding do
+		if state.target > state.progress then
+			state.progress = min(state.progress + step, 1)
+		else
+			state.progress = max(state.progress - step, 0)
+		end
+		ApplySlideOffset(instance, state)
+
+		if state.progress == state.target then
+			sliding[instance] = nil
+			FinishSlide(instance, state)
+		end
+	end
+
+	if not next(sliding) then
+		self:Hide()
+	end
+end)
+
+local function StartSlide(instance, state, from, to)
+	state.progress = from
+	state.target = to
+	instance.__merSlide = state
+	sliding[instance] = state
+	ApplySlideOffset(instance, state)
+	slideDriver:Show()
+end
+
+local function IsSlidingOut(instance)
+	local state = instance.__merSlide
+	return state and state.target == 1
+end
+
+local function ShowMeter(instance)
+	local open = instance.baseframe.openButton
+	open:Hide()
+
+	local state = instance.__merSlide
+	if state then
+		state.target = 0
+		slideDriver:Show()
+		return
+	end
+
+	if not instance.ativa then
+		instance:ShowWindow()
+	end
+
+	if IsSlideEnabled() then
+		state = CreateSlideState(instance)
+		if state then
+			StartSlide(instance, state, 1, 0)
+		end
+	end
+end
+
+local function HideMeter(instance)
+	local open = instance.baseframe.openButton
+
+	local state = instance.__merSlide
+	if state then
+		open:Hide()
+		state.target = 1
+		slideDriver:Show()
+		return
+	end
+
+	if instance.ativa and IsSlideEnabled() then
+		state = CreateSlideState(instance)
+		if state then
+			open:Hide()
+			StartSlide(instance, state, 0, 1)
+			return
+		end
+	end
+
+	instance:HideWindow()
+	open:Show()
+end
+
+-- Automatic slide in/out for every embedded window
+local hideTimer
+
+local function IsEmbeddedWindow(instance)
+	return instance:GetId() <= GetEmbedWindowCount()
+end
+
+local function IsInSlideInstance()
+	local inInstance, instanceType = IsInInstance()
+	return inInstance and instanceType ~= "none"
+end
+
+local function IsMouseOverMeter()
+	for _, instance in next, slideInstances do
+		local frame = instance.baseframe
+		if instance.ativa and frame:IsVisible() and frame:IsMouseOver(TITLE_SPACE, 0, 0, 0) then
+			return true
+		end
+	end
+end
+
+local function ShowAllMeters()
+	for _, instance in next, slideInstances do
+		if IsEmbeddedWindow(instance) and (not instance.ativa or IsSlidingOut(instance)) then
+			ShowMeter(instance)
+		end
+	end
+end
+
+local function HideAllMeters()
+	for _, instance in next, slideInstances do
+		if IsEmbeddedWindow(instance) and instance.ativa and not IsSlidingOut(instance) then
+			HideMeter(instance)
+		end
+	end
+end
+
+local function CancelHideTimer()
+	if hideTimer then
+		hideTimer:Cancel()
+		hideTimer = nil
+	end
+end
+
+local function TryAutoHide()
+	hideTimer = nil
+
+	local db = GetSlideDB()
+	if not db.combatHide or InCombatLockdown() then
+		return
+	end
+	if db.keepInInstance and IsInSlideInstance() then
+		return
+	end
+	if IsMouseOverMeter() then
+		hideTimer = C_Timer_NewTimer(1, TryAutoHide)
+		return
+	end
+
+	HideAllMeters()
+end
+
+local autoFrame = CreateFrame("Frame")
+autoFrame:SetScript("OnEvent", function(_, event)
+	local db = GetSlideDB()
+	if event == "PLAYER_REGEN_DISABLED" then
+		CancelHideTimer()
+		if db.combatShow then
+			ShowAllMeters()
+		end
+	elseif event == "PLAYER_REGEN_ENABLED" then
+		CancelHideTimer()
+		hideTimer = C_Timer_NewTimer(db.hideDelay or 5, TryAutoHide)
+	elseif db.keepInInstance and IsInSlideInstance() then
+		CancelHideTimer()
+		ShowAllMeters()
+	end
+end)
+
+function module:UpdateDetailsSlide()
+	local db = GetSlideDB()
+	local embedded = E.private.mui.skins.embed.enable and db
+
+	autoFrame:UnregisterAllEvents()
+	CancelHideTimer()
+
+	if embedded and db.combatShow then
+		autoFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+	end
+	if embedded and db.combatHide then
+		autoFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+		autoFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+	end
+	if embedded and db.keepInInstance then
+		autoFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+		autoFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+	end
+
+	self:RefreshToggleDirection()
+end
+
 local function SetupInstance(instance)
 	if instance.skinned then
 		return
@@ -203,16 +494,20 @@ local function SetupInstance(instance)
 	instance.baseframe.backdrop:SetPoint("TOPLEFT", -1, 18)
 	WS:CreateBackdropShadow(instance.baseframe)
 
-	if instance:GetId() <= GetEmbedWindowCount() then
+	if IsEmbeddedWindow(instance) then
 		local open, close = module:CreateToggle(instance.baseframe)
 		open:HookScript("OnClick", function()
-			instance:ShowWindow()
+			ShowMeter(instance)
 		end)
 		close:HookScript("OnClick", function()
-			instance:HideWindow()
+			HideMeter(instance)
 		end)
+		tinsert(slideInstances, instance)
+
 		if instance.wasHidden then
+			skipAnimation = true
 			close:Click()
+			skipAnimation = false
 		end
 	end
 
@@ -321,6 +616,8 @@ local function ReskinDetails()
 			EmbedWindow(instance1, -3, 24, width, height)
 		end
 	end
+
+	module:UpdateDetailsSlide()
 end
 
 function module:Details()
