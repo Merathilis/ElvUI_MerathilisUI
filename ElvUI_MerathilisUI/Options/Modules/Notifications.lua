@@ -193,6 +193,15 @@ module:AddOptions(function()
 						type = "toggle",
 						name = _G.REPUTATION,
 					},
+					cityArt = {
+						order = 3.5,
+						type = "toggle",
+						name = L["City Background"],
+						desc = L["In a capital the zone banner shows the city's map art in the background."],
+						disabled = function()
+							return Disabled() or not E.db.mui.notification.banner.zone
+						end,
+					},
 					duration = {
 						order = 4,
 						type = "range",
@@ -201,6 +210,15 @@ module:AddOptions(function()
 						min = 2,
 						max = 10,
 						step = 0.5,
+					},
+					backdropAlpha = {
+						order = 4.5,
+						type = "range",
+						name = L["Backdrop Alpha"],
+						min = 0,
+						max = 1,
+						step = 0.05,
+						isPercent = true,
 					},
 					tests = {
 						order = 5,

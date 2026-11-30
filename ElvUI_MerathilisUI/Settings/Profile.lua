@@ -859,8 +859,10 @@ P.notification = {
 	banner = {
 		levelUp = true,
 		zone = true,
+		cityArt = true,
 		reputation = true,
 		duration = 4,
+		backdropAlpha = 0.6, -- share of ElvUI's backdrop alpha
 	},
 	mentions = {
 		enable = true,

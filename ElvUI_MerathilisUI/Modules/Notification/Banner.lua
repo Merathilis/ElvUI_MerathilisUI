@@ -22,6 +22,9 @@ local C_Reputation = C_Reputation
 local C_GossipInfo = C_GossipInfo
 local C_PvP = C_PvP
 local C_EventToastManager = C_EventToastManager
+local C_Map = C_Map
+local CreateColor = CreateColor
+local ceil, floor = math.ceil, math.floor
 
 -- Big banners for level ups, zone changes and reputation ranks, top center.
 -- Same parts as the toasts in Core.lua (backdrop, shadow, accent strip, timer
@@ -45,8 +48,6 @@ local SLIDE_OFFSET = 40
 local ANIM_DURATION = 0.5
 -- A subzone alone is a small note, it goes away sooner
 local SUBZONE_DURATION_SCALE = 0.6
--- The zone banner sits on a lighter background, it is the one seen most often
-local ZONE_BACKDROP_ALPHA_SCALE = 0.6
 
 local COLOR_ACCENT = { I.Colors.Accent.r, I.Colors.Accent.g, I.Colors.Accent.b }
 local COLOR_TEXT = { 0.8, 0.8, 0.8 }
@@ -67,6 +68,50 @@ local PVP_INFO = {
 
 local ZONE_EVENTS = { "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA" }
 
+-- Capitals by uiMapID (UiMap DB2), their floors included. The game has no map
+-- type for cities, so new ones go in here by hand.
+local CAPITAL_MAPS = {
+	[84] = true, -- Stormwind City
+	[85] = true, -- Orgrimmar
+	[87] = true, -- Ironforge
+	[88] = true, -- Thunder Bluff
+	[89] = true, -- Darnassus
+	[90] = true, -- Undercity
+	[998] = true, -- Undercity (Battle for Azeroth)
+	[103] = true, -- The Exodar
+	[110] = true, -- Silvermoon City
+	[2393] = true, -- Silvermoon City (Midnight)
+	[111] = true, -- Shattrath City
+	[125] = true, -- Dalaran (Northrend)
+	[126] = true,
+	[391] = true, -- Shrine of Two Moons
+	[392] = true,
+	[393] = true, -- Shrine of Seven Stars
+	[394] = true,
+	[622] = true, -- Stormshield
+	[624] = true, -- Warspear
+	[627] = true, -- Dalaran (Broken Isles)
+	[628] = true,
+	[629] = true,
+	[1161] = true, -- Boralus
+	[1165] = true, -- Dazar'alor
+	[1163] = true,
+	[1164] = true,
+	[1670] = true, -- Oribos
+	[1671] = true,
+	[1672] = true,
+	[1673] = true,
+	[2112] = true, -- Valdrakken
+	[2339] = true, -- Dornogal
+}
+
+-- Frame level of the banner's backdrop, the art one above, the banner two above
+local CITY_ART_LEVEL = 8
+-- Below full so the art is see-through like the rest of the banner
+local CITY_ART_ALPHA = 0.65
+local CITY_ART_SHADE = 0.45
+local CITY_ART_EDGE = 90
+
 local banner, anchorFrame, eventFrame
 local queue = {}
 local current
@@ -84,6 +129,11 @@ end
 function module:IsBannerEnabled(kind)
 	local db = GetDB()
 	return db.enable and db.banner and db.banner[kind] and true or false
+end
+
+-- The banners' share of ElvUI's backdrop alpha, the game stays visible behind them
+local function GetBackdropAlphaScale()
+	return GetDB().banner.backdropAlpha or 0.6
 end
 
 local function Gradient(text)
@@ -156,6 +206,11 @@ local function BuildBanner()
 	frame.backdrop.ignoreUpdates = true
 	WS:CreateBackdropShadow(frame, true)
 	frame:Hide()
+
+	-- The city art sits between the backdrop and the banner's own texts:
+	-- backdrop, then the art frame, then the banner itself
+	frame:SetFrameLevel(CITY_ART_LEVEL + 2)
+	frame.backdrop:SetFrameLevel(CITY_ART_LEVEL)
 
 	local accent = frame:CreateTexture(nil, "ARTWORK")
 	accent:SetPoint("TOPLEFT", frame.backdrop, "TOPLEFT", E.mult, -E.mult)
@@ -260,6 +315,9 @@ end
 
 -- Every region starts hidden, each layout shows what it uses
 local function ResetRegions(frame)
+	if frame.cityArt then
+		frame.cityArt:Hide()
+	end
 	frame.accent:Hide()
 	frame.kicker:Hide()
 	frame.title:Hide()
@@ -470,6 +528,111 @@ end
 -- Queue
 ----------------------------------------------------------------------------
 
+-- The capital the player stands in, also from one of its floors or sub-maps
+local function GetCapitalMapID()
+	local mapID = C_Map.GetBestMapForUnit("player")
+	if not mapID or E:IsSecretValue(mapID) then
+		return
+	end
+
+	Debug("zone map", mapID)
+	if CAPITAL_MAPS[mapID] then
+		return mapID
+	end
+
+	local info = C_Map.GetMapInfo(mapID)
+	if info and info.parentMapID and CAPITAL_MAPS[info.parentMapID] then
+		return info.parentMapID
+	end
+end
+
+local function CreateCityArt(frame)
+	local art = CreateFrame("Frame", nil, frame)
+	art:SetFrameLevel(CITY_ART_LEVEL + 1)
+	art:SetPoint("TOPLEFT", frame.backdrop, "TOPLEFT", E.mult * 2, -E.mult * 2)
+	art:SetPoint("BOTTOMRIGHT", frame.backdrop, "BOTTOMRIGHT", -E.mult * 2, E.mult * 2)
+	art:SetClipsChildren(true)
+	art.tiles = {}
+
+	-- Darker in the middle for the text, the edges fade into the backdrop
+	local shade = art:CreateTexture(nil, "ARTWORK")
+	shade:SetAllPoints()
+	shade:SetColorTexture(0, 0, 0, CITY_ART_SHADE)
+
+	local left = art:CreateTexture(nil, "ARTWORK", nil, 1)
+	left:SetPoint("TOPLEFT")
+	left:SetPoint("BOTTOMLEFT")
+	left:SetWidth(CITY_ART_EDGE)
+	left:SetColorTexture(1, 1, 1, 1)
+	art.left = left
+
+	local right = art:CreateTexture(nil, "ARTWORK", nil, 1)
+	right:SetPoint("TOPRIGHT")
+	right:SetPoint("BOTTOMRIGHT")
+	right:SetWidth(CITY_ART_EDGE)
+	right:SetColorTexture(1, 1, 1, 1)
+	art.right = right
+
+	frame.cityArt = art
+	return art
+end
+
+-- The city's own world map art behind the zone banner: the full width of the
+-- map, cropped to the banner's height around the middle. False when the map
+-- has no art.
+local function ShowCityArt(frame, mapID)
+	local okLayers, layers = pcall(C_Map.GetMapArtLayers, mapID)
+	local layer = okLayers and layers and layers[1]
+	if not layer or not layer.layerWidth or layer.layerWidth <= 0 then
+		return false
+	end
+
+	local okTextures, textures = pcall(C_Map.GetMapArtLayerTextures, mapID, 1)
+	if not okTextures or not textures or #textures == 0 then
+		return false
+	end
+
+	local art = frame.cityArt or CreateCityArt(frame)
+	local width = frame:GetWidth() - E.mult * 4
+	local height = frame:GetHeight() - E.mult * 4
+	local scale = width / layer.layerWidth
+	local tileWidth, tileHeight = layer.tileWidth * scale, layer.tileHeight * scale
+	local columns = ceil(layer.layerWidth / layer.tileWidth)
+	local cropTop = (layer.layerHeight * scale - height) / 2
+
+	for i, fileID in ipairs(textures) do
+		local tile = art.tiles[i]
+		if not tile then
+			tile = art:CreateTexture(nil, "BACKGROUND")
+			art.tiles[i] = tile
+		end
+
+		local column, row = (i - 1) % columns, floor((i - 1) / columns)
+		tile:SetTexture(fileID)
+		tile:SetSize(tileWidth, tileHeight)
+		tile:ClearAllPoints()
+		tile:SetPoint("TOPLEFT", art, "TOPLEFT", column * tileWidth, -row * tileHeight + cropTop)
+		tile:SetAlpha(CITY_ART_ALPHA)
+		tile:Show()
+	end
+	for i = #textures + 1, #art.tiles do
+		art.tiles[i]:Hide()
+	end
+
+	-- The edges fade into the banner's own see-through background
+	local bg = E.media.backdropfadecolor
+	local edgeAlpha = bg[4] * GetBackdropAlphaScale()
+	art.left:SetGradient("HORIZONTAL", CreateColor(bg[1], bg[2], bg[3], edgeAlpha), CreateColor(bg[1], bg[2], bg[3], 0))
+	art.right:SetGradient(
+		"HORIZONTAL",
+		CreateColor(bg[1], bg[2], bg[3], 0),
+		CreateColor(bg[1], bg[2], bg[3], edgeAlpha)
+	)
+
+	art:Show()
+	return true
+end
+
 local function StopCurrent()
 	if not banner then
 		return
@@ -498,9 +661,13 @@ function module:ShowNextBanner()
 	local height = LAYOUTS[data.kind](banner, data, db)
 	banner:SetHeight(height)
 
+	-- A capital gets its map art behind the zone banner
+	if data.mapID and db.banner.cityArt then
+		ShowCityArt(banner, data.mapID)
+	end
+
 	local bg = E.media.backdropfadecolor
-	local alphaScale = data.kind == "zone" and ZONE_BACKDROP_ALPHA_SCALE or 1
-	banner.backdrop:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] * alphaScale)
+	banner.backdrop:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] * GetBackdropAlphaScale())
 	banner.backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
 
 	local tc = banner.timerColor
@@ -682,6 +849,7 @@ function module:ShowZoneBanner(zone, subZone, subOnly, force)
 		subOnly = subOnly,
 		pvpText = pvpText,
 		pvpColor = pvpColor,
+		mapID = GetCapitalMapID(),
 	}, force)
 end
 
