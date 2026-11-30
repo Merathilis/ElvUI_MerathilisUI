@@ -58,8 +58,13 @@ local CLASS_WORDS = {
 	dh = "DEMONHUNTER",
 	evoker = "EVOKER",
 }
+-- Fields only the per-member class reads fill in; an expression without any of
+-- them skips those reads (module:FilterValues)
+local MEMBER_FIELDS = { hasbl = true, hasbr = true, myclass = true }
+
 for word, class in pairs(CLASS_WORDS) do
 	WORDS[word] = class
+	MEMBER_FIELDS[class] = true
 end
 module.FilterWords = WORDS
 
@@ -287,7 +292,8 @@ local function Parse(tokens)
 end
 
 ---Compiles a filter expression. Returns the test function (values -> true when
----the group matches), or nil and the text that could not be read.
+---the group matches) and whether it reads a member field (class words, hasbl,
+---hasbr, myclass), or nil and the text that could not be read.
 ---@param text string
 function module:CompileFilter(text)
 	if type(text) ~= "string" or not strfind(text, "%S") then
@@ -303,7 +309,16 @@ function module:CompileFilter(text)
 	if not ok then
 		return nil, result == "end" and L["end of the expression"] or result
 	end
+
+	local needsMembers = false
+	for _, token in pairs(tokens) do
+		if token.kind == "word" and MEMBER_FIELDS[token.value] then
+			needsMembers = true
+			break
+		end
+	end
+
 	return function(values)
 		return result(values) ~= 0
-	end
+	end, needsMembers
 end

@@ -385,29 +385,42 @@ function module:UpdateNote(entry, info)
 	note:Show()
 end
 
--- The values a filter expression reads for one group, nil when any is secret
-function module:FilterValues(resultID, info)
+-- One number field of the filter values, false when the game keeps it secret
+local function SetFilterNumber(values, key, value)
+	if IsSecret(value) then
+		return false
+	end
+	values[key] = tonumber(value) or 0
+	return true
+end
+
+-- The values a filter expression reads for one group, nil when any is secret.
+-- Without needsMembers (the expression names no class word, hasbl, hasbr or
+-- myclass) the per-member class reads are skipped.
+function module:FilterValues(resultID, info, needsMembers)
 	local values = wipe(filterValues)
 	local counts = C_LFGList.GetSearchResultMemberCounts(resultID)
 	if type(counts) ~= "table" or IsSecret(counts) or (canaccesstable and not canaccesstable(counts)) then
 		return nil
 	end
 
-	local numbers = {
-		tanks = counts.TANK,
-		healers = counts.HEALER,
-		dps = counts.DAMAGER,
-		members = info.numMembers,
-		score = info.leaderOverallDungeonScore or 0,
-		ilvl = info.requiredItemLevel,
-		age = info.age,
-		friends = (info.numBNetFriends or 0) + (info.numCharFriends or 0) + (info.numGuildMates or 0),
-	}
-	for key, value in pairs(numbers) do
-		if IsSecret(value) then
-			return nil
-		end
-		values[key] = tonumber(value) or 0
+	local bnet, chars, guild = info.numBNetFriends, info.numCharFriends, info.numGuildMates
+	if IsSecret(bnet) or IsSecret(chars) or IsSecret(guild) then
+		return nil
+	end
+	local friends = (bnet or 0) + (chars or 0) + (guild or 0)
+
+	if
+		not SetFilterNumber(values, "tanks", counts.TANK)
+		or not SetFilterNumber(values, "healers", counts.HEALER)
+		or not SetFilterNumber(values, "dps", counts.DAMAGER)
+		or not SetFilterNumber(values, "members", info.numMembers)
+		or not SetFilterNumber(values, "score", info.leaderOverallDungeonScore or 0)
+		or not SetFilterNumber(values, "ilvl", info.requiredItemLevel)
+		or not SetFilterNumber(values, "age", info.age)
+		or not SetFilterNumber(values, "friends", friends)
+	then
+		return nil
 	end
 
 	values.age = values.age / 60 -- minutes
@@ -417,6 +430,10 @@ function module:FilterValues(resultID, info)
 
 	local voice = info.voiceChat
 	values.voice = (not IsSecret(voice) and type(voice) == "string" and voice ~= "") and 1 or 0
+
+	if not needsMembers then
+		return values
+	end
 
 	for i = 1, values.members do
 		local player = C_LFGList.GetSearchResultPlayerInfo(resultID, i)
@@ -440,7 +457,7 @@ function module:UpdateFilter(entry, resultID, info)
 	local test = self.filterTest
 	local matches = true
 	if test and info then
-		local values = self:FilterValues(resultID, info)
+		local values = self:FilterValues(resultID, info, self.filterNeedsMembers)
 		if values then
 			matches = test(values)
 		end
@@ -905,7 +922,7 @@ function module:DatabaseUpdate()
 	end
 
 	-- A broken expression filters nothing, the options show what could not be read
-	self.filterTest = self:CompileFilter(self.db.filterExpression)
+	self.filterTest, self.filterNeedsMembers = self:CompileFilter(self.db.filterExpression)
 
 	local counting = self.db.enable and self.db.applications.enable
 	if counting then

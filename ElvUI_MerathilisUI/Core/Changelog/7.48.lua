@@ -5,7 +5,7 @@ MER.Changelog[748] = {
 	FIXES = {
 		"[Buff Reminder]: WoW Forever: Divine Spirit no longer counts warriors and rogues as missing it, and Battle Shout no longer counts hunters.",
 		"[HoverCast]: A key bound both on the frame and as a hover binding now uses the frame binding while over the frame and the hover binding again after leaving it. Hover bindings also keep working after a rebuild while the cursor is over a unit.",
-		"[Group Finder]: A filter expression that can't be read now names the text you typed instead of an internal token name.",
+		"[Group Finder]: A filter expression that can't be read now names the text you typed instead of an internal token name, a typed pipe character (|) included.",
 		"[Minimap Buttons]: The mail icon tooltip now lists every known sender when one of the last three is unknown.",
 		"[Profiles]: WoW Forever: Applying the Permoks Account Manager profile no longer throws a Lua error, and it uses its own Forever profile.",
 	},
@@ -20,5 +20,7 @@ MER.Changelog[748] = {
 		"[Unit Frames / Nameplates]: Important Cast Glow puts Blizzard's important cast glow around the castbar of hostile units while they cast a spell the game marks as important. On by default, optionally without the pulse or in your own color.",
 		"[Unit Frames / Nameplates]: Interrupt Flash plays Blizzard's interrupt effects on an interrupted cast, a red glow around the castbar that fades out and a short shake of the bar. On unitframes it can also add who interrupted the cast to the castbar text. On by default.",
 	},
-	IMPROVEMENTS = {},
+	IMPROVEMENTS = {
+		"[Group Finder]: Filter expressions without a class word, hasbl, hasbr or myclass no longer look up the class of every group member, so the list updates faster.",
+	},
 }

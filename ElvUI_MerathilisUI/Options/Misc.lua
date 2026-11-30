@@ -10,7 +10,7 @@ module:AddOptions(function()
 
 	local options = module.options.misc.args
 
-	local format, pairs, sort, tconcat, tinsert = format, pairs, sort, table.concat, tinsert
+	local format, gsub, pairs, sort, tconcat, tinsert = format, gsub, pairs, sort, table.concat, tinsert
 
 	local function AutoCombatLogDisabled()
 		return not E.db.mui.misc.autoCombatLog.enable
@@ -994,7 +994,9 @@ module:AddOptions(function()
 							local text = strtrim(value or "")
 							local test, bad = GF:CompileFilter(text)
 							if text ~= "" and not test then
-								F.Print(format(L["Could not read the filter expression at: %s"], tostring(bad)))
+								-- A typed "|" doubled, so it shows as typed instead of starting an escape
+								local shown = gsub(tostring(bad), "|", "||")
+								F.Print(format(L["Could not read the filter expression at: %s"], shown))
 							end
 							E.db.mui.misc.groupFinder.filterExpression = text
 							GF:DatabaseUpdate()
@@ -1014,7 +1016,10 @@ module:AddOptions(function()
 								return "|cff40ff40" .. L["The expression is valid."] .. "|r"
 							end
 							return "|cffff4040"
-								.. format(L["Could not read the filter expression at: %s"], tostring(bad))
+								.. format(
+									L["Could not read the filter expression at: %s"],
+									(gsub(tostring(bad), "|", "||"))
+								)
 								.. "|r"
 						end,
 					},
