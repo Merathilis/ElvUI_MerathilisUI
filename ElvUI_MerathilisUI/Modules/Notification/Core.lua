@@ -504,6 +504,8 @@ function module:Initialize()
 		self:RegisterEvent("PLAYER_ENTERING_WORLD")
 	end
 
+	self:InitializeBanners()
+
 	self.initialized = true
 	self:UpdateEvents()
 end
@@ -577,6 +579,8 @@ function module:UpdateEvents()
 
 	-- Chat events follow their own channel toggles, see Mentions.lua
 	self:UpdateMentions()
+	-- Level up, zone and reputation banners, see Banner.lua
+	self:UpdateBanners()
 end
 
 function module:ProfileUpdate()

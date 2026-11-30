@@ -158,6 +158,84 @@ module:AddOptions(function()
 					},
 				},
 			},
+			banner = {
+				order = 16,
+				type = "group",
+				name = L["Banner"],
+				guiInline = true,
+				get = function(info)
+					return E.db.mui.notification.banner[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.notification.banner[info[#info]] = value
+					MER:GetModule("MER_Notification"):UpdateEvents()
+				end,
+				disabled = Disabled,
+				args = {
+					desc = {
+						order = 0,
+						type = "description",
+						fontSize = "small",
+						name = L["Big banners at the top of the screen for level ups, new zones and reputation ranks. They replace the game's own zone text and level-up toasts."],
+					},
+					levelUp = {
+						order = 1,
+						type = "toggle",
+						name = L["Level Up"],
+					},
+					zone = {
+						order = 2,
+						type = "toggle",
+						name = L["Zone"],
+					},
+					reputation = {
+						order = 3,
+						type = "toggle",
+						name = _G.REPUTATION,
+					},
+					duration = {
+						order = 4,
+						type = "range",
+						name = L["Duration"],
+						desc = L["How long a banner stays on screen, in seconds."],
+						min = 2,
+						max = 10,
+						step = 0.5,
+					},
+					tests = {
+						order = 5,
+						type = "group",
+						name = "",
+						inline = true,
+						args = {
+							testLevelUp = module.ActionCard({
+								order = 1,
+								name = L["Test Level Up"],
+								desc = L["Shows the level-up banner for your current level."],
+								func = function()
+									MER:GetModule("MER_Notification"):TestBanner("levelUp")
+								end,
+							}, { icon = I.Media.Icons.Categories.notifications, compact = true }),
+							testZone = module.ActionCard({
+								order = 2,
+								name = L["Test Zone"],
+								desc = L["Shows the zone banner for where you are."],
+								func = function()
+									MER:GetModule("MER_Notification"):TestBanner("zone")
+								end,
+							}, { icon = I.Media.Icons.Categories.notifications, compact = true }),
+							testReputation = module.ActionCard({
+								order = 3,
+								name = L["Test Reputation"],
+								desc = L["Shows the reputation banner for your watched faction."],
+								func = function()
+									MER:GetModule("MER_Notification"):TestBanner("reputation")
+								end,
+							}, { icon = I.Media.Icons.Categories.notifications, compact = true }),
+						},
+					},
+				},
+			},
 			mentions = {
 				order = 18,
 				type = "group",

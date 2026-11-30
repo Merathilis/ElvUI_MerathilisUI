@@ -856,6 +856,12 @@ P.notification = {
 	callToArms = false,
 	bags = true,
 	greatVault = true,
+	banner = {
+		levelUp = true,
+		zone = true,
+		reputation = true,
+		duration = 4,
+	},
 	mentions = {
 		enable = true,
 		keywords = "%MYNAME%",

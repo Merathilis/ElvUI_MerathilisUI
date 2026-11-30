@@ -2,6 +2,7 @@
 	<Script file="Core.lua"/>
 
 	<Script file="Bags.lua"/>
+	<Script file="Banner.lua"/>
 	<Script file="CallToArms.lua"/>
 	<Script file="Currency.lua"/>
 	<Script file="Durability.lua"/>
