@@ -610,4 +610,7 @@ module:AddOptions(function()
 	module.ModuleCard("notificationCurrencyWarning", options.Notification.args.currencyWarning, "enable")
 	module.ModuleCard("notificationMentions", options.Notification.args.mentions, "enable")
 	module.ModuleCard("notificationVignette", options.Notification.args.vignette, "enable")
+
+	-- The banners are new in this version
+	F.MarkTabAsNew("Notification")
 end)

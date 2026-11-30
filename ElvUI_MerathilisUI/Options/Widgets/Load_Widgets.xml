@@ -22,6 +22,7 @@
 	<Script file='TooltipBuffsPreview.lua' />
 	<Script file='DurabilityPreview.lua' />
 	<Script file='NameHoverPreview.lua' />
+	<Script file='LootFeedPreview.lua' />
 	<Script file='LootRollPreview.lua' />
 	<Script file='MovementAlertPreview.lua' />
 	<Script file='TrackerPreview.lua' />

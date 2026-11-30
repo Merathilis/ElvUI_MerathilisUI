@@ -116,6 +116,7 @@ MER.Modules.KeybindProfiles = MER:NewModule("MER_KeybindProfiles", "AceEvent-3.0
 MER.Modules.LoadoutManager = MER:NewModule("MER_LoadoutManager")
 MER.Modules.LocationPanel = MER:NewModule("MER_LocationPanel")
 MER.Modules.Loot = MER:NewModule("MER_Loot", "AceEvent-3.0")
+MER.Modules.LootFeed = MER:NewModule("MER_LootFeed")
 MER.Modules.LootRoll = MER:NewModule("MER_LootRoll", "AceEvent-3.0")
 MER.Modules.Mail = MER:NewModule("MER_Mail", "AceHook-3.0", "AceEvent-3.0")
 MER.Modules.MediaPlayer = MER:NewModule("MER_MediaPlayer", "AceEvent-3.0")

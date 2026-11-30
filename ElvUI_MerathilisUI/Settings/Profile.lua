@@ -1869,6 +1869,26 @@ P.lootRoll = {
 	fontOutline = "THICKOUTLINE",
 }
 
+P.lootFeed = {
+	enable = true,
+	items = true,
+	money = true,
+	currency = true,
+	skills = true,
+	minQuality = 1, -- Enum.ItemQuality: 0 Poor, 1 Common, 2 Uncommon, 3 Rare, 4 Epic
+	maxRows = 6,
+	duration = 6,
+	position = "AUTO", -- AUTO: above the left chat and its group frames, MOVER: own mover
+	growDirection = "UP", -- UP or DOWN, AUTO always grows up
+	width = 250,
+	rowHeight = 30,
+	font = {
+		name = I.Fonts.Primary,
+		size = 12,
+		style = "SHADOWOUTLINE",
+	},
+}
+
 P.cursor = {
 	enable = false, -- master switch for the whole module
 
