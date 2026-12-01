@@ -748,6 +748,72 @@ module:AddOptions(function()
 									},
 								},
 							},
+							setName = {
+								order = 3.5,
+								type = "group",
+								inline = true,
+								name = F.NewFeatureText(L["Equipment Set Name"]),
+								get = function(info)
+									return E.db.mui.bags.categorizedBags.setName[info[#info]]
+								end,
+								set = function(info, value)
+									E.db.mui.bags.categorizedBags.setName[info[#info]] = value
+									RefreshCategoryFrames()
+								end,
+								args = {
+									enable = module.ToggleCard({
+										order = 1,
+										name = L["Enable"],
+										desc = L["Shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank."],
+									}),
+									font = {
+										order = 2,
+										type = "group",
+										inline = true,
+										name = L["Font"],
+										disabled = function()
+											return BagsDisabled() or not E.db.mui.bags.categorizedBags.setName.enable
+										end,
+										get = function(info)
+											return E.db.mui.bags.categorizedBags.setName.font[info[#info]]
+										end,
+										set = function(info, value)
+											E.db.mui.bags.categorizedBags.setName.font[info[#info]] = value
+											RefreshCategoryFrames()
+										end,
+										args = {
+											name = {
+												order = 1,
+												type = "select",
+												dialogControl = "LSM30_Font",
+												name = L["Font"],
+												values = E.LSM:HashTable("font"),
+											},
+											style = {
+												order = 2,
+												type = "select",
+												name = L["Outline"],
+												values = MER.Values.FontFlags,
+												sortByValue = true,
+											},
+											size = {
+												order = 3,
+												type = "range",
+												name = L["Size"],
+												min = 6,
+												max = 24,
+												step = 1,
+											},
+											position = {
+												order = 4,
+												type = "select",
+												name = L["Position"],
+												values = I.Values.positionValues,
+											},
+										},
+									},
+								},
+							},
 							headerFont = {
 								order = 4,
 								type = "group",
@@ -1334,10 +1400,12 @@ module:AddOptions(function()
 	module.CogGroup(fontArgs, "itemCountFont", BagsFontSummary("itemCountFont"))
 	module.CogGroup(fontArgs.itemLevel.args, "font", BagsFontSummary("itemLevel", "font"))
 	module.CogGroup(fontArgs.itemInfo.args, "font", BagsFontSummary("itemInfo", "font"))
+	module.CogGroup(fontArgs.setName.args, "font", BagsFontSummary("setName", "font"))
 	module.CogGroup(fontArgs, "headerFont", BagsFontSummary("headerFont"))
 	module.CogGroup(fontArgs, "subHeaderFont", BagsFontSummary("subHeaderFont"))
 
 	module.ModuleCard("bagsSortSpinner", options.bags.args.categorizedBags.args.general.args.spinnerGroup, "enable")
 	module.ModuleCard("bagsItemLevel", fontArgs.itemLevel, "enable")
 	module.ModuleCard("bagsItemInfo", fontArgs.itemInfo, "enable")
+	module.ModuleCard("bagsSetName", fontArgs.setName, "enable")
 end)

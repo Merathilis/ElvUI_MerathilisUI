@@ -939,6 +939,9 @@ L["Item Info"] = "Item Info"
 L["Item Size"] = "Item Size"
 L["Shows a bind-type indicator (BoE, BoU, ...) on items that aren't bound yet."] =
 	"Shows a bind-type indicator (BoE, BoU, ...) on items that aren't bound yet."
+L["Equipment Set Name"] = "Equipment Set Name"
+L["Shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank."] =
+	"Shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank."
 L["BoP"] = "BoP"
 L["BoE"] = "BoE"
 L["BoU"] = "BoU"

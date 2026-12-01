@@ -12,6 +12,7 @@ MER.Changelog[748] = {
 	NEW = {
 		"[Buff Reminder]: WoW Forever: Shadow Protection can be tracked as a raid buff. Off by default.",
 		"[Auction Favorites]: Shares your auction house favorites between all characters of the account. Optionally keeps the current season's flasks, potions, gems and weapon oils as favorites, and can clear out the consumables of older expansions.",
+		"[Bags]: Equipment Set Name option shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank. Off by default.",
 		"[Group Finder]: Region Flags option shows the leader's country flag instead of the region tag (NA, DE, FR, ...). Off by default.",
 		"[Loot Feed]: Shows what you just got as small cards: items, money, currencies and skill-ups. The same item again counts up on its card, epic loot gets a short shine, and hovering a card shows the item tooltip. By default it sits above the left chat and moves up over party and raid frames shown there, or it can use its own mover. Optional minimum quality, with a test button and preview in the options.",
 		"[Notification]: Banners at the top of the screen for level ups (with the new spells and dungeons), new zones (with subzone and PvP status, and the city's map art in capitals) and reputation ranks. They replace the game's zone text and level-up toasts, have an adjustable background opacity and test buttons in the options. Can be moved with the ElvUI movers.",

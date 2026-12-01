@@ -1084,6 +1084,8 @@ L["Item Info"] = "이이템 정보"
 L["Item Size"] = "아이템 크기"
 L["Shows a bind-type indicator (BoE, BoU, ...) on items that aren't bound yet."] =
 	"아직 귀속되지 않은 아이템에 귀속 유형 표시(BoE, BoU 등)를 표시합니다."
+L["Equipment Set Name"] = true
+L["Shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank."] = true
 L["BoP"] = "획득 귀속"
 L["BoE"] = "착귀"
 L["BoU"] = "사용 귀속"

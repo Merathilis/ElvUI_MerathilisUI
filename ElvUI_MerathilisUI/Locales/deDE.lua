@@ -471,6 +471,9 @@ L["Item Info"] = "Item-Info"
 L["Item Size"] = "Symbolgröße"
 L["Shows a bind-type indicator (BoE, BoU, ...) on items that aren't bound yet."] =
 	"Zeigt einen Bindungs-Hinweis (BoE, BoU, ...) auf Items, die noch nicht gebunden sind."
+L["Equipment Set Name"] = "Name des Ausrüstungssets"
+L["Shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank."] =
+	"Zeigt auf dem Platz eines Ausrüstungsteils den Namen des Ausrüstungssets, zu dem es gehört, in den Taschen und in der Bank."
 L["BoP"] = "BoP"
 L["BoE"] = "BoE"
 L["BoU"] = "BoU"

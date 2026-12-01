@@ -338,6 +338,15 @@ P.bags = {
 				position = "BOTTOM",
 			},
 		},
+		setName = {
+			enable = false,
+			font = {
+				name = I.Fonts.Primary,
+				size = 9,
+				style = "OUTLINE",
+				position = "BOTTOM",
+			},
+		},
 		spinner = {
 			enable = true,
 			size = 48,

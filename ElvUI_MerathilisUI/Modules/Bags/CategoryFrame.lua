@@ -1870,12 +1870,16 @@ local function IsItemInEquipmentSet(bagID, slotID)
 		return false
 	end
 
+	-- The set names as the tooltip lists them ("Set A, Set B"), false when
+	-- the item is in no set: the marker only needs the truth value, the set
+	-- name label (SetNameLabel.lua) shows the text
 	local inSet = false
 	local lines = tooltipData.lines
 	for i = 1, #lines do
 		local text = lines[i] and lines[i].leftText
-		if text and strmatch(text, MATCH_EQUIPMENT_SETS) then
-			inSet = true
+		local names = text and strmatch(text, MATCH_EQUIPMENT_SETS)
+		if names then
+			inSet = names ~= "" and names or true
 			break
 		end
 	end
@@ -1886,6 +1890,7 @@ local function IsItemInEquipmentSet(bagID, slotID)
 
 	return inSet
 end
+module.GetItemEquipmentSets = IsItemInEquipmentSet
 
 ---Size, spot, texture and color of the equipment set marker on a slot, also used by
 ---the options preview (Options/Widgets/BagsPreview.lua)
@@ -2042,6 +2047,9 @@ local function UpdateSlotVisual(btn, entry)
 	else
 		btn.bindType:SetText("")
 	end
+
+	-- Equipment set name on gear (SetNameLabel.lua)
+	module.PaintSetNameLabel(btn, entry)
 
 	if btn.IconQuestTexture then
 		btn.IconQuestTexture:SetShown(entry.questID and not entry.isActiveQuest and true or false)
