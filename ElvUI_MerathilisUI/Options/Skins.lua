@@ -347,6 +347,7 @@ module:AddOptions(function()
 		},
 	}
 	F.MarkTabAsNew("Embed")
+	F.MarkTabAsNew("damageMeter")
 
 	options.advancedSettings = {
 		order = 10,
@@ -447,6 +448,90 @@ module:AddOptions(function()
 						name = L["Enable"],
 						desc = L["Restyles Blizzard's built-in damage meter in the MerathilisUI look."],
 					}),
+					slide = {
+						order = 2,
+						type = "group",
+						inline = true,
+						name = L["Slide Animation"],
+						get = function(info)
+							return E.private.mui.skins.blizzard.damageMeter.slide[info[#info]]
+						end,
+						set = function(info, value)
+							E.private.mui.skins.blizzard.damageMeter.slide[info[#info]] = value
+							MER:GetModule("MER_DamageMeter"):UpdateSlide()
+						end,
+						disabled = function()
+							return not E.private.mui.skins.blizzard.damageMeter.slide.enable
+						end,
+						args = {
+							header = {
+								order = 0,
+								type = "header",
+								name = F.NewFeatureText(L["Slide Animation"]),
+							},
+							enable = {
+								order = 1,
+								type = "toggle",
+								name = L["Enable"],
+								desc = L["The damage meter slides in from the screen edge when the game shows it, and a tab next to it slides it out and back in."],
+								disabled = false,
+								set = function(_, value)
+									E.private.mui.skins.blizzard.damageMeter.slide.enable = value
+									E:StaticPopup_Show("PRIVATE_RL")
+								end,
+							},
+							direction = {
+								order = 2,
+								type = "select",
+								name = L["Slide Direction"],
+								values = {
+									AUTO = L["Automatic"],
+									LEFT = L["LEFT"],
+									RIGHT = L["RIGHT"],
+									UP = L["TOP"],
+									DOWN = L["BOTTOM"],
+								},
+							},
+							duration = {
+								order = 3,
+								type = "range",
+								name = L["Slide Duration"],
+								min = 0.1,
+								max = 1,
+								step = 0.05,
+							},
+							combatShow = {
+								order = 4,
+								type = "toggle",
+								name = L["Show in Combat"],
+								desc = L["Slides the windows in when combat starts."],
+							},
+							combatHide = {
+								order = 5,
+								type = "toggle",
+								name = L["Hide After Combat"],
+								desc = L["Slides the windows out after combat. Waits while the cursor is over a window."],
+							},
+							hideDelay = {
+								order = 6,
+								type = "range",
+								name = L["Hide Delay"],
+								min = 0,
+								max = 30,
+								step = 1,
+								disabled = function()
+									local db = E.private.mui.skins.blizzard.damageMeter.slide
+									return not (db.enable and db.combatHide)
+								end,
+							},
+							keepInInstance = {
+								order = 7,
+								type = "toggle",
+								name = L["Keep Shown in Instances"],
+								desc = L["Slides the windows in when you enter a dungeon, raid, arena or battleground and doesn't slide them out there after combat."],
+							},
+						},
+					},
 				},
 			},
 			weeklyRewards = {

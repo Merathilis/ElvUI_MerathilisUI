@@ -2684,3 +2684,5 @@ L["The Details windows slide out over the screen edge in the toggle direction in
 L["Slides the windows in when combat starts."] = "Fährt die Fenster bei Kampfbeginn ein."
 L["Slides the windows out after combat. Waits while the cursor is over a window."] = "Fährt die Fenster nach dem Kampf aus. Wartet, solange der Mauszeiger über einem Fenster ist."
 L["Slides the windows in when you enter a dungeon, raid, arena or battleground and doesn't slide them out there after combat."] = "Fährt die Fenster beim Betreten eines Dungeons, Schlachtzugs, einer Arena oder eines Schlachtfelds ein und fährt sie dort nach dem Kampf nicht aus."
+L["Slide Direction"] = "Slide-Richtung"
+L["The damage meter slides in from the screen edge when the game shows it, and a tab next to it slides it out and back in."] = "Der Schadensmesser gleitet vom Bildschirmrand herein, wenn das Spiel ihn einblendet, und ein Tab daneben fährt ihn aus und wieder ein."

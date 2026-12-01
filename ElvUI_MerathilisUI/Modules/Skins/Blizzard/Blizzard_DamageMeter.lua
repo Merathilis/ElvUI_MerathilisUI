@@ -163,6 +163,8 @@ function module:Initialize()
 		return
 	end
 
+	self:InitializeSlide()
+
 	F.Event.RegisterOnceCallback("MER.InitializedSafe", function()
 		if not E.private.mui.skins.blizzard.damageMeter.enable then
 			return

@@ -49,6 +49,15 @@ V.skins = {
 	blizzard = {
 		damageMeter = {
 			enable = true,
+			slide = {
+				enable = true,
+				direction = "AUTO",
+				duration = 0.35,
+				combatShow = false,
+				combatHide = false,
+				hideDelay = 5,
+				keepInInstance = false,
+			},
 		},
 		weeklyRewards = {
 			font = {
