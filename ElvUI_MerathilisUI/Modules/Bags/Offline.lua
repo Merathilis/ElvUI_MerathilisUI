@@ -325,12 +325,9 @@ local function BuildBagLists()
 	for i, id in ipairs(BAGS) do
 		BAG_POS[id] = i
 	end
-	-- WoW Forever's bank tabs are bags put into up to nine bank slots
-	for i = 1, E.Forever and 9 or 6 do
-		local id = Enum.BagIndex["CharacterBankTab_" .. i]
-		if id then
-			CHAR_BANK[i], CHAR_POS[id] = id, i
-		end
+	-- Same tab list as the live bank (WoW Forever: bags in up to nine bank slots)
+	for i, id in ipairs(module.BankBagIDs) do
+		CHAR_BANK[i], CHAR_POS[id] = id, i
 	end
 	if Offline.HasWarband() then
 		for i, id in ipairs(module.WarbandBagIDs) do

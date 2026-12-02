@@ -6,6 +6,7 @@ MER.Changelog[748] = {
 		"[Buff Reminder]: WoW Forever: Divine Spirit no longer counts warriors and rogues as missing it, and Battle Shout no longer counts hunters.",
 		"[HoverCast]: A key bound both on the frame and as a hover binding now uses the frame binding while over the frame and the hover binding again after leaving it. Hover bindings also keep working after a rebuild while the cursor is over a unit.",
 		"[Group Finder]: A filter expression that can't be read now names the text you typed instead of an internal token name, a typed pipe character (|) included.",
+		"[Group Finder]: The voice filter word now also finds groups that list Discord or another voice mode without voice chat text (patch 12.1.7).",
 		"[Minimap Buttons]: The mail icon tooltip now lists every known sender when one of the last three is unknown.",
 		"[Profiles]: WoW Forever: Applying the Permoks Account Manager profile no longer throws a Lua error, and it uses its own Forever profile.",
 	},
@@ -24,6 +25,7 @@ MER.Changelog[748] = {
 		"[Unit Frames / Nameplates]: Interrupt Flash plays Blizzard's interrupt effects on an interrupted cast, a red glow around the castbar that fades out and a short shake of the bar. On unitframes it can also add who interrupted the cast to the castbar text. On by default.",
 	},
 	IMPROVEMENTS = {
+		"[Bags]: The bank shows as many bank and Warband bank tabs as the game allows since patch 12.1.7, instead of a fixed 6 and 5.",
 		"[Group Finder]: Filter expressions without a class word, hasbl, hasbr or myclass no longer look up the class of every group member, so the list updates faster.",
 	},
 }

@@ -428,8 +428,15 @@ function module:FilterValues(resultID, info, needsMembers)
 	values.healeropen = max(0, FIVE_SLOTS.HEALER - values.healers)
 	values.dpsopen = max(0, FIVE_SLOTS.DAMAGER - values.dps)
 
-	local voice = info.voiceChat
-	values.voice = (not IsSecret(voice) and type(voice) == "string" and voice ~= "") and 1 or 0
+	-- Since 12.1.7 listings carry a voice mode (Discord, Custom, ...) whose
+	-- voice chat text can be empty, so the mode counts first, then the text
+	local voiceMode, voice = info.voiceMode, info.voiceChat
+	local voiceNone = Enum.LFGEntryVoiceMode and Enum.LFGEntryVoiceMode.None or 0
+	if not IsSecret(voiceMode) and type(voiceMode) == "number" and voiceMode ~= voiceNone then
+		values.voice = 1
+	else
+		values.voice = (not IsSecret(voice) and type(voice) == "string" and voice ~= "") and 1 or 0
+	end
 
 	if not needsMembers then
 		return values

@@ -35564,6 +35564,7 @@ read_globals = {
 			"DoesBankTypeSupportMoneyTransfer",
 			"FetchBankLockedReason",
 			"FetchDepositedMoney",
+			"FetchMaxNumBankTabs",
 			"FetchNextPurchasableBankTabData",
 			"FetchNumPurchasedBankTabs",
 			"FetchPurchasedBankTabData",
@@ -47126,6 +47127,14 @@ read_globals = {
 					"None",
 					"Standard",
 					"Hardcore",
+				},
+			},
+			LFGEntryVoiceMode = {
+				fields = {
+					"None",
+					"Legacy",
+					"Discord",
+					"Custom",
 				},
 			},
 			LFGListDisplayType = {
