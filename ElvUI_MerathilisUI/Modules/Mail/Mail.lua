@@ -490,6 +490,10 @@ function module:OnDisable()
 	if self:IsHooked("InboxFrame_Update") then
 		self:Unhook("InboxFrame_Update")
 	end
+	-- The rewritten mail frame (Forever, Retail since 12.1.7) is hooked on the method
+	if _G.InboxFrame and self:IsHooked(_G.InboxFrame, "Update") then
+		self:Unhook(_G.InboxFrame, "Update")
+	end
 
 	if self:IsEventRegistered("MAIL_CLOSED") then
 		self:UnregisterEvent("MAIL_CLOSED")
