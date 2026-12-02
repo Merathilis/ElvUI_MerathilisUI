@@ -1,10 +1,7 @@
 local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_Armory") ---@class Armory
 
--- Retail only: Forever's character frame has no socket panel or gear set panel of ours (see Forever.lua)
-if E.Forever then
-	return
-end
+-- Sits on the character stats pane, which Forever.lua shows on WoW Forever as well
 
 local _G = _G
 local ipairs, pairs, select, tonumber, type = ipairs, pairs, select, tonumber, type
@@ -87,6 +84,12 @@ local SLOT_BUTTON_NAMES = {
 	"MainHand",
 	"SecondaryHand",
 }
+
+-- WoW Forever's ranged slot (Classic inventory id 18)
+if E.Forever then
+	SOCKET_SLOTS[#SOCKET_SLOTS + 1] = 18
+	SLOT_BUTTON_NAMES[#SLOT_BUTTON_NAMES + 1] = "Ranged"
+end
 
 local function GetDB()
 	return module.db and module.db.socketPanel

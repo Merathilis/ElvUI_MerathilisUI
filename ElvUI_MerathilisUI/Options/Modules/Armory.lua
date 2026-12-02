@@ -1646,7 +1646,9 @@ module:AddOptions(function()
 		},
 	}
 
-	for stat, _ in pairs(P.armory.stats.mode) do
+	-- Forever has its own stats and modes (stats.foreverMode)
+	local statModeKey = E.Forever and "foreverMode" or "mode"
+	for stat, _ in pairs(P.armory.stats[statModeKey]) do
 		options.armory.args.attributesGroup.args.statsGroup.args[stat] = {
 			type = "select",
 			name = F.String.LowercaseEnum(stat),
@@ -1657,10 +1659,10 @@ module:AddOptions(function()
 				[3] = "Always Show",
 			},
 			get = function(info)
-				return E.db.mui.armory.stats.mode[info[#info]].mode
+				return E.db.mui.armory.stats[statModeKey][info[#info]].mode
 			end,
 			set = function(info, value)
-				E.db.mui.armory.stats.mode[info[#info]].mode = value
+				E.db.mui.armory.stats[statModeKey][info[#info]].mode = value
 				Refresh()
 			end,
 		}
@@ -1764,11 +1766,6 @@ module:AddOptions(function()
 		end
 		HidePreviews(armoryArgs)
 
-		-- The average item level lives in Blizzard's hidden stats pane on Forever
-		Hide(armoryArgs, "itemLevelGroup")
-		Hide(armoryArgs, "socketPanel")
-		Hide(armoryArgs, "equipmentManager")
-
 		local enchantArgs = armoryArgs.enchantGroup.args
 		Hide(enchantArgs, "missingEnchantText")
 		Hide(enchantArgs, "missingSocketText")
@@ -1777,12 +1774,5 @@ module:AddOptions(function()
 		Hide(slotArgs, "upgradeBarEnabled")
 		Hide(slotArgs, "upgradeTrackColor")
 		Hide(slotArgs, "upgradeTrackText")
-
-		-- Blizzard's own stats list stays, only its look is ours
-		local statArgs = armoryArgs.attributesGroup.args
-		Hide(statArgs, "highlightSlots")
-		Hide(statArgs, "pickerButton")
-		Hide(statArgs, "resetPicker")
-		Hide(statArgs, "statsGroup")
 	end
 end)

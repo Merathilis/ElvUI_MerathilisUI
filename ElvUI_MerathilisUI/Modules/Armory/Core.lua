@@ -58,6 +58,10 @@ local LE_UNIT_STAT_AGILITY = LE_UNIT_STAT_AGILITY
 local LE_UNIT_STAT_INTELLECT = LE_UNIT_STAT_INTELLECT
 local ENUM_ITEM_CLASS_WEAPON = Enum.ItemClass.Weapon
 
+-- Stat modes and order of the stat picker, WoW Forever keeps its own (stats.foreverMode/foreverOrder)
+module.StatModeKey = E.Forever and "foreverMode" or "mode"
+module.StatOrderKey = E.Forever and "foreverOrder" or "order"
+
 module.enumDirection = F.Enum({ "LEFT", "RIGHT", "BOTTOM" })
 module.colors = {
 	LIGHT_GREEN = "#12E626",
@@ -1613,7 +1617,8 @@ function module:UpdateCharacterStats()
 	module:ClearAnimations(true)
 
 	-- Cache role + primaryStat once for the entire stats rebuild
-	if spec then
+	-- The GetSpecializationRole shim is not loaded on Forever, its stats have no role rules
+	if spec and GetSpecializationRole then
 		role = GetSpecializationRole(spec)
 		primaryStat = select(6, C_SpecializationInfo_GetSpecializationInfo(spec, nil, nil, nil, UnitSex("player")))
 	end
@@ -1647,7 +1652,7 @@ function module:UpdateCharacterStats()
 	characterStatsPane.statsFramePool:ReleaseAll()
 	local statFrame = characterStatsPane.statsFramePool:Acquire()
 	local categories = module.StatCategories
-	local modes = module.db.stats.mode
+	local modes = module.db.stats[module.StatModeKey]
 
 	module:ClearStatPickerRows()
 
@@ -2174,15 +2179,12 @@ function module:UpdateCharacterArmory()
 	module:UpdateCharacterStats()
 	module:CreateTitleSearchBox()
 
-	-- Stat picker, gear sets and socket panel are Retail only (their files return on Forever)
-	if not E.Forever then
-		module:UpdateStatPickerButton()
-		module:EnableEquipmentManagerSkin()
-		if module.equipmentPanel then
-			module:RefreshEquipmentManagerPanel()
-		end
-		module:UpdateSocketPanel()
+	module:UpdateStatPickerButton()
+	module:EnableEquipmentManagerSkin()
+	if module.equipmentPanel then
+		module:RefreshEquipmentManagerPanel()
 	end
+	module:UpdateSocketPanel()
 
 	if module.frame and module.frame:IsShown() then
 		M:UpdateCharacterInfo()
@@ -2545,11 +2547,12 @@ function module:Disable()
 
 	self:CancelAllTimers()
 	self:UnhookAll()
-	if not E.Forever then
-		self:DisableSocketPanel()
-		self:DisableEquipmentManagerSkin()
-		self:SetStatEditMode(false)
-		self:UpdateStatPickerButton()
+	self:DisableSocketPanel()
+	self:DisableEquipmentManagerSkin()
+	self:SetStatEditMode(false)
+	self:UpdateStatPickerButton()
+	if E.Forever then
+		self:DisableForever()
 	end
 	self:ClearStatSlotHighlight()
 	self:ResetFlyouts()
@@ -2568,16 +2571,15 @@ function module:Enable()
 
 	self:CreateElements()
 
+	-- Our own stat list (see StatUpdateOverrides for the per-stat display
+	-- fixes) - must exist before the stats hook below can fire. Forever.lua
+	-- brings its own categories and swaps Blizzard's stats list for the pane
+	self:BuildStatCategories()
 	if E.Forever then
-		-- Blizzard's own stats list, restyled (Forever.lua)
 		self:EnableForever()
-	else
-		self:EnableSocketPanel()
-
-		-- Our own stat list (see StatUpdateOverrides for the per-stat display
-		-- fixes) - must exist before the stats hook below can fire.
-		self:BuildStatCategories()
 	end
+
+	self:EnableSocketPanel()
 
 	-- Hook ElvUI Overrides (reuse module-level M reference)
 	self:SecureHook(M, "UpdateCharacterInfo", F.Event.GenerateClosure(self.UpdateItemLevel, self))
@@ -2638,19 +2640,15 @@ end
 function module:OnArmoryHide()
 	self:SetShownEventsRegistered(false)
 	self:ClearStatSlotHighlight()
-	if not E.Forever then
-		self:SocketPanelOnHide()
-		self:SetStatEditMode(false)
-	end
+	self:SocketPanelOnHide()
+	self:SetStatEditMode(false)
 end
 
 function module:DatabaseUpdate()
 	-- Set db
 	self.db = F.GetDBFromPath("mui.armory") or E.db.mui.armory
 	self._titleFontDirty = true
-	if not E.Forever then
-		self:ClearOrderedStats()
-	end
+	self:ClearOrderedStats()
 
 	-- Enable/Disable only out of combat
 	F.Event.ContinueOutOfCombat(function()

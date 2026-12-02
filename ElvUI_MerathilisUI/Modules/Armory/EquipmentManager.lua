@@ -1,10 +1,9 @@
 local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_Armory") ---@class Armory
 
--- Retail only: Forever's character frame has no socket panel or gear set panel of ours (see Forever.lua)
-if E.Forever then
-	return
-end
+-- Our gear set panel in place of Blizzard's list in the paper doll's equipment manager pane.
+-- Forever's pane is the same plus a New Set button; it has no spec assignment there
+-- (Blizzard's own menu offers none), so the cog menu skips it.
 
 local _G = _G
 local ipairs, select = ipairs, select
@@ -381,6 +380,10 @@ function module:AcquireEquipmentTile(index)
 				OpenIconPopup(_G.IconSelectorPopupFrameModes.Edit, setID, setName)
 			end)
 
+			if E.Forever then
+				return
+			end
+
 			rootDescription:CreateTitle(L["Assign to Spec"] or "Assign to Spec")
 			for i = 1, _G.GetNumSpecializations() do
 				local specID = C_SpecializationInfo.GetSpecializationInfo(i)
@@ -442,7 +445,7 @@ function module:GetEquipmentSetList()
 		if name and name ~= "" then
 			local specIcon
 			local assignedSpec = C_EquipmentSet.GetEquipmentSetAssignedSpec(setID)
-			if assignedSpec then
+			if assignedSpec and GetSpecializationInfoByID then
 				local specID = C_SpecializationInfo.GetSpecializationInfo(assignedSpec)
 				specIcon = specID and select(4, GetSpecializationInfoByID(specID)) or nil
 			end
@@ -592,6 +595,10 @@ local function SetPanelActive(pane, active)
 	end
 	if pane.SaveSet then
 		pane.SaveSet:SetShown(not active)
+	end
+	-- Forever only
+	if pane.NewSet then
+		pane.NewSet:SetShown(not active)
 	end
 end
 

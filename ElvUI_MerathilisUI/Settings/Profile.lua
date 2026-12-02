@@ -629,6 +629,52 @@ P.armory = {
 				mode = 0,
 			},
 		},
+
+		-- WoW Forever has its own stats (Classic categories), so the stat picker keeps
+		-- their order and modes apart from Retail's: same stat ids, other defaults
+		foreverOrder = {},
+		foreverMode = {
+			-- Attributes
+			HEALTH = { mode = 0 },
+			POWER = { mode = 0 },
+			STRENGTH = { mode = 1 },
+			AGILITY = { mode = 1 },
+			STAMINA = { mode = 1 },
+			INTELLECT = { mode = 1 },
+			SPIRIT = { mode = 1 },
+			MOVESPEED = { mode = 0 },
+
+			-- Weapons
+			MAINHAND_DAMAGE = { mode = 1 },
+			OFFHAND_DAMAGE = { mode = 1 },
+			RANGED_DAMAGE = { mode = 1 },
+			ATTACK_AP = { mode = 1 },
+			RANGED_ATTACK_AP = { mode = 1 },
+
+			-- Modifiers
+			HITCHANCE = { mode = 1 },
+			CRITCHANCE = { mode = 1 },
+			HASTE = { mode = 1 },
+			EXPERTISE = { mode = 1 },
+			ARMORPEN = { mode = 1 },
+			SPELLPOWER = { mode = 1 },
+			SPELLHEALING = { mode = 1 },
+			SPELLPENETRATION = { mode = 1 },
+
+			-- Defense
+			DEFENSE = { mode = 1 },
+			DODGE = { mode = 1 },
+			PARRY = { mode = 1 },
+			BLOCK = { mode = 1 },
+			ARMOR = { mode = 1 },
+
+			-- Resistances
+			ARCANE_RESISTANCE = { mode = 2 },
+			FIRE_RESISTANCE = { mode = 2 },
+			FROST_RESISTANCE = { mode = 2 },
+			NATURE_RESISTANCE = { mode = 2 },
+			SHADOW_RESISTANCE = { mode = 2 },
+		},
 	},
 	pageInfo = {
 		itemLevelTextEnabled = true,

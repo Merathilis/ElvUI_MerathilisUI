@@ -10,13 +10,14 @@ local module = MER:GetModule("MER_Armory") ---@class Armory
 --   - Classic slot ids: ranged 18, tabard 19, and the off hand between two weapons
 --   - the name header sits a little higher, the model scene starts under a 36px strip
 --   - the background is cropped to the wider two-pane frame
---   - the stats stay Blizzard's scroll box lists (player and pet), restyled with the
---     Armory's header, label and value fonts, and fading in on open
+--   - the player's stats use Retail's stats pane (Forever ships it hidden) with Forever's
+--     categories, so the stat picker, average item level and socket panel work as on Retail;
+--     the pet's stats stay Blizzard's scroll box list, restyled with the Armory's fonts
 --   - each slot shows the item's main and secondary stat in place of its item level,
 --     weapons their damage per second (item levels say little on Forever)
 --   - enchants are read from the tooltip's enchant line, which lacks the
 --     "Enchanted:" prefix ElvUI looks for
--- Stat picker, gear set panel, socket panel and upgrade tracks are Retail only.
+-- Upgrade tracks and the option previews are Retail only.
 --------------------------------------------------------------------------------
 if not E.Forever then
 	return
@@ -26,6 +27,7 @@ local _G = _G
 local format, gsub, strmatch, utf8sub = string.format, string.gsub, string.match, string.utf8sub
 local ipairs, pairs, select, tonumber, wipe = ipairs, pairs, select, tonumber, wipe
 
+local CreateFrame = CreateFrame
 local GetInventoryItemLink = GetInventoryItemLink
 local hooksecurefunc = hooksecurefunc
 
@@ -344,9 +346,205 @@ function module:FillForeverEnchant(slotId, slotInfo)
 end
 
 --------------------------------------------------------------------------------
--- Stats lists
+-- Player stats: Retail's stats pane
 --------------------------------------------------------------------------------
-local STAT_BOXES = { "CharacterStatsPaneScrollBox", "CharacterStatsPanePetScrollBox" }
+-- Forever still ships Retail's CharacterStatsPane (item level frame, category frames,
+-- stat frame pool) next to its scroll box list, but never shows it. The Armory shows it
+-- in place of the player's scroll box, so Core.lua's own stats list, the stat picker,
+-- the average item level and the socket panel run there like on Retail. The categories
+-- follow Forever's list (PaperDollFrameConstants.lua), the first one has to stay
+-- AttributesCategory: the item level and the picker's scrolling anchor it.
+local CLASSES_MELEE = { "WARRIOR", "ROGUE", "PALADIN", "SHAMAN", "DRUID", "DEATHKNIGHT" }
+local CLASSES_PHYSICAL = { "WARRIOR", "ROGUE", "PALADIN", "SHAMAN", "DRUID", "DEATHKNIGHT", "HUNTER" }
+local CLASSES_CASTER = { "PRIEST", "MAGE", "WARLOCK", "DRUID", "PALADIN", "SHAMAN" }
+local CLASSES_HEALER = { "PRIEST", "DRUID", "PALADIN", "SHAMAN" }
+local CLASSES_MANA = { "PRIEST", "MAGE", "WARLOCK", "DRUID", "PALADIN", "SHAMAN", "HUNTER" }
+local CLASSES_TANK = { "WARRIOR", "PALADIN", "DRUID", "DEATHKNIGHT" }
+local CLASSES_RANGED = { "HUNTER" }
+
+local DAMAGE_CLASS = Enum.Damageclass or {}
+-- Stat id -> damage class (Classic numbering as fallback), drawn by Blizzard's own
+-- PaperDollFrame_SetResistance through module.StatUpdateOverrides
+local RESISTANCES = {
+	{ "ARCANE_RESISTANCE", DAMAGE_CLASS.Arcane or 6 },
+	{ "FIRE_RESISTANCE", DAMAGE_CLASS.Fire or 2 },
+	{ "FROST_RESISTANCE", DAMAGE_CLASS.Frost or 4 },
+	{ "NATURE_RESISTANCE", DAMAGE_CLASS.Nature or 3 },
+	{ "SHADOW_RESISTANCE", DAMAGE_CLASS.Shadow or 5 },
+}
+
+for _, entry in ipairs(RESISTANCES) do
+	local damageClass = entry[2]
+	module.StatUpdateOverrides[entry[1]] = function(statFrame, unit)
+		return _G.PaperDollFrame_SetResistance(statFrame, unit, damageClass)
+	end
+end
+
+-- Hovering a stat row dims the slots without it (Core.lua), with Forever's item stat keys
+module.statHighlightKeys = {
+	STRENGTH = "ITEM_MOD_STRENGTH_SHORT",
+	AGILITY = "ITEM_MOD_AGILITY_SHORT",
+	STAMINA = "ITEM_MOD_STAMINA_SHORT",
+	INTELLECT = "ITEM_MOD_INTELLECT_SHORT",
+	SPIRIT = "ITEM_MOD_SPIRIT_SHORT",
+	ATTACK_AP = "ITEM_MOD_ATTACK_POWER_SHORT",
+	RANGED_ATTACK_AP = "ITEM_MOD_RANGED_ATTACK_POWER_SHORT",
+	HITCHANCE = "ITEM_MOD_HIT_RATING_SHORT",
+	CRITCHANCE = "ITEM_MOD_CRIT_RATING_SHORT",
+	HASTE = "ITEM_MOD_HASTE_RATING_SHORT",
+	SPELLPOWER = "ITEM_MOD_SPELL_POWER_SHORT",
+	SPELLPENETRATION = "ITEM_MOD_SPELL_PENETRATION_SHORT",
+	DEFENSE = "ITEM_MOD_DEFENSE_SKILL_RATING_SHORT",
+	DODGE = "ITEM_MOD_DODGE_RATING_SHORT",
+	PARRY = "ITEM_MOD_PARRY_RATING_SHORT",
+	BLOCK = "ITEM_MOD_BLOCK_RATING_SHORT",
+}
+for _, entry in ipairs(RESISTANCES) do
+	module.statHighlightKeys[entry[1]] = "RESISTANCE" .. entry[2] .. "_NAME"
+end
+
+-- Category header height, Blizzard's template is 40
+local HEADER_HEIGHT = 24
+
+-- Extra category frames on Blizzard's pane, made from its own template
+local EXTRA_CATEGORIES = { "MERWeaponsCategory", "MERDefenseCategory", "MERResistanceCategory" }
+
+---Forever's stats in Core.lua's format: classes decide the smart mode (Forever has no
+---roles per spec), hideAt hides a zero like Blizzard's own list does
+function module:BuildStatCategories()
+	local pane = _G.CharacterStatsPane
+	if pane then
+		for _, key in ipairs(EXTRA_CATEGORIES) do
+			if not pane[key] then
+				local frame = CreateFrame("Frame", nil, pane, "CharacterStatFrameCategoryTemplate")
+				frame:SetPoint("TOP", pane, "TOP", 0, -2)
+				frame:Hide()
+				pane[key] = frame
+			end
+		end
+	end
+
+	local resistances = {}
+	for _, entry in ipairs(RESISTANCES) do
+		resistances[#resistances + 1] = { stat = entry[1], hideAt = 0 }
+	end
+
+	self.StatCategories = {
+		{
+			categoryFrame = "AttributesCategory",
+			title = _G.STAT_CATEGORY_ATTRIBUTES,
+			stats = {
+				{ stat = "HEALTH" },
+				{ stat = "POWER" },
+				{ stat = "STRENGTH", classes = CLASSES_MELEE },
+				{ stat = "AGILITY", classes = CLASSES_PHYSICAL },
+				{ stat = "STAMINA" },
+				{ stat = "INTELLECT", classes = CLASSES_MANA },
+				{ stat = "SPIRIT", classes = CLASSES_MANA },
+				{ stat = "MOVESPEED" },
+			},
+		},
+		{
+			categoryFrame = "MERWeaponsCategory",
+			title = _G.STAT_CATEGORY_WEAPONS,
+			stats = {
+				{ stat = "MAINHAND_DAMAGE", classes = CLASSES_PHYSICAL },
+				{ stat = "OFFHAND_DAMAGE", hideAt = 0, classes = CLASSES_MELEE },
+				{ stat = "RANGED_DAMAGE", hideAt = 0, classes = CLASSES_RANGED },
+				{ stat = "ATTACK_AP", hideAt = 0, classes = CLASSES_MELEE },
+				{ stat = "RANGED_ATTACK_AP", hideAt = 0, classes = CLASSES_RANGED },
+			},
+		},
+		{
+			categoryFrame = "EnhancementsCategory",
+			title = _G.STAT_CATEGORY_MODIFIERS,
+			stats = {
+				{ stat = "HITCHANCE", hideAt = 0 },
+				{ stat = "CRITCHANCE", hideAt = 0 },
+				{ stat = "HASTE", hideAt = 0 },
+				{ stat = "EXPERTISE", hideAt = 0, classes = CLASSES_MELEE },
+				{ stat = "ARMORPEN", hideAt = 0, classes = CLASSES_PHYSICAL },
+				{ stat = "SPELLPOWER", hideAt = 0, classes = CLASSES_CASTER },
+				{ stat = "SPELLHEALING", hideAt = 0, classes = CLASSES_HEALER },
+				{ stat = "SPELLPENETRATION", hideAt = 0, classes = CLASSES_CASTER },
+			},
+		},
+		{
+			categoryFrame = "MERDefenseCategory",
+			title = _G.STAT_CATEGORY_DEFENSE,
+			stats = {
+				{ stat = "DEFENSE", classes = CLASSES_TANK },
+				{ stat = "DODGE", hideAt = 0, classes = CLASSES_TANK },
+				{ stat = "PARRY", hideAt = 0, classes = CLASSES_TANK },
+				{ stat = "BLOCK", hideAt = 0, showFunc = C_PaperDollInfo.OffhandHasShield },
+				{ stat = "ARMOR" },
+			},
+		},
+		{
+			categoryFrame = "MERResistanceCategory",
+			title = _G.STAT_CATEGORY_RESISTANCE,
+			stats = resistances,
+		},
+	}
+
+	-- Blizzard's titles are Retail's ("Enhancements"), Forever's names come in. Forever has
+	-- five categories in a shorter pane than Retail's two, so the headers get flatter
+	if pane then
+		for _, category in ipairs(self.StatCategories) do
+			local frame = pane[category.categoryFrame]
+			if frame then
+				frame:SetHeight(HEADER_HEIGHT)
+				if frame.Title and category.title then
+					frame.Title:SetText(category.title)
+				end
+			end
+		end
+		if pane.ItemLevelCategory then
+			pane.ItemLevelCategory:SetHeight(HEADER_HEIGHT)
+		end
+	end
+
+	self:ClearOrderedStats()
+end
+
+local paneActive = false
+
+---The pane takes the scroll box's place: it shows and hides with it (stats tab, right pane
+---collapsed, other character tabs), the scroll box keeps its frame and border but not its rows
+local function UpdatePaneSwap()
+	local box, pane = _G.CharacterStatsPaneScrollBox, _G.CharacterStatsPane
+	if not (box and pane) then
+		return
+	end
+
+	box.ScrollBox:SetShown(not paneActive)
+	box.ScrollBar:SetShown(not paneActive)
+	pane:SetShown(paneActive and box:IsShown())
+end
+
+local function StatsBox_OnShow()
+	if paneActive then
+		_G.CharacterStatsPane:Show()
+	end
+end
+
+local function StatsBox_OnHide()
+	if paneActive then
+		_G.CharacterStatsPane:Hide()
+	end
+end
+
+-- The scroll bar may show itself again on a data change
+local function StatsBoxChild_OnShow(child)
+	if paneActive then
+		child:Hide()
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Pet stats: Blizzard's list, restyled
+--------------------------------------------------------------------------------
+local PET_BOX = "CharacterStatsPanePetScrollBox"
 
 -- Bumped by every settings update, so pooled rows style themselves again
 local styleVersion = 0
@@ -440,27 +638,28 @@ local function ScrollBox_OnUpdate(scrollBox)
 	end
 end
 
--- Blizzard's stats update refills the lists, the scroll box hook above styles the new rows.
--- The hook itself stays (Core.lua's Enable/Disable check it)
-function module:OnPaperDollUpdateStats() end
-
----Restyles the shown rows and sets up their fade-in, top to bottom. Replaces Retail's
----own stats list (Core.lua), runs on open and on settings changes
-function module:UpdateCharacterStats()
+---Restyles the shown pet rows and sets up their fade-in, top to bottom
+function module:UpdatePetStats()
 	styleVersion = styleVersion + 1
-	self:ClearAnimations(true)
+
+	local box = _G[PET_BOX]
+	if not (box and box.ScrollBox and box:IsShown()) then
+		return
+	end
 
 	local order = 1
-	for _, name in ipairs(STAT_BOXES) do
-		local box = _G[name]
-		if box and box.ScrollBox and box:IsShown() then
-			box.ScrollBox:ForEachFrame(function(frame, elementData)
-				StyleElement(frame, elementData)
-				self:SetupFadeAnimation(frame, order)
-				order = order + 1
-			end)
-		end
-	end
+	box.ScrollBox:ForEachFrame(function(frame, elementData)
+		StyleElement(frame, elementData)
+		self:SetupFadeAnimation(frame, order)
+		order = order + 1
+	end)
+end
+
+-- Core.lua's own list for the player (it clears the stat animations first), then the pet's
+local UpdatePlayerStats = module.UpdateCharacterStats
+function module:UpdateCharacterStats()
+	UpdatePlayerStats(self)
+	self:UpdatePetStats()
 end
 
 --------------------------------------------------------------------------------
@@ -503,7 +702,7 @@ local function PetBox_OnHide()
 end
 
 -- Panes over the background (it sits right under the model scene, level 49), as on Retail
-local STRATA_FRAMES = { "CharacterStatsPaneScrollBox", "CharacterStatsPanePetScrollBox" }
+local STRATA_FRAMES = { "CharacterStatsPaneScrollBox", "CharacterStatsPanePetScrollBox", "CharacterStatsPane" }
 
 local foreverHooked = false
 
@@ -511,6 +710,9 @@ local foreverHooked = false
 ---UnhookAll on Disable does not reach them
 function module:EnableForever()
 	UpdateWeaponDirections()
+
+	paneActive = true
+	UpdatePaneSwap()
 
 	for _, name in ipairs(STRATA_FRAMES) do
 		local frame = _G[name]
@@ -541,16 +743,26 @@ function module:EnableForever()
 		self.waterMark:SetPoint("BOTTOMRIGHT", leftPane, "BOTTOMRIGHT", -10, 15)
 	end
 
-	for _, name in ipairs(STAT_BOXES) do
-		local box = _G[name]
-		if box and box.ScrollBox then
-			hooksecurefunc(box.ScrollBox, "Update", ScrollBox_OnUpdate)
-		end
+	local statsBox = _G.CharacterStatsPaneScrollBox
+	if statsBox then
+		statsBox:HookScript("OnShow", StatsBox_OnShow)
+		statsBox:HookScript("OnHide", StatsBox_OnHide)
+		statsBox.ScrollBox:HookScript("OnShow", StatsBoxChild_OnShow)
+		statsBox.ScrollBar:HookScript("OnShow", StatsBoxChild_OnShow)
 	end
 
-	local petBox = _G.CharacterStatsPanePetScrollBox
+	local petBox = _G[PET_BOX]
 	if petBox then
+		if petBox.ScrollBox then
+			hooksecurefunc(petBox.ScrollBox, "Update", ScrollBox_OnUpdate)
+		end
 		petBox:HookScript("OnShow", PetBox_OnShow)
 		petBox:HookScript("OnHide", PetBox_OnHide)
 	end
+end
+
+---Called from Disable (Core.lua): Blizzard's player list comes back
+function module:DisableForever()
+	paneActive = false
+	UpdatePaneSwap()
 end

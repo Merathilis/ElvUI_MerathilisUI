@@ -12,6 +12,7 @@ MER.Changelog[748] = {
 		"[Profiles]: WoW Forever: Applying the Permoks Account Manager profile no longer throws a Lua error, and it uses its own Forever profile.",
 	},
 	NEW = {
+		"[Armory]: WoW Forever: The character stats use the Armory's own list with Forever's stats (attributes, weapons, modifiers, defense and resistances), the stat picker, the average item level, the socket panel and the gear set panel.",
 		"[Buff Reminder]: WoW Forever: Shadow Protection can be tracked as a raid buff. Off by default.",
 		"[Auction Favorites]: Shares your auction house favorites between all characters of the account. Optionally keeps the current season's flasks, potions, gems and weapon oils as favorites, and can clear out the consumables of older expansions.",
 		"[Bags]: Equipment Set Name option shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank. Off by default.",

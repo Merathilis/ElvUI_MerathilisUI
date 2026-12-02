@@ -8,6 +8,7 @@ local S = E:GetModule("Skins")
 -- * a right click on a row resets its mode, a right click on the cog in edit mode resets all stats
 -- * a list longer than the pane scrolls with the mouse wheel, or when a dragged row nears an edge
 -- Visibility writes the same per-stat modes as the options, the order lives in stats.order per category.
+-- WoW Forever uses stats.foreverMode and stats.foreverOrder instead (module.StatModeKey/StatOrderKey).
 
 local _G = _G
 local format = string.format
@@ -49,7 +50,7 @@ function module:GetOrderedStats(catIndex)
 	end
 
 	local category = self.StatCategories[catIndex]
-	local saved = self.db.stats.order[category.categoryFrame]
+	local saved = self.db.stats[self.StatOrderKey][category.categoryFrame]
 	if not saved then
 		orderedStats[catIndex] = category.stats
 		return category.stats
@@ -148,7 +149,7 @@ local function Refresh()
 end
 
 local function ToggleStat(row)
-	local entry = module.db.stats.mode[row.stat.stat]
+	local entry = module.db.stats[module.StatModeKey][row.stat.stat]
 	if row.visible then
 		entry.mode = MODE_HIDE
 	else
@@ -158,9 +159,9 @@ local function ToggleStat(row)
 end
 
 local function ResetStat(row)
-	local default = P.armory.stats.mode[row.stat.stat]
+	local default = P.armory.stats[module.StatModeKey][row.stat.stat]
 	if default then
-		module.db.stats.mode[row.stat.stat].mode = default.mode
+		module.db.stats[module.StatModeKey][row.stat.stat].mode = default.mode
 	end
 end
 
@@ -186,15 +187,15 @@ local function MoveStat(source, target, below)
 	tinsert(list, index, source.stat.stat)
 
 	local category = module.StatCategories[source.catIndex]
-	module.db.stats.order[category.categoryFrame] = list
+	module.db.stats[module.StatOrderKey][category.categoryFrame] = list
 	orderedStats[source.catIndex] = nil
 end
 
 function module:ResetStatPicker()
-	twipe(self.db.stats.order)
+	twipe(self.db.stats[self.StatOrderKey])
 	twipe(orderedStats)
-	for id, default in pairs(P.armory.stats.mode) do
-		self.db.stats.mode[id].mode = default.mode
+	for id, default in pairs(P.armory.stats[self.StatModeKey]) do
+		self.db.stats[self.StatModeKey][id].mode = default.mode
 	end
 	Refresh()
 end
