@@ -94,29 +94,32 @@ function module:GetQuestText(unit, tooltipLines)
 			for j = 1, #objectives do
 				local obj = objectives[j]
 				if obj.text then
-					local matched = false
-
+					-- Each check falls through to the next when it finds nothing: a progress bar
+					-- without a weight for this NPC can still match through the tooltip
+					local text
 					if obj.type == "progressbar" and weightsTable then
 						local npcWeight = weightsTable[info.questID]
 						if npcWeight then
-							questTexts[#questTexts + 1] = {
-								text = obj.text .. format(" + %.1f%%", npcWeight),
-								finished = obj.finished,
-							}
-							matched = true
+							text = obj.text .. format(" + %.1f%%", npcWeight)
 						end
-					elseif obj.type == "monster" and find(lower(obj.text), targetName, 1, true) then
-						questTexts[#questTexts + 1] = { text = obj.text, finished = obj.finished }
-						matched = true
-					elseif
-						module:IsInTooltip(tooltipLines, obj.text)
-						or module:IsInTooltip(tooltipLines, StripQuestCount(obj.text))
-					then
-						questTexts[#questTexts + 1] = { text = obj.text, finished = obj.finished }
-						matched = true
 					end
 
-					if matched then
+					if not text and obj.type == "monster" and find(lower(obj.text), targetName, 1, true) then
+						text = obj.text
+					end
+
+					if
+						not text
+						and (
+							module:IsInTooltip(tooltipLines, obj.text)
+							or module:IsInTooltip(tooltipLines, StripQuestCount(obj.text))
+						)
+					then
+						text = obj.text
+					end
+
+					if text then
+						questTexts[#questTexts + 1] = { text = text, finished = obj.finished }
 						break
 					end
 				end

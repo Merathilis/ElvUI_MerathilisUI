@@ -131,6 +131,82 @@ module:AddOptions(function()
 					},
 				},
 			},
+			positionGroup = {
+				order = 3.5,
+				type = "group",
+				disabled = Disabled,
+				name = L["Position"],
+				guiInline = true,
+				args = {
+					cursorAnchor = {
+						order = 1,
+						type = "select",
+						name = L["Cursor Anchor"],
+						desc = L["Which side of the cursor the text sits on."],
+						values = {
+							TOP = L["Top"],
+							BOTTOM = L["Bottom"],
+							LEFT = L["Left"],
+							RIGHT = L["Right"],
+							TOPLEFT = L["Top Left"],
+							TOPRIGHT = L["Top Right"],
+							BOTTOMLEFT = L["Bottom Left"],
+							BOTTOMRIGHT = L["Bottom Right"],
+						},
+					},
+					cursorOffsetX = {
+						order = 2,
+						type = "range",
+						name = L["X-Offset"],
+						min = -200,
+						max = 200,
+						step = 1,
+					},
+					cursorOffsetY = {
+						order = 3,
+						type = "range",
+						name = L["Y-Offset"],
+						min = -200,
+						max = 200,
+						step = 1,
+					},
+					background = {
+						order = 4,
+						type = "toggle",
+						name = L["Background"],
+					},
+					backgroundColor = {
+						order = 5,
+						type = "color",
+						name = L["Background Color"],
+						hasAlpha = true,
+						disabled = function()
+							return Disabled() or not E.db.mui.nameHover.background
+						end,
+						get = function()
+							local color = E.db.mui.nameHover.backgroundColor
+							local default = P.nameHover.backgroundColor
+							return color.r, color.g, color.b, color.a, default.r, default.g, default.b, default.a
+						end,
+						set = function(_, r, g, b, a)
+							local color = E.db.mui.nameHover.backgroundColor
+							color.r, color.g, color.b, color.a = r, g, b, a
+							if NH.frame then
+								NH:UpdateFonts()
+							end
+						end,
+					},
+					display_BackgroundPadding = {
+						order = 6,
+						type = "range",
+						name = L["Padding"],
+						desc = L["Space between the text and the edge of the background."],
+						min = 0,
+						max = 20,
+						step = 1,
+					},
+				},
+			},
 			targettarget = {
 				order = 4,
 				type = "toggle",
@@ -178,6 +254,13 @@ module:AddOptions(function()
 				type = "toggle",
 				disabled = Disabled,
 				name = L["Classification"],
+			},
+			combatIcon = {
+				order = 11.5,
+				type = "toggle",
+				disabled = Disabled,
+				name = L["Combat Icon"],
+				desc = L["Shows crossed swords in front of an NPC's name while it is in combat."],
 			},
 			BlizzToolTipGroup = {
 				order = 12,

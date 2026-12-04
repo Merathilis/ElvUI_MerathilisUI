@@ -2644,3 +2644,7 @@ L["Slides the windows out after combat. Waits while the cursor is over a window.
 L["Slides the windows in when you enter a dungeon, raid, arena or battleground and doesn't slide them out there after combat."] = true
 L["Slide Direction"] = true
 L["The damage meter slides in from the screen edge when the game shows it, and a tab next to it slides it out and back in."] = true
+-- Name Hover
+L["Shows crossed swords in front of an NPC's name while it is in combat."] = true
+L["Which side of the cursor the text sits on."] = true
+L["Space between the text and the edge of the background."] = true

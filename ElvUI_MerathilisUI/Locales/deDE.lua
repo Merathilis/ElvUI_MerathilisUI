@@ -2689,3 +2689,7 @@ L["Slides the windows out after combat. Waits while the cursor is over a window.
 L["Slides the windows in when you enter a dungeon, raid, arena or battleground and doesn't slide them out there after combat."] = "Fährt die Fenster beim Betreten eines Dungeons, Schlachtzugs, einer Arena oder eines Schlachtfelds ein und fährt sie dort nach dem Kampf nicht aus."
 L["Slide Direction"] = "Slide-Richtung"
 L["The damage meter slides in from the screen edge when the game shows it, and a tab next to it slides it out and back in."] = "Der Schadensmesser gleitet vom Bildschirmrand herein, wenn das Spiel ihn einblendet, und ein Tab daneben fährt ihn aus und wieder ein."
+-- Name Hover
+L["Shows crossed swords in front of an NPC's name while it is in combat."] = "Zeigt gekreuzte Schwerter vor dem Namen eines NPCs, solange er im Kampf ist."
+L["Which side of the cursor the text sits on."] = "Auf welcher Seite des Mauszeigers der Text steht."
+L["Space between the text and the edge of the background."] = "Abstand zwischen dem Text und dem Rand des Hintergrunds."

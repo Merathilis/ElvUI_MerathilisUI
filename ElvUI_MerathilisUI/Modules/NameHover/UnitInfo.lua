@@ -18,6 +18,7 @@ local UnitIsPVP = UnitIsPVP
 local UnitFactionGroup = UnitFactionGroup
 local UnitRace = UnitRace
 local UnitCreatureType = UnitCreatureType
+local UnitAffectingCombat = UnitAffectingCombat
 local UnitName = UnitName
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
@@ -199,4 +200,14 @@ function module:GetCreatureType()
 		return module:GetTextWithColor(t, module.COLOR_DEFAULT)
 	end
 	return nil
+end
+
+-- Combat state of an NPC for the crossed swords icon, nil when the icon is off. The
+-- value can be secret in combat, the icon takes it through SetAlphaFromBoolean
+function module:GetCombatState()
+	if IsPlayer() or not E.db.mui.nameHover.combatIcon then
+		return nil
+	end
+
+	return UnitAffectingCombat("mouseover")
 end

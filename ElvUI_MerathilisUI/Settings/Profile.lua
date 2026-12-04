@@ -1537,7 +1537,13 @@ P.nameHover = {
 	faction = false,
 	level = true,
 	classification = true,
+	combatIcon = true,
 
+	cursorAnchor = "TOP",
+	cursorOffsetX = 0,
+	cursorOffsetY = 12,
+	background = false,
+	backgroundColor = { r = 0.06, g = 0.06, b = 0.06, a = 0.7 },
 	display_BackgroundPadding = 2,
 
 	mainTextSize = 14,

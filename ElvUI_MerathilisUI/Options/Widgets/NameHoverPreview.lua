@@ -2,27 +2,19 @@ local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_Options") ---@class Options
 local Preview = module.Preview
 
-local CreateFrame = CreateFrame
 local GetQuestDifficultyColor = GetQuestDifficultyColor
 local UnitFactionGroup = UnitFactionGroup
 local C_CreatureInfo_GetRaceInfo = C_CreatureInfo and C_CreatureInfo.GetRaceInfo
 
 -- Name Hover next to a sample cursor: a player of the opposing faction and an
--- elite enemy with a quest objective and the Enemy Forces line. Used as
--- `dialogControl` on a description named "nameHover". Colors, toggles, font
--- sizes, outlines and the line layout follow Modules/NameHover/Core.lua.
+-- elite enemy in combat with a quest objective and the Enemy Forces line. Used
+-- as `dialogControl` on a description named "nameHover". The samples are the
+-- module's own display (CreateDisplay / LayoutDisplay / PositionDisplay), so
+-- fonts, layout, background and cursor anchor match the real frame.
 
 local HEIGHT = 160
 local CURSOR_SIZE = 20
 local CURSOR_TEX = [[Interface\CURSOR\Point]]
--- The frame sits 15 pixels above the cursor
-local CURSOR_GAP = 15
-
--- Same numbers as the module's Layout table
-local SUB_LEFT_INSET = 12
-local SUB_BOTTOM_OFFSET = 1
-local FORCES_GAP_RIGHT = 6
-local FORCES_GAP_UNDER = 2
 
 local SAMPLE_NAME = "Merathilis"
 local SAMPLE_GUILD = "MerathilisUI"
@@ -41,26 +33,12 @@ local PROGRESS_SAMPLES = {
 }
 local CONTEXT_COLOR = { r = 0.7, g = 0.7, b = 0.7 }
 
--- font string = { size key, outline key, fallback size }, like the module's FONTS
-local FONTS = {
-	main = { "mainTextSize", "mainTextOutline", 14 },
-	status = { "statusTextSize", "statusTextOutline", 11 },
-	header = { "headerTextSize", "headerTextOutline", 11 },
-	guild = { "guildTextSize", "guildTextOutline", 11 },
-	sub = { "subTextSize", "subTextOutline", 11 },
-	forces = { "mythicPlus_FontSize", "mythicPlusFontOutline", 11 },
-}
-
 local function GetNameHover()
 	return MER:GetModule("MER_NameHover")
 end
 
 local function Color(text, color)
 	return GetNameHover():GetTextWithColor(text, color)
-end
-
-local function IsEmpty(text)
-	return text == nil or text == ""
 end
 
 -- The opposing faction and one of its races
@@ -79,70 +57,26 @@ local function LevelText(db, level)
 end
 
 local function CreateSample(parent)
-	local sample = CreateFrame("Frame", nil, parent)
-	sample:SetSize(1, 1)
+	local sample = GetNameHover():CreateDisplay(parent)
 
-	for key in pairs(FONTS) do
-		sample[key] = sample:CreateFontString(nil, "OVERLAY")
-	end
-
-	sample.cursor = sample:CreateTexture(nil, "OVERLAY")
+	-- The cursor tip is the point the display anchors to
+	sample.cursor = parent:CreateTexture(nil, "OVERLAY")
 	sample.cursor:SetSize(CURSOR_SIZE, CURSOR_SIZE)
 	sample.cursor:SetTexture(CURSOR_TEX)
-	sample.cursor:SetPoint("TOPLEFT", sample, "CENTER", 0, -CURSOR_GAP)
 
 	return sample
 end
 
--- Lines above the name stack up like the module's SetAnchor
-local function LayoutSample(sample, lines)
-	local main = sample.main
-	main:ClearAllPoints()
-	main:SetPoint("BOTTOM", sample, "CENTER")
+local function ShowSample(sample, parent, x, y, lines)
+	local NH = GetNameHover()
 
-	local top = 0
-	for _, key in ipairs({ "guild", "header", "status" }) do
-		local fontString = sample[key]
-		fontString:ClearAllPoints()
-		local shown = not IsEmpty(lines[key])
-		fontString:SetShown(shown)
-		if shown then
-			local margin = 13 + top
-			fontString:SetPoint("TOPLEFT", main, "TOPLEFT", 0, margin)
-			top = margin + 2
-		end
-	end
+	NH:StyleDisplay(sample)
+	sample.mainText:SetText(lines.main or "")
+	NH:LayoutDisplay(sample, lines)
+	NH:PositionDisplay(sample, parent, x, y)
 
-	local dropY = 0
-	local forces = sample.forces
-	forces:ClearAllPoints()
-	forces:SetShown(not IsEmpty(lines.forces))
-	if forces:IsShown() then
-		if lines.forcesRight then
-			forces:SetPoint("LEFT", main, "RIGHT", FORCES_GAP_RIGHT, 0)
-		else
-			dropY = dropY + FORCES_GAP_UNDER
-			forces:SetPoint("TOPLEFT", main, "BOTTOMLEFT", SUB_LEFT_INSET, -dropY)
-			dropY = dropY + forces:GetStringHeight()
-		end
-	end
-
-	local sub = sample.sub
-	sub:ClearAllPoints()
-	sub:SetShown(not IsEmpty(lines.sub))
-	if sub:IsShown() then
-		sub:SetPoint("TOPLEFT", main, "BOTTOMLEFT", SUB_LEFT_INSET, -(dropY + SUB_BOTTOM_OFFSET))
-	end
-end
-
-local function SetLines(sample, db, lines)
-	for key, keys in pairs(FONTS) do
-		local fontString = sample[key]
-		fontString:FontTemplate(nil, db[keys[1]] or keys[3], db[keys[2]] or "SHADOWOUTLINE")
-		fontString:SetText(lines[key] or "")
-	end
-
-	LayoutSample(sample, lines)
+	sample.cursor:ClearAllPoints()
+	sample.cursor:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", x, y)
 end
 
 local function JoinWithSpace(...)
@@ -199,8 +133,9 @@ local function EnemyLines(db)
 		),
 		header = JoinWithSpace(Color("Elite", NH.COLOR_ELITE)),
 		sub = NH.ICON_LIST .. "3/8 " .. (_G.QUESTS_LABEL or ""),
+		subCount = 1,
 		forces = forces,
-		forcesRight = db.mythicPlus_DisplayRight,
+		inCombat = db.combatIcon or nil,
 	}
 end
 
@@ -214,14 +149,9 @@ local function Update(widget)
 	local db = E.db.mui.nameHover
 	local width = widget.frame:GetWidth()
 
-	-- The cursor tips sit in the lower half, the lines grow upwards from there
-	widget.player:ClearAllPoints()
-	widget.player:SetPoint("CENTER", widget.frame, "BOTTOMLEFT", width * 0.28, HEIGHT * 0.45)
-	widget.enemy:ClearAllPoints()
-	widget.enemy:SetPoint("CENTER", widget.frame, "BOTTOMLEFT", width * 0.7, HEIGHT * 0.45)
-
-	SetLines(widget.player, db, PlayerLines(db))
-	SetLines(widget.enemy, db, EnemyLines(db))
+	-- Cursor tips in the middle height, so every Cursor Anchor stays inside the preview
+	ShowSample(widget.player, widget.frame, width * 0.28, HEIGHT * 0.5, PlayerLines(db))
+	ShowSample(widget.enemy, widget.frame, width * 0.7, HEIGHT * 0.5, EnemyLines(db))
 
 	Preview.SetEnabled(widget, db.enable)
 end

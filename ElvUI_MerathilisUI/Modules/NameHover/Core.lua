@@ -13,7 +13,6 @@ local IsAltKeyDown = IsAltKeyDown
 local IsInInstance = IsInInstance
 local UnitName = UnitName
 local UnitExists = UnitExists
-local UnitGUID = UnitGUID
 
 local C_Timer_After = C_Timer.After
 local GameTooltip = GameTooltip
@@ -54,11 +53,25 @@ local Layout = {
 	SUB_LEFT_INSET = 12, -- Horizontal inset of subText relative to mainText.
 	FRAME_MIN_WIDTH = 1, -- Keep >0 to avoid invalid size, but do not add visual padding.
 	FRAME_MIN_HEIGHT = 1, -- Keep >0 to avoid invalid size, but do not add visual padding.
-	CURSOR_OFFSET_VERTICAL_DEFAULT = 4, -- Fallback vertical offset from cursor when setting is unavailable.
-	CURSOR_OFFSET_HORIZONTAL_DEFAULT = 0, -- Fallback horizontal offset from cursor when setting is unavailable.
 	FORCES_GAP_RIGHT = 6, -- Horizontal gap between the name and the Enemy Forces text (right mode).
 	FORCES_GAP_UNDER = 2, -- Vertical gap below the subtext block before the Enemy Forces line (under mode).
+	COMBAT_ICON_GAP = 1, -- Horizontal gap between the combat icon and the name line.
 }
+
+-- Cursor Anchor option = the frame point that sits at the cursor, the offsets are added on top
+local ANCHOR_TO_POINT = {
+	TOP = "BOTTOM",
+	BOTTOM = "TOP",
+	LEFT = "RIGHT",
+	RIGHT = "LEFT",
+	TOPLEFT = "BOTTOMRIGHT",
+	TOPRIGHT = "BOTTOMLEFT",
+	BOTTOMLEFT = "TOPRIGHT",
+	BOTTOMRIGHT = "TOPLEFT",
+}
+
+-- Blizzard's crossed swords, the top right quarter of the state icon sheet
+local COMBAT_ICON_TEXTURE = [[Interface\CharacterFrame\UI-StateIcon]]
 
 _G.BINDING_NAME_MER_NAMEHOVER_INSPECT = _G.BINDING_NAME_MER_NAMEHOVER_INSPECT or "Name Hover: Hold to Show BlizzToolTip"
 
@@ -68,15 +81,33 @@ local INSTANCE_TYPES = {
 	scenario = true,
 }
 
-local CONTENT_INTERVAL = 0.05
+-- Refresh of the hovered unit (target, combat, AFK); a new unit comes with UPDATE_MOUSEOVER_UNIT
+local CONTENT_INTERVAL = 0.2
 local BLIZZ_ALPHA_INTERVAL = 0.1
 
+local function GetDB()
+	return module.db or E.db.mui.nameHover
+end
+
 local function GetBackgroundPadding()
-	local value = tonumber(module.db and module.db.display_BackgroundPadding)
+	local value = tonumber(GetDB().display_BackgroundPadding)
 	if value then
 		return max(0, value)
 	end
 	return 0
+end
+
+local function Measure(fs)
+	local w, h = 0, 0
+	local okW, rw = pcall(fs.GetStringWidth, fs)
+	local okH, rh = pcall(fs.GetStringHeight, fs)
+	if okW and type(rw) == "number" and not E:IsSecretValue(rw) then
+		w = rw
+	end
+	if okH and type(rh) == "number" and not E:IsSecretValue(rh) then
+		h = rh
+	end
+	return w, h
 end
 
 -- =========================
@@ -237,11 +268,233 @@ local function ApplyNameHoverAlpha(frame)
 	end
 end
 
-local function SetAnchor(element, anchor, position, top)
-	local margin = 13 + (top or 0)
-	element:SetPoint(position, anchor, position, 0, margin)
-	return margin + 2
+-- Hides the frame once the mouseover is gone; OnUpdate stops with it, so the
+-- faded Blizzard tooltip is checked right here instead of on the next throttle tick
+local function HideDisplay(f)
+	f:Hide()
+	UpdateBlizzTooltipAlpha()
+	HideBlizzTooltipIfStale()
 end
+
+local function SetAnchor(element, anchor, position, top)
+	local margin = Layout.LINE_STEP + (top or 0)
+	element:ClearAllPoints()
+	element:SetPoint(position, anchor, position, 0, margin)
+	return margin + Layout.LINE_OFFSET
+end
+
+-- =========================
+-- DISPLAY (shared with the options preview)
+-- =========================
+
+-- font string = { size key, outline key, fallback size }
+local FONTS = {
+	mainText = { "mainTextSize", "mainTextOutline", 14 },
+	statusText = { "statusTextSize", "statusTextOutline", 11 },
+	headerText = { "headerTextSize", "headerTextOutline", 11 },
+	guildText = { "guildTextSize", "guildTextOutline", 11 },
+	subText = { "subTextSize", "subTextOutline", 11 },
+	forcesText = { "mythicPlus_FontSize", "mythicPlusFontOutline", 11 },
+}
+
+function module:CreateDisplay(parent, name)
+	local f = CreateFrame("Frame", name, parent)
+
+	f.background = f:CreateTexture(nil, "BACKGROUND")
+	f.background:SetAllPoints()
+
+	for key in pairs(FONTS) do
+		f[key] = f:CreateFontString(nil, "OVERLAY")
+	end
+
+	f.combatIcon = f:CreateTexture(nil, "OVERLAY")
+	f.combatIcon:SetTexture(COMBAT_ICON_TEXTURE)
+	f.combatIcon:SetTexCoord(0.5, 1, 0, 0.484375)
+	f.combatIcon:Hide()
+
+	self:StyleDisplay(f)
+	return f
+end
+
+-- Fonts, background and icon size from the profile
+function module:StyleDisplay(f)
+	local db = GetDB()
+
+	for key, keys in pairs(FONTS) do
+		f[key]:FontTemplate(nil, db[keys[1]] or keys[3], db[keys[2]] or "SHADOWOUTLINE")
+	end
+
+	local iconSize = db.mainTextSize or FONTS.mainText[3]
+	f.combatIcon:SetSize(iconSize, iconSize)
+
+	local color = db.backgroundColor
+	if db.background and color then
+		f.background:SetColorTexture(color.r, color.g, color.b, color.a or 1)
+		f.background:Show()
+	else
+		f.background:Hide()
+	end
+
+	-- The next position update anchors again
+	f.lastX, f.lastY = nil, nil
+end
+
+-- Sizes the frame around its texts and anchors them. mainText must already hold the
+-- name line; info carries the rest: status, header, guild, sub (joined quest lines),
+-- subCount, forces (may be secret), inCombat (may be secret, nil hides the icon)
+function module:LayoutDisplay(f, info)
+	f.statusText:SetText(info.status)
+	f.headerText:SetText(info.header)
+	f.guildText:SetText(info.guild)
+	f.subText:SetText(info.sub or "")
+
+	local subCount = info.subCount or 0
+	local hasForces = info.forces ~= nil
+	local forcesRight = hasForces and GetDB().mythicPlus_DisplayRight and true or false
+
+	local mainW, mainH = Measure(f.mainText)
+	local guildW = Measure(f.guildText)
+	local headerW = Measure(f.headerText)
+	local statusW = Measure(f.statusText)
+	local subW, subH = Measure(f.subText)
+	local fontSize = tonumber(GetDB().mainTextSize) or Layout.MAIN_MIN_HEIGHT
+	local mpFontSize = tonumber(GetDB().mythicPlus_FontSize) or fontSize
+
+	-- A secret forces line measures 0, the widest text of the chosen formats reserves its room
+	local forcesW, forcesH = 0, 0
+	if hasForces then
+		f.forcesText:SetText(self:GetReserveText())
+		forcesW = Measure(f.forcesText)
+		f.forcesText:SetText(info.forces)
+		forcesH = mpFontSize
+	else
+		f.forcesText:SetText("")
+	end
+
+	mainW = max(mainW, 1)
+	mainH = max(mainH, fontSize)
+
+	local hasGuild = self:IsNotEmpty(info.guild)
+	local hasHeader = self:IsNotEmpty(info.header)
+	local hasStatus = self:IsNotEmpty(info.status)
+
+	local topLines = (hasGuild and 1 or 0) + (hasHeader and 1 or 0) + (hasStatus and 1 or 0)
+	local padding = GetBackgroundPadding()
+	local topExtra = (topLines * Layout.LINE_STEP) + padding
+
+	-- Under the name, top-down: Enemy Forces (when not on the right), then the quest lines
+	local dropY = 0
+	local forcesUnderY, questY
+	local forcesUnder = hasForces and not forcesRight
+
+	if forcesUnder then
+		dropY = dropY + Layout.FORCES_GAP_UNDER
+		forcesUnderY = -dropY
+		dropY = dropY + forcesH
+	end
+
+	if subCount > 0 then
+		dropY = dropY + Layout.SUB_BOTTOM_OFFSET
+		questY = -dropY
+		dropY = dropY + ((subH > 0) and subH or (Layout.SUB_LINE_STEP * subCount))
+	end
+
+	local belowMain = dropY
+	if belowMain > 0 then
+		belowMain = belowMain + Layout.SUB_BOTTOM_OFFSET
+	end
+
+	local rightExtra = 0
+	if forcesRight then
+		rightExtra = Layout.FORCES_GAP_RIGHT + forcesW
+		mainH = max(mainH, forcesH)
+	end
+
+	-- The icon is only left out when the unit is known to be out of combat; a secret
+	-- state keeps its room, SetAlphaFromBoolean decides whether it shows
+	local inCombat = info.inCombat
+	local showIcon = inCombat ~= nil and (E:IsSecretValue(inCombat) or inCombat == true)
+	local leftExtra = 0
+	if showIcon then
+		leftExtra = f.combatIcon:GetWidth() + Layout.COMBAT_ICON_GAP
+	end
+
+	local forcesUnderWidth = forcesUnder and (forcesW + Layout.SUB_LEFT_INSET) or 0
+
+	local width =
+		max(leftExtra + mainW + rightExtra, guildW, headerW, statusW, subW + Layout.SUB_LEFT_INSET, forcesUnderWidth)
+	width = max(Layout.FRAME_MIN_WIDTH, width + (padding * 2))
+
+	local height = max(Layout.FRAME_MIN_HEIGHT, topExtra + mainH + belowMain + padding)
+
+	f:SetSize(width, height)
+
+	-- Icon and Enemy Forces widen the name row; shift the name so the whole row stays centered
+	f.mainText:ClearAllPoints()
+	f.mainText:SetPoint("TOP", f, "TOP", (leftExtra - rightExtra) / 2, -topExtra)
+
+	f.combatIcon:ClearAllPoints()
+	if showIcon then
+		f.combatIcon:SetPoint("RIGHT", f.mainText, "LEFT", -Layout.COMBAT_ICON_GAP, 0)
+		if f.combatIcon.SetAlphaFromBoolean then
+			f.combatIcon:SetAlphaFromBoolean(inCombat, 1, 0)
+		else
+			f.combatIcon:SetAlpha(1)
+		end
+		f.combatIcon:Show()
+	else
+		f.combatIcon:Hide()
+	end
+
+	local top = 0
+	f.guildText:SetShown(hasGuild)
+	if hasGuild then
+		top = SetAnchor(f.guildText, f.mainText, "TOPLEFT", top)
+	end
+	f.headerText:SetShown(hasHeader)
+	if hasHeader then
+		top = SetAnchor(f.headerText, f.mainText, "TOPLEFT", top)
+	end
+	f.statusText:SetShown(hasStatus)
+	if hasStatus then
+		SetAnchor(f.statusText, f.mainText, "TOPLEFT", top)
+	end
+
+	f.subText:ClearAllPoints()
+	if subCount > 0 then
+		f.subText:SetPoint("TOPLEFT", f.mainText, "BOTTOMLEFT", Layout.SUB_LEFT_INSET, questY)
+	end
+
+	f.forcesText:ClearAllPoints()
+	if hasForces then
+		if forcesRight then
+			f.forcesText:SetPoint("LEFT", f.mainText, "RIGHT", Layout.FORCES_GAP_RIGHT, 0)
+		else
+			f.forcesText:SetPoint("TOPLEFT", f.mainText, "BOTTOMLEFT", Layout.SUB_LEFT_INSET, forcesUnderY)
+		end
+	end
+end
+
+-- Puts the frame's anchor point (Cursor Anchor option) at x, y of the parent plus the offsets
+function module:PositionDisplay(f, parent, x, y)
+	if f.lastX == x and f.lastY == y then
+		return
+	end
+	f.lastX, f.lastY = x, y
+
+	local db = GetDB()
+	local point = ANCHOR_TO_POINT[db.cursorAnchor] or ANCHOR_TO_POINT.TOP
+
+	f:ClearAllPoints()
+	f:SetPoint(point, parent, "BOTTOMLEFT", x + (db.cursorOffsetX or 0), y + (db.cursorOffsetY or 0))
+end
+
+-- =========================
+-- MOUSEOVER UPDATES
+-- =========================
+
+-- Reused for every update instead of a new table per refresh
+local contentInfo = {}
 
 local function UpdateFrameContents(f)
 	if module._disabledInInstance then
@@ -265,19 +518,7 @@ local function UpdateFrameContents(f)
 	local unitText = module:GetTextWithColor(unitName, module:GetUnitNameColor("mouseover"))
 	local level = module:GetLevelText()
 	local targetName = module:GetTargetText()
-	local status = module:GetStatusText()
-	local classification = module:GetClassificationText()
-	local guild = module:GetGuildText()
-	local faction = module:GetFactionText()
-	local race = module:GetRaceText()
-	local creatureType = module:GetCreatureType()
 	local tooltips = module:GetTooltipData()
-
-	local headerText = module:CombineText(faction, classification, creatureType, race)
-
-	-- The GUID itself, the content refresh below only runs again for another unit
-	local guid = UnitGUID("mouseover")
-	f.lastUnitGUID = E:NotSecretValue(guid) and guid or nil
 
 	if nameIsSecret then
 		-- unitText carries a secret (anonymized) name and can't be joined via
@@ -293,142 +534,36 @@ local function UpdateFrameContents(f)
 			f.mainText:SetText(unitText)
 		end
 	else
-		local mainText = module:CombineText(level, unitText, targetName)
-		f.mainText:SetText(mainText)
+		f.mainText:SetText(module:CombineText(level, unitText, targetName))
 	end
-	f.statusText:SetText(status)
-	f.headerText:SetText(headerText)
-	f.guildText:SetText(guild)
 
-	local subTexts = module:CombineTables(module:GetQuestText("mouseover", tooltips))
+	local subTexts = module:GetQuestText("mouseover", tooltips)
 	local subCount = (subTexts and #subTexts) or 0
-
+	local sub
 	if subCount > 0 then
-		local joined = subTexts[1]
+		sub = subTexts[1]
 		for i = 2, subCount do
-			joined = joined .. "\n" .. subTexts[i]
+			sub = sub .. "\n" .. subTexts[i]
 		end
-		f.subText:SetText(joined)
-	else
-		f.subText:SetText("")
 	end
 
 	local forcesArr = module:GetForcesText("mouseover")
-	local hasForces = forcesArr ~= nil
-	local forcesRight = false
-	if hasForces then
-		forcesRight = E.db.mui.nameHover.mythicPlus_DisplayRight and true or false
-	end
 
-	local function Measure(fs)
-		local w, h = 0, 0
-		local okW, rw = pcall(fs.GetStringWidth, fs)
-		local okH, rh = pcall(fs.GetStringHeight, fs)
-		if okW and type(rw) == "number" and not E:IsSecretValue(rw) then
-			w = rw
-		end
-		if okH and type(rh) == "number" and not E:IsSecretValue(rh) then
-			h = rh
-		end
-		return w, h
-	end
+	local info = contentInfo
+	info.status = module:GetStatusText()
+	info.header = module:CombineText(
+		module:GetFactionText(),
+		module:GetClassificationText(),
+		module:GetCreatureType(),
+		module:GetRaceText()
+	)
+	info.guild = module:GetGuildText()
+	info.sub = sub
+	info.subCount = subCount
+	info.forces = forcesArr and forcesArr[1]
+	info.inCombat = module:GetCombatState()
 
-	local mainW, mainH = Measure(f.mainText)
-	local guildW = Measure(f.guildText)
-	local headerW = Measure(f.headerText)
-	local statusW = Measure(f.statusText)
-	local subW, subH = Measure(f.subText)
-	local fontSize = tonumber(module.db.mainTextSize) or Layout.MAIN_MIN_HEIGHT
-	local mpFontSize = tonumber(module.db.mythicPlus_FontSize) or fontSize
-
-	local forcesW, forcesH = 0, 0
-	if hasForces then
-		f.forcesText:SetText(module:GetReserveText())
-		forcesW = Measure(f.forcesText)
-		f.forcesText:SetText(forcesArr[1])
-		forcesH = mpFontSize
-	else
-		f.forcesText:SetText("")
-	end
-
-	mainW = max(mainW, 1)
-	mainH = max(mainH, fontSize)
-
-	local topLines = 0
-	if module:IsNotEmpty(guild) then
-		topLines = topLines + 1
-	end
-	if module:IsNotEmpty(headerText) then
-		topLines = topLines + 1
-	end
-	if module:IsNotEmpty(status) then
-		topLines = topLines + 1
-	end
-
-	local padding = GetBackgroundPadding()
-	local topExtra = (topLines * Layout.LINE_STEP) + padding
-
-	local dropY = 0
-	local forcesUnderY, questY
-	local forcesUnder = hasForces and not forcesRight
-
-	if forcesUnder then
-		dropY = dropY + Layout.FORCES_GAP_UNDER
-		forcesUnderY = -dropY
-		dropY = dropY + forcesH
-	end
-
-	if subCount > 0 then
-		dropY = dropY + Layout.SUB_BOTTOM_OFFSET
-		questY = -dropY
-		dropY = dropY + ((subH > 0) and subH or (Layout.SUB_LINE_STEP * subCount))
-	end
-
-	local belowMain = dropY
-	if belowMain > 0 then
-		belowMain = belowMain + Layout.SUB_BOTTOM_OFFSET
-	end
-
-	local rightExtra = 0
-	if hasForces and forcesRight then
-		rightExtra = Layout.FORCES_GAP_RIGHT + forcesW
-		mainH = max(mainH, forcesH)
-	end
-	local forcesUnderWidth = forcesUnder and (forcesW + Layout.SUB_LEFT_INSET) or 0
-
-	local width = max(mainW + rightExtra, guildW, headerW, statusW, subW + Layout.SUB_LEFT_INSET, forcesUnderWidth)
-	width = max(Layout.FRAME_MIN_WIDTH, width + (padding * 2))
-
-	local height = topExtra + mainH + belowMain + padding
-	height = max(Layout.FRAME_MIN_HEIGHT, height)
-
-	f:SetSize(width, height)
-	f.mainText:ClearAllPoints()
-	f.mainText:SetPoint("TOP", f, "TOP", 0, subCount > 0 and (12 * subCount) or 0)
-
-	local top = 0
-	if module:IsNotEmpty(guild) then
-		top = SetAnchor(f.guildText, f.mainText, "TOPLEFT", top)
-	end
-	if module:IsNotEmpty(headerText) then
-		top = SetAnchor(f.headerText, f.mainText, "TOPLEFT", top)
-	end
-	if module:IsNotEmpty(status) then
-		SetAnchor(f.statusText, f.mainText, "TOPLEFT", top)
-	end
-	f.subText:ClearAllPoints()
-	if subCount > 0 then
-		f.subText:SetPoint("TOPLEFT", f.mainText, "BOTTOMLEFT", Layout.SUB_LEFT_INSET, questY)
-	end
-
-	f.forcesText:ClearAllPoints()
-	if hasForces then
-		if forcesRight then
-			f.forcesText:SetPoint("LEFT", f.mainText, "RIGHT", Layout.FORCES_GAP_RIGHT, 0)
-		else
-			f.forcesText:SetPoint("TOPLEFT", f.mainText, "BOTTOMLEFT", Layout.SUB_LEFT_INSET, forcesUnderY)
-		end
-	end
+	module:LayoutDisplay(f, info)
 
 	f:Show()
 	ApplyNameHoverAlpha(f)
@@ -442,13 +577,13 @@ local function UpdateFramePosition(f)
 
 	local x, y = GetCursorPosition()
 	local scale = UIParent:GetEffectiveScale()
-
-	f:ClearAllPoints()
-	f:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale + 15)
+	module:PositionDisplay(f, UIParent, x / scale, y / scale)
 
 	if GameTooltip and GameTooltip:IsShown() then
-		f:SetFrameStrata("TOOLTIP")
-		f:SetFrameLevel(GameTooltip:GetFrameLevel() + 10)
+		local level = GameTooltip:GetFrameLevel() + 10
+		if f:GetFrameLevel() ~= level then
+			f:SetFrameLevel(level)
+		end
 	end
 
 	ApplyNameHoverAlpha(f)
@@ -476,24 +611,9 @@ function module:UpdateInstanceState()
 	end
 end
 
--- font string = { size key, outline key, fallback size }
-local FONTS = {
-	mainText = { "mainTextSize", "mainTextOutline", 14 },
-	statusText = { "statusTextSize", "statusTextOutline", 11 },
-	headerText = { "headerTextSize", "headerTextOutline", 11 },
-	guildText = { "guildTextSize", "guildTextOutline", 11 },
-	subText = { "subTextSize", "subTextOutline", 11 },
-	forcesText = { "mythicPlus_FontSize", "mythicPlusFontOutline", 11 },
-}
-
 function module:UpdateFonts()
-	local frame, db = self.frame, self.db
-	if not frame or not db then
-		return
-	end
-
-	for key, keys in pairs(FONTS) do
-		frame[key]:FontTemplate(nil, db[keys[1]] or keys[3], db[keys[2]] or "SHADOWOUTLINE")
+	if self.frame then
+		self:StyleDisplay(self.frame)
 	end
 end
 
@@ -514,17 +634,9 @@ function module:Initialize()
 
 	self:RefreshInstanceState()
 
-	local frame = CreateFrame("Frame", "MER_NameHoverFrame", E.UIParent)
+	local frame = self:CreateDisplay(E.UIParent, "MER_NameHoverFrame")
 	frame:SetFrameStrata("TOOLTIP")
 	module.frame = frame
-
-	frame.mainText = frame:CreateFontString(nil, "OVERLAY")
-	frame.statusText = frame:CreateFontString(nil, "OVERLAY")
-	frame.headerText = frame:CreateFontString(nil, "OVERLAY")
-	frame.guildText = frame:CreateFontString(nil, "OVERLAY")
-	frame.subText = frame:CreateFontString(nil, "OVERLAY", "GameTooltipText")
-	frame.forcesText = frame:CreateFontString(nil, "OVERLAY", "GameTooltipText")
-	self:UpdateFonts()
 
 	frame.refreshElapsed = 0
 	frame.blizzElapsed = 0
@@ -534,58 +646,42 @@ function module:Initialize()
 		frame.updateQueued = false
 
 		if module._disabledInInstance or not UnitExists("mouseover") then
-			UpdateBlizzTooltipAlpha()
-			HideBlizzTooltipIfStale()
-			frame:Hide()
+			HideDisplay(frame)
 			return
 		end
 
 		UpdateBlizzTooltipAlpha()
+		frame.refreshElapsed = 0
 		UpdateFrameContents(frame)
 		if frame:IsShown() then
 			UpdateFramePosition(frame)
 		end
 	end
 
+	-- Runs only while the frame is shown, i.e. while a unit is hovered
 	frame:SetScript("OnUpdate", function(self, elapsed)
-		-- Visibility every frame: hide when mouseover ends (critical)
 		if module._disabledInInstance or not UnitExists("mouseover") then
-			if self:IsShown() then
-				self:Hide()
-				self.lastUnitGUID = nil
-			end
-		else
-			-- Cursor follow while hovering a unit
-			UpdateFramePosition(self)
+			HideDisplay(self)
+			return
 		end
 
-		-- Blizz tooltip alpha throttled
-		self.blizzElapsed = self.blizzElapsed + (elapsed or 0)
+		UpdateFramePosition(self)
+
+		self.blizzElapsed = self.blizzElapsed + elapsed
 		if self.blizzElapsed >= BLIZZ_ALPHA_INTERVAL then
 			self.blizzElapsed = 0
 			UpdateBlizzTooltipAlpha()
 			HideBlizzTooltipIfStale()
 		end
 
-		-- Content refresh only while mouseover is valid
-		if module._disabledInInstance or self.updateQueued or not UnitExists("mouseover") then
+		if self.updateQueued then
 			return
 		end
 
-		self.refreshElapsed = self.refreshElapsed + (elapsed or 0)
-		if self.refreshElapsed < CONTENT_INTERVAL then
-			return
-		end
-		self.refreshElapsed = 0
-
-		local unitGUID = UnitGUID("mouseover")
-		if E:NotSecretValue(unitGUID) and unitGUID then
-			if not self:IsShown() or self.lastUnitGUID ~= unitGUID then
-				UpdateFrameContents(self)
-				if self:IsShown() then
-					UpdateFramePosition(self)
-				end
-			end
+		self.refreshElapsed = self.refreshElapsed + elapsed
+		if self.refreshElapsed >= CONTENT_INTERVAL then
+			self.refreshElapsed = 0
+			UpdateFrameContents(self)
 		end
 	end)
 
