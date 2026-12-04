@@ -2693,3 +2693,8 @@ L["The damage meter slides in from the screen edge when the game shows it, and a
 L["Shows crossed swords in front of an NPC's name while it is in combat."] = "Zeigt gekreuzte Schwerter vor dem Namen eines NPCs, solange er im Kampf ist."
 L["Which side of the cursor the text sits on."] = "Auf welcher Seite des Mauszeigers der Text steht."
 L["Space between the text and the edge of the background."] = "Abstand zwischen dem Text und dem Rand des Hintergrunds."
+L["Level Color"] = "Level einfärben"
+L["Colors the level by its difficulty compared to your own level."] = "Färbt das Level nach seiner Schwierigkeit im Vergleich zu deinem eigenen Level."
+L["Colors NPC names by their reaction: hostile, neutral or dead."] = "Färbt NPC-Namen nach ihrer Gesinnung: feindlich, neutral oder tot."
+L["Shows the quest objectives an NPC belongs to below its name."] = "Zeigt die Questziele, zu denen ein NPC gehört, unter seinem Namen."
+L["Show Completed Objectives"] = "Abgeschlossene Ziele anzeigen"

@@ -1535,8 +1535,16 @@ P.nameHover = {
 	race = false,
 	status = true,
 	faction = false,
-	level = true,
+	levelColor = true,
+	playerLevel = true,
+	playerTarget = false,
+	classColor = true,
+	npcLevel = true,
+	npcTarget = false,
+	reactionColor = true,
 	classification = true,
+	questShow = true,
+	questShowCompleted = true,
 	combatIcon = true,
 
 	cursorAnchor = "TOP",
@@ -1557,7 +1565,6 @@ P.nameHover = {
 	subTextSize = 11,
 	subTextOutline = "SHADOWOUTLINE",
 
-	targettarget = false,
 	blizztooltip = true,
 	disableInDungeons = false,
 	inspectKey = "SHIFT", -- SHIFT, CTRL, ALT, NONE

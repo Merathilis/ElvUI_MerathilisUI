@@ -207,60 +207,128 @@ module:AddOptions(function()
 					},
 				},
 			},
-			targettarget = {
+			generalGroup = {
 				order = 4,
-				type = "toggle",
+				type = "group",
 				disabled = Disabled,
-				name = L["Show Target of Target"],
+				name = L["General"],
+				guiInline = true,
+				args = {
+					faction = {
+						order = 1,
+						type = "toggle",
+						name = L["Faction"],
+					},
+					levelColor = {
+						order = 2,
+						type = "toggle",
+						name = L["Level Color"],
+						desc = L["Colors the level by its difficulty compared to your own level."],
+					},
+				},
 			},
-			guildName = {
+			playerGroup = {
 				order = 5,
-				type = "toggle",
+				type = "group",
 				disabled = Disabled,
-				name = L["Guild Name"],
+				name = L["Player"],
+				guiInline = true,
+				args = {
+					playerLevel = {
+						order = 1,
+						type = "toggle",
+						name = L["Level"],
+					},
+					playerTarget = {
+						order = 2,
+						type = "toggle",
+						name = L["Show Target of Target"],
+					},
+					classColor = {
+						order = 3,
+						type = "toggle",
+						name = L["Class Color"],
+					},
+					guildName = {
+						order = 4,
+						type = "toggle",
+						name = L["Guild Name"],
+					},
+					guildRank = {
+						order = 5,
+						type = "toggle",
+						name = L["Guild Rank"],
+					},
+					race = {
+						order = 6,
+						type = "toggle",
+						name = L["Race"],
+					},
+					status = {
+						order = 7,
+						type = "toggle",
+						name = L["Status"],
+					},
+				},
 			},
-			guildRank = {
+			npcGroup = {
 				order = 6,
-				type = "toggle",
+				type = "group",
 				disabled = Disabled,
-				name = L["Guild Rank"],
+				name = L["NPC"],
+				guiInline = true,
+				args = {
+					npcLevel = {
+						order = 1,
+						type = "toggle",
+						name = L["Level"],
+					},
+					npcTarget = {
+						order = 2,
+						type = "toggle",
+						name = L["Show Target of Target"],
+					},
+					reactionColor = {
+						order = 3,
+						type = "toggle",
+						name = L["Reaction Color"],
+						desc = L["Colors NPC names by their reaction: hostile, neutral or dead."],
+					},
+					classification = {
+						order = 4,
+						type = "toggle",
+						name = L["Classification"],
+					},
+					combatIcon = {
+						order = 5,
+						type = "toggle",
+						name = L["Combat Icon"],
+						desc = L["Shows crossed swords in front of an NPC's name while it is in combat."],
+					},
+				},
 			},
-			race = {
+			questGroup = {
 				order = 7,
-				type = "toggle",
+				type = "group",
 				disabled = Disabled,
-				name = L["Race"],
-			},
-			status = {
-				order = 8,
-				type = "toggle",
-				disabled = Disabled,
-				name = L["Status"],
-			},
-			faction = {
-				order = 9,
-				type = "toggle",
-				disabled = Disabled,
-				name = L["Faction"],
-			},
-			level = {
-				order = 10,
-				type = "toggle",
-				disabled = Disabled,
-				name = L["Level"],
-			},
-			classification = {
-				order = 11,
-				type = "toggle",
-				disabled = Disabled,
-				name = L["Classification"],
-			},
-			combatIcon = {
-				order = 11.5,
-				type = "toggle",
-				disabled = Disabled,
-				name = L["Combat Icon"],
-				desc = L["Shows crossed swords in front of an NPC's name while it is in combat."],
+				name = L["Quests"],
+				guiInline = true,
+				args = {
+					questShow = {
+						order = 1,
+						type = "toggle",
+						name = L["Enable"],
+						desc = L["Shows the quest objectives an NPC belongs to below its name."],
+					},
+					questShowCompleted = {
+						order = 2,
+						type = "toggle",
+						name = L["Show Completed Objectives"],
+						disabled = function()
+							return Disabled() or not E.db.mui.nameHover.questShow
+						end,
+					},
+				},
 			},
 			BlizzToolTipGroup = {
 				order = 12,

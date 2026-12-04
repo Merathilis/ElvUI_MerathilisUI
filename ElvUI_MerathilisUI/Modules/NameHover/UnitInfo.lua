@@ -36,11 +36,19 @@ function module:GetUnitNameColor(unittype)
 	local canAttack = UnitCanAttack("player", unittype)
 	canAttack = E:NotSecretValue(canAttack) and canAttack
 
+	local db = E.db.mui.nameHover
+
 	if isPlayer then
+		if not db.classColor then
+			return module.COLOR_DEFAULT
+		end
+
 		local _, class = UnitClass(unittype)
 		if E:NotSecretValue(class) and class then
 			return RAID_CLASS_COLORS[class]
 		end
+	elseif not db.reactionColor then
+		return module.COLOR_DEFAULT
 	elseif canAttack then
 		local isDead = UnitIsDead(unittype)
 		isDead = E:NotSecretValue(isDead) and isDead
@@ -61,19 +69,36 @@ end
 
 function module:GetLevelText()
 	local db = E.db.mui.nameHover
-	if not db.level then
+	local enabled
+	if IsPlayer() then
+		enabled = db.playerLevel
+	else
+		enabled = db.npcLevel
+	end
+	if not enabled then
 		return ""
 	end
 
 	local level = UnitLevel("mouseover")
 	if E:NotSecretValue(level) and level and level > 1 then
-		return module:GetTextWithColor(tostring(level), GetQuestDifficultyColor(level))
+		local text = tostring(level)
+		if not db.levelColor then
+			return text
+		end
+		return module:GetTextWithColor(text, GetQuestDifficultyColor(level))
 	end
 	return ""
 end
 
 function module:GetTargetText()
-	if not E.db.mui.nameHover.targettarget then
+	local db = E.db.mui.nameHover
+	local enabled
+	if IsPlayer() then
+		enabled = db.playerTarget
+	else
+		enabled = db.npcTarget
+	end
+	if not enabled then
 		return ""
 	end
 
@@ -110,7 +135,7 @@ function module:GetStatusText()
 end
 
 function module:GetClassificationText()
-	if IsPlayer() then
+	if IsPlayer() or not E.db.mui.nameHover.classification then
 		return nil
 	end
 

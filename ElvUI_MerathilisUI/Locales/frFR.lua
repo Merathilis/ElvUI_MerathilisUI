@@ -2633,3 +2633,8 @@ L["The damage meter slides in from the screen edge when the game shows it, and a
 L["Shows crossed swords in front of an NPC's name while it is in combat."] = true
 L["Which side of the cursor the text sits on."] = true
 L["Space between the text and the edge of the background."] = true
+L["Level Color"] = true
+L["Colors the level by its difficulty compared to your own level."] = true
+L["Colors NPC names by their reaction: hostile, neutral or dead."] = true
+L["Shows the quest objectives an NPC belongs to below its name."] = true
+L["Show Completed Objectives"] = true

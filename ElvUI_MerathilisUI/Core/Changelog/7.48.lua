@@ -32,5 +32,6 @@ MER.Changelog[748] = {
 		"[Bags]: The bank shows as many bank and Warband bank tabs as the game allows since patch 12.1.7, instead of a fixed 6 and 5.",
 		"[Group Finder]: Filter expressions without a class word, hasbl, hasbr or myclass no longer look up the class of every group member, so the list updates faster.",
 		"[Name Hover]: Target, combat state and AFK status now update while you keep hovering the same unit.",
+		"[Name Hover]: Level and target of target can be turned on separately for players and NPCs, with new options for class colored player names, reaction colored NPC names, the level color, quest objectives and completed objectives. The Classification option now also hides the Elite / Rare text.",
 	},
 }

@@ -1,7 +1,7 @@
 local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_NameHover")
 
-local pcall, type = pcall, type
+local pcall, rawget, type = pcall, rawget, type
 local max = math.max
 
 local CreateFrame = CreateFrame
@@ -617,9 +617,32 @@ function module:UpdateFonts()
 	end
 end
 
+-- The old shared level / targettarget toggles were split into player and NPC toggles.
+-- rawget only sees stored values, i.e. ones that differed from the old defaults
+local function MigrateDB(db)
+	local level = rawget(db, "level")
+	if level ~= nil then
+		if not level then
+			db.playerLevel = false
+			db.npcLevel = false
+		end
+		db.level = nil
+	end
+
+	local target = rawget(db, "targettarget")
+	if target ~= nil then
+		if target then
+			db.playerTarget = true
+			db.npcTarget = true
+		end
+		db.targettarget = nil
+	end
+end
+
 -- Everything else is read on every update; a profile switch can also turn it on or off
 function module:ProfileUpdate()
 	self.db = E.db.mui.nameHover
+	MigrateDB(self.db)
 	self:UpdateFonts()
 	self:UpdateInstanceState()
 end
@@ -627,6 +650,7 @@ end
 function module:Initialize()
 	local db = E.db.mui.nameHover
 	module.db = db
+	MigrateDB(db)
 
 	if not db.enable or module.Initialized then
 		return

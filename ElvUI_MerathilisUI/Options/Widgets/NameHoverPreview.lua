@@ -49,9 +49,12 @@ local function GetSampleFaction(NH)
 	return _G.FACTION_HORDE, NH.COLOR_HORDE, 2
 end
 
-local function LevelText(db, level)
-	if not db.level then
+local function LevelText(db, enabled, level)
+	if not enabled then
 		return nil
+	end
+	if not db.levelColor then
+		return tostring(level)
 	end
 	return Color(tostring(level), GetQuestDifficultyColor(level))
 end
@@ -89,7 +92,7 @@ local function PlayerLines(db)
 	local raceInfo = C_CreatureInfo_GetRaceInfo and C_CreatureInfo_GetRaceInfo(raceID)
 
 	local target
-	if db.targettarget then
+	if db.playerTarget then
 		target = Color(">", NH.COLOR_DEFAULT) .. Color(E.myname, E:ClassColor(E.myclass, true))
 	end
 
@@ -105,7 +108,11 @@ local function PlayerLines(db)
 	end
 
 	return {
-		main = JoinWithSpace(LevelText(db, E.mylevel), Color(SAMPLE_NAME, _G.RAID_CLASS_COLORS[SAMPLE_CLASS]), target),
+		main = JoinWithSpace(
+			LevelText(db, db.playerLevel, E.mylevel),
+			Color(SAMPLE_NAME, db.classColor and _G.RAID_CLASS_COLORS[SAMPLE_CLASS] or NH.COLOR_DEFAULT),
+			target
+		),
 		guild = guild,
 		header = JoinWithSpace(
 			db.faction and Color(factionName, factionColor) or nil,
@@ -117,6 +124,11 @@ end
 
 local function EnemyLines(db)
 	local NH = GetNameHover()
+	local target
+	if db.npcTarget then
+		target = Color(">", NH.COLOR_DEFAULT) .. Color(E.myname, E:ClassColor(E.myclass, true))
+	end
+
 	local forces
 	if db.mythicPlus_ShowForces then
 		forces = Color(FORCES_SAMPLES[db.mythicPlus_ContributionFormat] or FORCES_SAMPLES.PERCENT, NH.COLOR_DEFAULT)
@@ -128,12 +140,13 @@ local function EnemyLines(db)
 
 	return {
 		main = JoinWithSpace(
-			LevelText(db, E.mylevel + SAMPLE_ENEMY_LEVEL_OFFSET),
-			Color(_G.ENEMY or "Enemy", NH.COLOR_HOSTILE)
+			LevelText(db, db.npcLevel, E.mylevel + SAMPLE_ENEMY_LEVEL_OFFSET),
+			Color(_G.ENEMY or "Enemy", db.reactionColor and NH.COLOR_HOSTILE or NH.COLOR_DEFAULT),
+			target
 		),
-		header = JoinWithSpace(Color("Elite", NH.COLOR_ELITE)),
-		sub = NH.ICON_LIST .. "3/8 " .. (_G.QUESTS_LABEL or ""),
-		subCount = 1,
+		header = db.classification and Color("Elite", NH.COLOR_ELITE) or nil,
+		sub = db.questShow and (NH.ICON_LIST .. "3/8 " .. (_G.QUESTS_LABEL or "")) or nil,
+		subCount = db.questShow and 1 or 0,
 		forces = forces,
 		inCombat = db.combatIcon or nil,
 	}

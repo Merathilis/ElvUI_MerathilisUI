@@ -65,6 +65,11 @@ local function StripQuestCount(text)
 end
 
 function module:GetQuestText(unit, tooltipLines)
+	local db = E.db.mui.nameHover
+	if not db.questShow then
+		return nil
+	end
+
 	local isPlayer = UnitIsPlayer(unit)
 	isPlayer = E:NotSecretValue(isPlayer) and isPlayer
 	if isPlayer or not C_QuestLog_UnitIsRelatedToActiveQuest(unit) then
@@ -119,7 +124,9 @@ function module:GetQuestText(unit, tooltipLines)
 					end
 
 					if text then
-						questTexts[#questTexts + 1] = { text = text, finished = obj.finished }
+						if db.questShowCompleted or not obj.finished then
+							questTexts[#questTexts + 1] = { text = text, finished = obj.finished }
+						end
 						break
 					end
 				end
