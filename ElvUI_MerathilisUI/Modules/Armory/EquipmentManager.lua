@@ -63,6 +63,16 @@ local function OpenIconPopup(mode, setID, origName)
 	popup:Show()
 end
 
+---Applies the gear set font to a header link and fits the button to its text
+---@param btn table
+local function StyleTextLink(btn)
+	local db = GetDB()
+	if db and db.font then
+		WF.SetFontWithDB(btn._fs, db.font)
+	end
+	btn:SetSize((btn._fs:GetStringWidth() or 30) + 8, 16)
+end
+
 local function MakeTextLink(parent, label, onClick)
 	local btn = CreateFrame("Button", nil, parent)
 	local fs = btn:CreateFontString(nil, "OVERLAY")
@@ -70,8 +80,8 @@ local function MakeTextLink(parent, label, onClick)
 	fs:SetText(label)
 	fs:SetTextColor(1, 1, 1, 0.8)
 	fs:SetPoint("CENTER", btn, "CENTER", 0, 0)
-	btn:SetSize((fs:GetStringWidth() or 30) + 8, 16)
 	btn._fs = fs
+	StyleTextLink(btn)
 	btn:SetScript("OnEnter", function()
 		fs:SetTextColor(1, 1, 1, 1)
 	end)
@@ -155,9 +165,11 @@ function module:BuildEquipmentManagerPanel(pane)
 		if panel.selectedSetID then
 			C_EquipmentSet.SaveEquipmentSet(panel.selectedSetID)
 			saveText:SetText(L["Saved!"] or "Saved!")
+			StyleTextLink(saveBtn)
 			C_Timer.After(1, function()
 				if saveText then
 					saveText:SetText(L["Save"] or "Save")
+					StyleTextLink(saveBtn)
 				end
 			end)
 		end
@@ -166,11 +178,18 @@ function module:BuildEquipmentManagerPanel(pane)
 
 	newBtn:ClearAllPoints()
 	newBtn:SetPoint("LEFT", linksRow, "LEFT", 0, 0)
-	equipBtn:ClearAllPoints()
-	equipBtn:SetPoint("CENTER", linksRow, "CENTER", 0, 0)
 	saveBtn:ClearAllPoints()
 	saveBtn:SetPoint("RIGHT", linksRow, "RIGHT", 0, 0)
+
+	-- Center the middle link in the gap between its neighbours instead of the row,
+	-- otherwise longer translations (e.g. deDE "Anlegen"/"Speichern") overlap.
+	local equipSlot = CreateFrame("Frame", nil, linksRow)
+	equipSlot:SetPoint("TOPLEFT", newBtn, "TOPRIGHT", 0, 0)
+	equipSlot:SetPoint("BOTTOMRIGHT", saveBtn, "BOTTOMLEFT", 0, 0)
+	equipBtn:ClearAllPoints()
+	equipBtn:SetPoint("CENTER", equipSlot, "CENTER", 0, 0)
 	panel.saveBtn = saveBtn
+	panel.textLinks = { newBtn, equipBtn, saveBtn }
 
 	local scrollFrame = CreateFrame("ScrollFrame", nil, panel)
 	scrollFrame:SetPoint("TOPLEFT", linksRow, "BOTTOMLEFT", 0, -6)
@@ -518,6 +537,10 @@ function module:RefreshEquipmentManagerPanel()
 
 	panel.headerText:SetText(L["Gear Sets"] or "Gear Sets")
 	module:StyleCategoryHeader(panel.headerText, panel.headerLeftLine, panel.headerRightLine)
+
+	for _, link in ipairs(panel.textLinks) do
+		StyleTextLink(link)
+	end
 
 	local scrollWidth = panel.scrollFrame:GetWidth()
 	if scrollWidth and scrollWidth > 0 then

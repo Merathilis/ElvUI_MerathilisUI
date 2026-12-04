@@ -3,6 +3,7 @@ local MER = unpack(ElvUI_MerathilisUI)
 MER.Changelog[748] = {
 	RELEASE_DATE = "TBD",
 	FIXES = {
+		"[Armory]: The New, Equip and Save links of the gear set panel no longer overlap with longer translations, and they use the gear set font.",
 		"[Buff Reminder]: WoW Forever: Divine Spirit no longer counts warriors and rogues as missing it, and Battle Shout no longer counts hunters.",
 		"[HoverCast]: A key bound both on the frame and as a hover binding now uses the frame binding while over the frame and the hover binding again after leaving it. Hover bindings also keep working after a rebuild while the cursor is over a unit.",
 		"[Group Finder]: A filter expression that can't be read now names the text you typed instead of an internal token name, a typed pipe character (|) included.",
