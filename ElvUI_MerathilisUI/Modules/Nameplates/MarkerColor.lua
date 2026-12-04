@@ -6,6 +6,8 @@ local ElvUF = E.oUF
 local hooksecurefunc = hooksecurefunc
 local pairs = pairs
 local GetRaidTargetIndex = GetRaidTargetIndex
+local hassecrettag = hassecrettag
+local issecretvalue = issecretvalue
 
 --[[
 	oUF element: MER_MarkerColor
@@ -37,6 +39,18 @@ MER.RaidMarkerColors = {
 	{ r = 0.98, g = 0.98, b = 0.98 },
 }
 
+-- Since patch 12.2 SetSpriteSheetCell only takes secrets tagged as a quantity,
+-- an untagged secret index can't pick a cell anymore
+local SECRET_TAGS = Enum.SecretTag ~= nil
+
+local function CanPickCell(index)
+	if not SECRET_TAGS or not issecretvalue(index) then
+		return true
+	end
+
+	return hassecrettag and hassecrettag(index, Enum.SecretTag.Quantity) or false
+end
+
 local function Update(self)
 	local element = self.MER_MarkerColor
 
@@ -45,7 +59,7 @@ local function Update(self)
 	end
 
 	local index = self.__unit and GetRaidTargetIndex(self.__unit)
-	if index then
+	if index and CanPickCell(index) then
 		element:SetSpriteSheetCell(index, SHEET_ROWS, SHEET_COLUMNS)
 		element:Show()
 	else

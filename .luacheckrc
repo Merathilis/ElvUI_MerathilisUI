@@ -34789,6 +34789,7 @@ read_globals = {
 	"gmatch",
 	"gsub",
 	"hasanysecretvalues",
+	"hassecrettag",
 	"hooksecurefunc",
 	"includes",
 	"instanceOf",
@@ -47741,6 +47742,11 @@ read_globals = {
 					"RunOnce",
 					"RunWhenVisible",
 					"RunWhenVisibleOnce",
+				},
+			},
+			SecretTag = {
+				fields = {
+					"Quantity",
 				},
 			},
 			PartyPlaylistEntry = {

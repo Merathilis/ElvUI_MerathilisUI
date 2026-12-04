@@ -15,6 +15,9 @@ local C_CurveUtil_EvaluateColorValueFromBoolean = C_CurveUtil and C_CurveUtil.Ev
 local C_Spell_GetSpellCooldownDuration = C_Spell and C_Spell.GetSpellCooldownDuration
 local C_SpellBook_IsSpellKnownOrInSpellBook = C_SpellBook and C_SpellBook.IsSpellKnownOrInSpellBook
 
+-- Secret tags exist since patch 12.2
+local SECRET_TAGS = Enum.SecretTag ~= nil
+
 local MAX_ARENA_FRAMES = 5
 local MAX_BOSS_FRAMES = 8
 
@@ -133,6 +136,16 @@ local function UpdateGeometry(ir)
 	local cooldown = C_Spell_GetSpellCooldownDuration(kickSpell, true)
 	local castDuration = GetCastDuration(ir)
 	if not (cooldown and castDuration) then
+		return
+	end
+
+	-- Since patch 12.2 bars only take secrets tagged as a quantity, durations aren't. Without
+	-- a ready point the window and tick are parked behind the end of the bar, the tint stays.
+	if SECRET_TAGS and (castDuration:HasSecretValues() or cooldown:HasSecretValues()) then
+		ir.positioner:SetMinMaxValues(0, 1)
+		ir.positioner:SetValue(1)
+		ir.marker:SetMinMaxValues(0, 1)
+		ir.marker:SetValue(1)
 		return
 	end
 

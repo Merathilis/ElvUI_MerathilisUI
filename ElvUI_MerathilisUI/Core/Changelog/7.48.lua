@@ -11,7 +11,9 @@ MER.Changelog[748] = {
 		"[Mail]: Turning the module off now also removes its inbox hook on the reworked mail window (WoW Forever, and Retail since patch 12.1.7).",
 		"[Minimap Buttons]: The mail icon tooltip now lists every known sender when one of the last three is unknown.",
 		"[Name Hover]: Quest objectives with a progress bar are also found through the tooltip again when the NPC has no progress value of its own, and the Enemy Forces text next to the name no longer pushes the name off center.",
+		"[Nameplates]: Patch 12.2: Marker Color no longer throws a Lua error on plates with a raid marker, it stays off while the game keeps the marker hidden from addons.",
 		"[Profiles]: WoW Forever: Applying the Permoks Account Manager profile no longer throws a Lua error, and it uses its own Forever profile.",
+		"[Unit Frames / Nameplates]: Patch 12.2: Interrupt Ready no longer throws a Lua error on castbars. The castbar tint stays, the ready window and tick can't be placed anymore while cast and cooldown times are hidden from addons.",
 	},
 	NEW = {
 		"[Armory]: WoW Forever: The character stats use the Armory's own list with Forever's stats (attributes, weapons, modifiers, defense and resistances), the stat picker, the average item level, the socket panel and the gear set panel.",
