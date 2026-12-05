@@ -16,6 +16,7 @@ MER.Changelog[748] = {
 	NEW = {
 		"[Armory]: WoW Forever: The character stats use the Armory's own list with Forever's stats (attributes, weapons, modifiers, defense and resistances), the stat picker, the average item level, the socket panel and the gear set panel.",
 		"[Buff Reminder]: WoW Forever: Shadow Protection can be tracked as a raid buff. Off by default.",
+		"[Chat]: The Chat Sidebar has a Communities button that shows how many people are online in your communities and opens the Communities window. The tooltip lists each community, and the options choose which communities count (for your whole account). Off by default.",
 		"[Auction Favorites]: Shares your auction house favorites between all characters of the account. Optionally keeps the current season's flasks, potions, gems and weapon oils as favorites, and can clear out the consumables of older expansions.",
 		"[Bags]: Equipment Set Name option shows the name of the equipment set a piece of gear belongs to on its slot, in the bags and the bank. Off by default.",
 		"[Group Finder]: Region Flags option shows the leader's country flag instead of the region tag (NA, DE, FR, ...). Off by default.",
@@ -30,6 +31,7 @@ MER.Changelog[748] = {
 		"[Unit Frames / Nameplates]: Interrupt Flash plays Blizzard's interrupt effects on an interrupted cast, a red glow around the castbar that fades out and a short shake of the bar. On unitframes it can also add who interrupted the cast to the castbar text. On by default.",
 	},
 	IMPROVEMENTS = {
+		"[Chat]: The M+ Portals button was removed from the Chat Sidebar, the M+ Portals button on the minimap opens the same flyout.",
 		"[Bags]: The bank shows as many bank and Warband bank tabs as the game allows since patch 12.1.7, instead of a fixed 6 and 5.",
 		"[Group Finder]: Filter expressions without a class word, hasbl, hasbr or myclass no longer look up the class of every group member, so the list updates faster.",
 		"[Name Hover]: Target, combat state and AFK status now update while you keep hovering the same unit.",

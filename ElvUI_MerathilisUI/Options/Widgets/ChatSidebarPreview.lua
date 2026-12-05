@@ -21,12 +21,12 @@ local DIVIDER_ALPHA = 0.8
 local FADE_SPEED = 5
 
 -- Same order as the module's BUTTONS; scroll stays pinned to the bottom
-local BUTTON_KEYS = { "friends", "guild", "durability", "copy", "portals", "voice", "settings" }
+local BUTTON_KEYS = { "friends", "guild", "communities", "durability", "copy", "voice", "settings" }
 local KNOWN_KEYS = {}
 for _, key in ipairs(BUTTON_KEYS) do
 	KNOWN_KEYS[key] = true
 end
-local COUNTERS = { friends = "12", guild = "34", durability = "87%" }
+local COUNTERS = { friends = "12", guild = "34", communities = "5", durability = "87%" }
 
 local SAMPLE_LINES = {
 	"|cff40ff40[" .. _G.GUILD .. "]|r |cffabd473Hunter|r: o/",

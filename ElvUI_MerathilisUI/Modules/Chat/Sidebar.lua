@@ -24,6 +24,7 @@ local C_FriendList = C_FriendList
 local C_GuildInfo = C_GuildInfo
 local C_Timer = C_Timer
 local C_VoiceChat = C_VoiceChat
+local Enum = Enum
 
 local BINDING_HEADER_VOICE_CHAT = BINDING_HEADER_VOICE_CHAT
 local BNET_CLIENT_WOW = _G.BNET_CLIENT_WOW or "WoW"
@@ -245,6 +246,36 @@ local BUTTONS = {
 		end,
 	},
 	{
+		key = "communities",
+		label = L["Communities"],
+		counter = true,
+		onClick = function()
+			if not BlockedInCombat() then
+				module.Communities.ToggleFrame()
+			end
+		end,
+		tooltip = function()
+			local C = module.Communities
+			-- No C_Club reads in chat lockdown, the count keeps its last value
+			if C.Locked() then
+				if _G.ERR_CLIENT_LOCKED_OUT then
+					_G.GameTooltip:AddLine(_G.ERR_CLIENT_LOCKED_OUT, 1, 0.1, 0.1, true)
+				end
+				return
+			end
+
+			-- Online members per counted community
+			local perClub = {}
+			C.CountOnline(perClub)
+			if #perClub == 0 then
+				_G.GameTooltip:AddLine(NONE, 1, 1, 1)
+			end
+			for _, club in ipairs(perClub) do
+				_G.GameTooltip:AddDoubleLine(club.name, club.online, 1, 1, 1, 1, 1, 1)
+			end
+		end,
+	},
+	{
 		key = "durability",
 		label = L["Durability"],
 		counter = true,
@@ -277,16 +308,6 @@ local BUTTONS = {
 		end,
 		onClick = function()
 			module:ToggleChatSearch(GetTargetChat(module.db))
-		end,
-	},
-	{
-		key = "portals",
-		label = L["M+ Portals"],
-		onClick = function(btn)
-			module:TogglePortalFlyout(btn)
-		end,
-		hideTooltip = function()
-			return F.PortalFlyout.IsShown()
 		end,
 	},
 	{
@@ -349,10 +370,10 @@ local BUTTONS = {
 	},
 }
 
--- The portal flyout only offers Mythic+ teleports, which Forever does not have
-if E.Forever then
+-- No communities API on this client: the button is never built
+if not module.Communities.Available() then
 	for i = #BUTTONS, 1, -1 do
-		if BUTTONS[i].key == "portals" then
+		if BUTTONS[i].key == "communities" then
 			tremove(BUTTONS, i)
 		end
 	end
@@ -580,31 +601,6 @@ function module:OpenChatMenu(btn)
 	end
 end
 
-function module:TogglePortalFlyout(btn)
-	-- Automatic opens over the chat text, growing away from the nearer screen edge.
-	local inward = self.db.side == "RIGHT" and "RIGHT" or "LEFT"
-	local gap = F.Dpi(4)
-	local direction = self.db.portalDirection
-
-	-- Up / Down keep the edge on the sidebar side, so the flyout still reaches over the chat.
-	if direction == "UP" then
-		F.PortalFlyout.Toggle(btn, "BOTTOM" .. inward, "TOP" .. inward, 0, gap)
-		return
-	elseif direction == "DOWN" then
-		F.PortalFlyout.Toggle(btn, "TOP" .. inward, "BOTTOM" .. inward, 0, -gap)
-		return
-	end
-
-	local grow = (direction == "LEFT" or direction == "RIGHT") and direction or (inward == "LEFT" and "RIGHT" or "LEFT")
-	local point = grow == "RIGHT" and "LEFT" or "RIGHT"
-	local x = grow == "RIGHT" and gap or -gap
-
-	local _, centerY = btn:GetCenter()
-	local vertical = (centerY and centerY < E.UIParent:GetHeight() / 2) and "BOTTOM" or "TOP"
-
-	F.PortalFlyout.Toggle(btn, vertical .. point, vertical .. grow, x, 0)
-end
-
 -------------------------------------------------------------------------------
 -- Counter updates
 -------------------------------------------------------------------------------
@@ -637,6 +633,44 @@ function module:UpdateGuild()
 
 	self.guildDirty = nil
 	btn.Text:SetText(GetGuildOnline())
+end
+
+-- In chat lockdown (a whole M+ run) C_Club is not read: the last count stays
+-- and one recount follows once the restriction lifts.
+function module:UpdateCommunities()
+	local btn = self.buttons and self.buttons.communities
+	if not btn or not btn:IsShown() then
+		return
+	end
+
+	if InCombatLockdown() then
+		self.communitiesDirty = true
+		return
+	end
+
+	self.communitiesDirty = nil
+	local total = self.Communities.CountOnline()
+	if total == nil then
+		self.communitiesWaitLift = true
+		return
+	end
+
+	self.communitiesWaitLift = nil
+	btn.Text:SetText(total)
+end
+
+-- Presence changes arrive one member at a time and a busy community sends
+-- many, so one recount a second after the first is enough.
+function module:QueueCommunities()
+	if self.communitiesQueued then
+		return
+	end
+
+	self.communitiesQueued = true
+	C_Timer.After(1, function()
+		self.communitiesQueued = nil
+		self:UpdateCommunities()
+	end)
 end
 
 function module:UpdateDurability()
@@ -726,6 +760,7 @@ end
 function module:UpdateCounters()
 	self:UpdateFriends()
 	self:UpdateGuild()
+	self:UpdateCommunities()
 	self:UpdateDurability()
 	self:UpdateVoice()
 end
@@ -736,6 +771,9 @@ function module:PLAYER_REGEN_ENABLED()
 	end
 	if self.guildDirty then
 		self:UpdateGuild()
+	end
+	if self.communitiesDirty then
+		self:UpdateCommunities()
 	end
 end
 
@@ -784,21 +822,88 @@ function module:UnregisterCounterEvents()
 	end
 	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 	self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	self:SetCommunityEvents(false)
+end
+
+-- Club events only while the Communities button is shown
+local COMMUNITY_EVENTS = {
+	"INITIAL_CLUBS_LOADED",
+	"CLUB_ADDED",
+	"CLUB_REMOVED",
+	"CLUB_MEMBER_ADDED",
+	"CLUB_MEMBER_REMOVED",
+	"CLUB_MEMBER_PRESENCE_UPDATED",
+}
+-- Member events for a club the count leaves out (the guild, an unticked
+-- community) change nothing.
+local COMMUNITY_MEMBER_EVENTS = {
+	CLUB_MEMBER_ADDED = true,
+	CLUB_MEMBER_REMOVED = true,
+	CLUB_MEMBER_PRESENCE_UPDATED = true,
+}
+
+function module:OnCommunityEvent(event, clubId)
+	local C = self.Communities
+
+	-- In lockdown the club id may be secret: note the change, count once it lifts
+	if C.Locked() then
+		self.communitiesWaitLift = true
+		return
+	end
+
+	if COMMUNITY_MEMBER_EVENTS[event] and not C.Counted(clubId) then
+		return
+	end
+
+	self:QueueCommunities()
+end
+
+function module:OnCommunityRestrictionChanged(_, _, state)
+	if self.communitiesWaitLift and state == Enum.AddOnRestrictionState.Inactive then
+		self:QueueCommunities()
+	end
+end
+
+function module:SetCommunityEvents(enable)
+	if enable == (self.communityEvents or false) then
+		return
+	end
+	self.communityEvents = enable
+
+	for _, event in ipairs(COMMUNITY_EVENTS) do
+		if enable then
+			self:RegisterEvent(event, "OnCommunityEvent")
+		else
+			self:UnregisterEvent(event)
+		end
+	end
+
+	if Enum.AddOnRestrictionState then
+		if enable then
+			self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", "OnCommunityRestrictionChanged")
+		else
+			self:UnregisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+		end
+	end
+
+	if enable then
+		self:QueueCommunities()
+	end
 end
 
 -------------------------------------------------------------------------------
 -- Sidebar frame
 -------------------------------------------------------------------------------
 -- Mouseover mode: re-evaluated whenever the cursor enters or leaves the bar or
--- one of its buttons, and when the portal flyout closes. Leaving the bar for a
--- button still counts as over it, so the gaps between buttons do not flicker.
+-- one of its buttons. Leaving the bar for a button still counts as over it,
+-- so the gaps between buttons do not flicker.
 function module:UpdateSidebarFade()
 	local bar = self.bar
 	if not bar or self.db.visibility ~= "MOUSEOVER" then
 		return
 	end
 
-	local shown = bar:IsMouseOver() or F.PortalFlyout.IsShown()
+	local shown = bar:IsMouseOver()
 	if shown == bar.fadeShown then
 		return
 	end
@@ -882,8 +987,6 @@ function module:CreateSidebar()
 	bar:SetScript("OnEnter", Sidebar_OnHoverChanged)
 	bar:SetScript("OnLeave", Sidebar_OnHoverChanged)
 	self.bar = bar
-
-	F.PortalFlyout.RegisterOnHide(Sidebar_OnHoverChanged)
 
 	-- Only shown while the sidebar sits outside the panel as its own block.
 	bar:CreateBackdrop("Transparent", nil, nil, nil, nil, nil, nil, true)
@@ -1027,6 +1130,9 @@ function module:UpdateSidebar()
 	end
 
 	self:UpdateVoice()
+
+	local communities = self.buttons.communities
+	self:SetCommunityEvents(communities and communities:IsShown() or false)
 
 	if db.buttons.scroll then
 		scroll:Point("BOTTOM", bar, "BOTTOM", 0, spacing)

@@ -1598,7 +1598,7 @@ L["Collapse Buffs"] = true
 
 -- Chat
 L["Chat Sidebar"] = true
-L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, copy chat, M+ portals and more."] = true
+L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, communities, copy chat and more."] = true
 L["Requires ElvUI's %s module to be enabled."] = true
 L["No MerathilisUI profile installed."] = true
 L["Not available while EltruismUI is enabled."] = true
@@ -1624,12 +1624,14 @@ L["Settings"] = true
 L["Scroll to Bottom"] = true
 L["Shows the number of friends online."] = true
 L["Shows the number of guild members online."] = true
+L["Communities"] = true
+L["Shows the number of members online in your communities."] = true
+L["Shown Communities"] = true
+L["Communities counted by the Communities button. Applies to your whole account."] = true
 L["Shows the durability of your most damaged item."] = true
 L["Pinned to the bottom of the sidebar, lights up while the chat is scrolled up."] = true
 L["Durability Warning"] = true
 L["The durability counter turns red at or below this value."] = true
-L["Portal Direction"] = true
-L["Which way the M+ Portals flyout opens from its button. Automatic opens it over the chat text."] = true
 L["World of Warcraft"] = true
 L["Online"] = true
 L["ElvUI Chat"] = true

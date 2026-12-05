@@ -1383,7 +1383,7 @@ L["Left-click to attach all - right-click to set a default recipient."] =
 
 -- Chat
 L["Chat Sidebar"] = "Chat-Seitenleiste"
-L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, copy chat, M+ portals and more."] = "Fügt eine schmale Icon-Leiste in ein Chat-Panel ein, mit Schnellzugriff auf Freunde, Gilde, Chat kopieren, M+-Portale und mehr."
+L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, communities, copy chat and more."] = "Fügt eine schmale Icon-Leiste in ein Chat-Panel ein, mit Schnellzugriff auf Freunde, Gilde, Communitys, Chat kopieren und mehr."
 L["Requires ElvUI's %s module to be enabled."] = "Benötigt das aktivierte %s-Modul von ElvUI."
 L["No MerathilisUI profile installed."] = "Kein MerathilisUI-Profil installiert."
 L["Not available while EltruismUI is enabled."] = "Nicht verfügbar, solange EltruismUI aktiviert ist."
@@ -1409,12 +1409,14 @@ L["Settings"] = "Einstellungen"
 L["Scroll to Bottom"] = "Nach unten scrollen"
 L["Shows the number of friends online."] = "Zeigt die Anzahl der Freunde, die online sind."
 L["Shows the number of guild members online."] = "Zeigt die Anzahl der Gildenmitglieder, die online sind."
+L["Communities"] = "Communitys"
+L["Shows the number of members online in your communities."] = "Zeigt die Anzahl der Mitglieder, die in deinen Communitys online sind."
+L["Shown Communities"] = "Angezeigte Communitys"
+L["Communities counted by the Communities button. Applies to your whole account."] = "Communitys, die der Communitys-Button mitzählt. Gilt für deinen ganzen Account."
 L["Shows the durability of your most damaged item."] = "Zeigt die Haltbarkeit deines am stärksten beschädigten Gegenstands."
 L["Pinned to the bottom of the sidebar, lights up while the chat is scrolled up."] = "Am unteren Rand der Seitenleiste fixiert, leuchtet auf, solange der Chat hochgescrollt ist."
 L["Durability Warning"] = "Haltbarkeitswarnung"
 L["The durability counter turns red at or below this value."] = "Der Haltbarkeitszähler wird ab diesem Wert rot."
-L["Portal Direction"] = "Portal-Richtung"
-L["Which way the M+ Portals flyout opens from its button. Automatic opens it over the chat text."] = "In welche Richtung sich das M+ Portale-Flyout von seinem Button aus öffnet. Automatisch öffnet es über dem Chattext."
 L["World of Warcraft"] = true
 L["Online"] = true
 L["ElvUI Chat"] = "ElvUI-Chat"

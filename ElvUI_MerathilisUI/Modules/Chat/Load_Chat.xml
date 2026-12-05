@@ -1,4 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="Communities.lua"/>
 	<Script file="Sidebar.lua"/>
 	<Script file="ResizeGrip.lua"/>
 	<Script file="CombatLog.lua"/>

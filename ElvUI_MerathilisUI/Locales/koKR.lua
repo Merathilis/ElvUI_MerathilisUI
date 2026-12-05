@@ -1766,8 +1766,7 @@ L["Left-click to attach all - right-click to set a default recipient."] =
 
 -- Chat
 L["Chat Sidebar"] = "대화창 사이드바"
-L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, copy chat, M+ portals and more."] =
-	"대화창 안에 친구, 길드, 대화 복사, 쐐기 던전 차원문 등에 빠르게 접근할 수 있는 얇은 아이콘 바를 추가합니다."
+L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, communities, copy chat and more."] = true
 L["Requires ElvUI's %s module to be enabled."] = "ElvUI의 %s 모듈이 활성화되어 있어야 합니다."
 L["No MerathilisUI profile installed."] = "설치된 MerathilisUI 프로필이 없습니다."
 L["Not available while EltruismUI is enabled."] = "EltruismUI가 활성화되어 있는 동안에는 사용할 수 없습니다."
@@ -1793,14 +1792,15 @@ L["Settings"] = "설정"
 L["Scroll to Bottom"] = "맨 아래로 스크롤"
 L["Shows the number of friends online."] = "접속 중인 친구 수를 표시합니다."
 L["Shows the number of guild members online."] = "접속 중인 길드원 수를 표시합니다."
+L["Communities"] = true
+L["Shows the number of members online in your communities."] = true
+L["Shown Communities"] = true
+L["Communities counted by the Communities button. Applies to your whole account."] = true
 L["Shows the durability of your most damaged item."] = "가장 많이 손상된 아이템의 내구도를 표시합니다."
 L["Pinned to the bottom of the sidebar, lights up while the chat is scrolled up."] =
 	"사이드바 하단에 고정되며, 대화창이 위로 스크롤되어 있는 동안 밝게 표시됩니다."
 L["Durability Warning"] = "내구도 경고"
 L["The durability counter turns red at or below this value."] = "내구도 카운터가 이 값 이하일 때 빨간색으로 변합니다."
-L["Portal Direction"] = "차원문 방향"
-L["Which way the M+ Portals flyout opens from its button. Automatic opens it over the chat text."] =
-	"쐐기 던전 차원문 팝업이 버튼에서 열리는 방향입니다. 자동은 대화 텍스트 위로 엽니다."
 L["World of Warcraft"] = "월드 오브 워크래프트"
 L["Online"] = "접속 중"
 L["ElvUI Chat"] = "ElvUI 대화창"

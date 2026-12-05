@@ -1,5 +1,6 @@
 local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_Options") ---@class Options
+local ChatModule = MER:GetModule("MER_Chat")
 
 -- Built on the first open of the options, see module:AddOptions in Options/Core.lua
 module:AddOptions(function()
@@ -48,7 +49,7 @@ module:AddOptions(function()
 					enable = module.ToggleCard({
 						order = 1,
 						name = L["Enable"],
-						desc = L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, copy chat, M+ portals and more."],
+						desc = L["Adds a slim icon bar inside a chat panel with quick access to friends, guild, communities, copy chat and more."],
 						image = I.Media.Icons.Categories.chat,
 						disabled = function()
 							return not MER:HasRequirements(I.Requirements.Chat)
@@ -275,10 +276,14 @@ module:AddOptions(function()
 									return Disabled() or not ChatDB().search.enable
 								end,
 							}, 0.5),
-							portals = module.ToggleCard({
-								order = 5,
-								name = L["M+ Portals"],
-								image = I.Media.Icons.Chat.portals,
+							communities = module.ToggleCard({
+								order = 2.5,
+								name = F.NewFeatureText(L["Communities"]),
+								desc = L["Shows the number of members online in your communities."],
+								image = I.Media.Icons.Chat.communities,
+								hidden = function()
+									return not ChatModule.Communities.Available()
+								end,
 							}, 0.5),
 							voice = module.ToggleCard({
 								order = 6,
@@ -332,29 +337,24 @@ module:AddOptions(function()
 									return Disabled() or not SidebarDB().buttons.durability
 								end,
 							},
-							portalDirection = {
+							shownCommunities = {
 								order = 11,
-								type = "select",
-								name = L["Portal Direction"],
-								desc = L["Which way the M+ Portals flyout opens from its button. Automatic opens it over the chat text."],
-								values = {
-									AUTO = L["Automatic"],
-									UP = L["Up"],
-									DOWN = L["Down"],
-									LEFT = L["Left"],
-									RIGHT = L["Right"],
-								},
-								sorting = { "AUTO", "UP", "DOWN", "LEFT", "RIGHT" },
-								get = function(info)
-									return SidebarDB()[info[#info]]
+								type = "multiselect",
+								name = L["Shown Communities"],
+								desc = L["Communities counted by the Communities button. Applies to your whole account."],
+								values = function()
+									return ChatModule.Communities.OptionValues()
 								end,
-								set = function(info, value)
-									SidebarDB()[info[#info]] = value
-									F.PortalFlyout.Hide()
+								get = function(_, key)
+									return ChatModule.Communities.IsShown(key)
 								end,
-								disabled = function()
-									return Disabled() or not SidebarDB().buttons.portals
+								set = function(_, key, value)
+									ChatModule.Communities.SetShown(key, value)
 								end,
+								hidden = function()
+									return not ChatModule.Communities.Available() or not SidebarDB().buttons.communities
+								end,
+								disabled = Disabled,
 							},
 							resetOrder = module.ResetButton({
 								order = 12,

@@ -37,6 +37,7 @@
 
     -   Media/Icons/Categories
     -   Media/Icons/Chat/search.tga
+    -   Media/Icons/Chat/communities.tga
 
 -   Icon made by Freepik from www.flaticon.com
     -   Media/Icons/Warning.tga

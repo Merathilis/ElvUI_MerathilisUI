@@ -92,6 +92,10 @@ G.hearthstones = {
 	chars = {}, -- [GUID] = { name, realm, class, bind, readyAt }
 }
 
+G.chat = {
+	communityHidden = {}, -- [clubId] = true: left out of the chat sidebar's Communities count
+}
+
 G.colorPicker = {
 	recent = {}, -- last confirmed colors of the options color picker
 	favorites = {},
