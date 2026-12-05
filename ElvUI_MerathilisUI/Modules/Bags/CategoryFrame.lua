@@ -57,6 +57,7 @@ local API = {
 	GetItemInfo = C_Item.GetItemInfo,
 	IsEquippableItem = C_Item.IsEquippableItem,
 	IsBoundToAccountUntilEquip = C_Item.IsBoundToAccountUntilEquip,
+	IsItemBindToAccount = C_Item.IsItemBindToAccount,
 	GetBagItemTooltip = C_TooltipInfo.GetBagItem,
 	GetItemGUID = C_Item.GetItemGUID,
 }
@@ -3165,7 +3166,9 @@ end
 -- Returns (isWarbound, isUntilEquipped). Warbound items are Warband-account
 -- bound outright, or "Warbound until equipped" - which GetItemInfo reports as
 -- a plain BoE, so that variant needs the ItemLocation-based check (same
--- approach ElvUI's own bags use).
+-- approach ElvUI's own bags use). Some warbound items (e.g. Talebound
+-- containers, some potions) report a plain BoP bind type and carry the
+-- account flag separately, which only IsItemBindToAccount reads.
 local function GetWarboundInfo(itemLink, bagID, slotID)
 	if not itemLink then
 		return false, false
@@ -3174,6 +3177,8 @@ local function GetWarboundInfo(itemLink, bagID, slotID)
 	local _, _, _, _, _, _, _, _, _, _, _, _, _, bindType = API.GetItemInfo(itemLink)
 	if bindType == ITEMBIND_TO_BNET_ACCOUNT then
 		return true, false
+	elseif bindType == Enum.ItemBind.OnAcquire and API.IsItemBindToAccount then
+		return API.IsItemBindToAccount(itemLink) == true, false
 	elseif bindType == ITEMBIND_TO_BNET_ACCOUNT_UNTIL_EQUIPPED then
 		return true, true
 	elseif bindType == ITEMBIND_ON_EQUIP and API.IsBoundToAccountUntilEquip then
@@ -3425,6 +3430,19 @@ do
 			or bindType == ITEMBIND_TO_BNET_ACCOUNT
 			or bindType == ITEMBIND_TO_BNET_ACCOUNT_UNTIL_EQUIPPED
 
+		-- BoP items with the separate account flag are warbound too (cached
+		-- per slot, only looked up for the two keywords that need it)
+		if
+			not isAccount
+			and bindType == Enum.ItemBind.OnAcquire
+			and (keyword == "soulbound" or keyword == "warbound")
+		then
+			if slot.accountFlag == nil then
+				slot.accountFlag = (API.IsItemBindToAccount and API.IsItemBindToAccount(slot.info.hyperlink)) == true
+			end
+			isAccount = slot.accountFlag
+		end
+
 		local match
 		if keyword == "bop" then
 			match = bindType == Enum.ItemBind.OnAcquire
@@ -3468,7 +3486,7 @@ do
 
 		slot.info, slot.bagID, slot.slotID = info, bagID, slotID
 		slot.bindType = info.hyperlink and select(14, API.GetItemInfo(info.hyperlink))
-		slot.untilEquipped, slot.itemLevel = nil, nil
+		slot.untilEquipped, slot.itemLevel, slot.accountFlag = nil, nil, nil
 
 		return not Matches(query)
 	end
