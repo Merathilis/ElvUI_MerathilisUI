@@ -71,6 +71,18 @@ local function setFonts(dbRef, paths, font)
 	end
 end
 
+-- WindTools builds some font size defaults from the profile's font size when it loads. Our layout
+-- changes that size later in the same session, and AceDB strips a value that matches the old
+-- default on logout, so after the reload the new default would replace our value. Moving the
+-- session default to what the next load computes keeps the value saved.
+local function SyncFontSizeDefault(path, offset)
+	local defaults = E.privateVars and E.privateVars.profile and E.privateVars.profile.WT
+	local fontDB = defaults and F.GetDBFromPath(path, defaults)
+	if type(fontDB) == "table" and type(fontDB.size) == "number" then
+		fontDB.size = E.db.general.fontSize + offset
+	end
+end
+
 function module:LoadWindToolsProfile()
 	local db = E.db.WT
 	local private = E.private.WT
@@ -132,6 +144,7 @@ function module:LoadWindToolsProfile()
 	private.misc.autoToggleChatBubble = false
 	private.quest.objectiveTracker.enable = true
 	private.quest.objectiveTracker.header.uppercase = true
+	SyncFontSizeDefault("quest.objectiveTracker.info", -1)
 	private.quest.objectiveTracker.info.size = 11
 	private.quest.objectiveTracker.info.style = "SHADOWOUTLINE"
 	private.quest.objectiveTracker.poiButton.enable = true
