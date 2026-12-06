@@ -1,7 +1,7 @@
 local MER = unpack(ElvUI_MerathilisUI)
 
 MER.Changelog[748] = {
-	RELEASE_DATE = "TBD",
+	RELEASE_DATE = "06.12.2026",
 	FIXES = {
 		"[Bags]: Warbound items that the game lists as bind on pickup (e.g. Talebound containers) now get the Warbound marker, and the Warbound / Soulbound search words sort them correctly.",
 		"[Buff Reminder]: WoW Forever: Divine Spirit no longer counts warriors and rogues as missing it, and Battle Shout no longer counts hunters.",
