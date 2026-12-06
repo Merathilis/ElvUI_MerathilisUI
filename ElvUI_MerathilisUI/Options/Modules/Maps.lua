@@ -375,8 +375,6 @@ module:AddOptions(function()
 						type = "group",
 						inline = true,
 						name = L["Buttons"],
-						-- Only holds the Great Vault and M+ portals, neither exists on Forever
-						hidden = E.Forever,
 						disabled = MinimapButtonsDisabled,
 						get = function(info)
 							return E.db.mui.minimapButtons[info[#info]].enable
@@ -387,16 +385,20 @@ module:AddOptions(function()
 						end,
 						args = AddMinimapBarLayout({
 							greatVault = {
+								-- Great Vault, M+ portals and their flyout are Retail-only
+								hidden = E.Forever,
 								order = 1,
 								type = "toggle",
 								name = L["Great Vault"],
 							},
 							mplusPortals = {
+								hidden = E.Forever,
 								order = 2,
 								type = "toggle",
 								name = L["M+ Portals"],
 							},
 							otherHearthstones = {
+								hidden = E.Forever,
 								order = 2.5,
 								type = "toggle",
 								name = L["Other Characters' Hearthstones"],
@@ -411,6 +413,7 @@ module:AddOptions(function()
 								end,
 							},
 							favoriteHearthstones = {
+								hidden = E.Forever,
 								order = 2.55,
 								type = "toggle",
 								name = F.NewFeatureText(L["Favorite Hearthstones"]),
@@ -423,6 +426,7 @@ module:AddOptions(function()
 								end,
 							},
 							forgetHearthstones = {
+								hidden = E.Forever,
 								order = 2.6,
 								type = "execute",
 								name = L["Forget Characters"],
@@ -452,6 +456,7 @@ module:AddOptions(function()
 								end,
 							},
 							testGreatVaultPulse = {
+								hidden = E.Forever,
 								order = 3,
 								type = "execute",
 								name = L["Test Pulse"],
