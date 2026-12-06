@@ -89,6 +89,7 @@ G.groupFinder = {
 
 G.hearthstones = {
 	enable = false, -- other characters' hearthstones in the M+ Portals flyout
+	favorites = false, -- random hearthstone toy only among the Toy Box favorites
 	chars = {}, -- [GUID] = { name, realm, class, bind, readyAt }
 }
 

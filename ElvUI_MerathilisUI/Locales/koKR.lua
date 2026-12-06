@@ -1612,6 +1612,8 @@ L["Lists your other characters in the tooltip of the hearthstone button in the M
 L["Forget Characters"] = "캐릭터 정보 삭제"
 L["Clears the saved hearthstones of all characters, for example after deleting one. Each character is saved again the next time it logs in."] =
 	"모든 캐릭터의 저장된 귀환석 정보를 삭제합니다. 예: 캐릭터를 삭제한 후. 각 캐릭터는 다음에 로그인할 때 다시 저장됩니다."
+L["Favorite Hearthstones"] = true
+L["The hearthstone button in the M+ Portals flyout only picks among the hearthstone toys marked as favorite in your Toy Box. Without any favorite it picks among all of them. Applies to your whole account."] = true
 L["Tracking"] = "추적"
 L["Calendar"] = "달력"
 L["Mail"] = "우편"

@@ -269,7 +269,22 @@ local function ResolveHearthSlot()
 		return "item", 6948, icon
 	end
 
-	local pick = owned[random(#owned)]
+	-- Optionally roll only among the toys marked as favorite in the Toy Box,
+	-- falling back to every owned toy when none is marked
+	local pool = owned
+	if E.global.mui.hearthstones.favorites and C_ToyBox and C_ToyBox.GetIsFavorite then
+		local favorites = {}
+		for _, id in ipairs(owned) do
+			if C_ToyBox.GetIsFavorite(id) then
+				favorites[#favorites + 1] = id
+			end
+		end
+		if #favorites > 0 then
+			pool = favorites
+		end
+	end
+
+	local pick = pool[random(#pool)]
 	return "item", pick, ToyIcon(pick)
 end
 
