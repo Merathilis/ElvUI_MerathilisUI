@@ -416,7 +416,7 @@ module:AddOptions(function()
 								hidden = E.Forever,
 								order = 2.55,
 								type = "toggle",
-								name = F.NewFeatureText(L["Favorite Hearthstones"]),
+								name = L["Favorite Hearthstones"],
 								desc = L["The hearthstone button in the M+ Portals flyout only picks among the hearthstone toys marked as favorite in your Toy Box. Without any favorite it picks among all of them. Applies to your whole account."],
 								get = function()
 									return E.global.mui.hearthstones.favorites

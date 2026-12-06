@@ -87,7 +87,7 @@ module:AddOptions(function()
 		return {
 			order = order,
 			type = "select",
-			name = F.NewFeatureText(L["Default Action"]),
+			name = L["Default Action"],
 			desc = L["The action a release without moving the mouse uses. Without one that release cancels. An empty or greyed out place cancels too."],
 			values = function()
 				-- Direction plus what currently sits there, once the deck was resolved

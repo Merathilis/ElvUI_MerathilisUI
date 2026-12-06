@@ -267,7 +267,7 @@ module:AddOptions(function()
 			}, "enable"),
 			teleportPrompt = module.ModuleCard("miscTeleportPrompt", {
 				order = 48,
-				name = F.NewFeatureText(L["Teleport Prompt"]),
+				name = L["Teleport Prompt"],
 				hidden = E.Forever,
 				get = function(info)
 					return E.db.mui.misc.teleportPrompt[info[#info]]
@@ -286,7 +286,7 @@ module:AddOptions(function()
 			}, "enable"),
 			bulkBuy = module.ModuleCard("miscBulkBuy", {
 				order = 49,
-				name = F.NewFeatureText(L["Bulk Buy"]),
+				name = L["Bulk Buy"],
 				get = function(info)
 					return E.db.mui.misc.bulkBuy[info[#info]]
 				end,
@@ -951,7 +951,7 @@ module:AddOptions(function()
 					regionFlags = {
 						order = 6,
 						type = "toggle",
-						name = F.NewFeatureText(L["Region Flags"]),
+						name = L["Region Flags"],
 						desc = L["Shows a flag instead of the region text."],
 						disabled = function()
 							return not E.db.mui.misc.groupFinder.enable or not E.db.mui.misc.groupFinder.regionTags
@@ -1090,7 +1090,6 @@ module:AddOptions(function()
 		},
 	}
 
-	F.MarkTabAsNew("auctionFavorites")
 	options.auctionFavorites = {
 		order = 7,
 		type = "group",

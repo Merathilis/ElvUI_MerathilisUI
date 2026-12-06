@@ -752,7 +752,7 @@ module:AddOptions(function()
 								order = 3.5,
 								type = "group",
 								inline = true,
-								name = F.NewFeatureText(L["Equipment Set Name"]),
+								name = L["Equipment Set Name"],
 								get = function(info)
 									return E.db.mui.bags.categorizedBags.setName[info[#info]]
 								end,

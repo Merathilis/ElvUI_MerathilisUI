@@ -298,7 +298,7 @@ module:AddOptions(function()
 			header = {
 				order = 0,
 				type = "header",
-				name = F.NewFeatureText(L["Slide Animation"]),
+				name = L["Slide Animation"],
 			},
 			enable = {
 				order = 1,
@@ -346,8 +346,6 @@ module:AddOptions(function()
 			},
 		},
 	}
-	F.MarkTabAsNew("Embed")
-	F.MarkTabAsNew("damageMeter")
 
 	options.advancedSettings = {
 		order = 10,
@@ -467,7 +465,7 @@ module:AddOptions(function()
 							header = {
 								order = 0,
 								type = "header",
-								name = F.NewFeatureText(L["Slide Animation"]),
+								name = L["Slide Animation"],
 							},
 							enable = {
 								order = 1,

@@ -278,7 +278,7 @@ module:AddOptions(function()
 							}, 0.5),
 							communities = module.ToggleCard({
 								order = 2.5,
-								name = F.NewFeatureText(L["Communities"]),
+								name = L["Communities"],
 								desc = L["Shows the number of members online in your communities."],
 								image = I.Media.Icons.Chat.communities,
 								hidden = function()

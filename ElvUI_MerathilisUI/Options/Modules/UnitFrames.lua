@@ -142,7 +142,6 @@ module:AddOptions(function()
 		return group
 	end
 
-	F.MarkTabAsNew("unitframes")
 	options.unitframes = {
 		type = "group",
 		name = module:AddCategorieIcon(L["UnitFrames"], "unitframes"),

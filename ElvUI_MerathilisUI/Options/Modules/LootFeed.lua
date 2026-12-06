@@ -179,6 +179,4 @@ module:AddOptions(function()
 			},
 		},
 	}
-
-	F.MarkTabAsNew("lootFeed")
 end)

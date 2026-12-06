@@ -999,7 +999,7 @@ function module.ImportantCastOptions(order, getDB, update, requirementsDisabled,
 			enable = {
 				order = 2,
 				type = "toggle",
-				name = F.NewFeatureText(L["Enable"]),
+				name = L["Enable"],
 			},
 			pulse = {
 				order = 3,
@@ -1094,7 +1094,7 @@ function module.InterruptFlashOptions(order, getDB, update, requirementsDisabled
 			enable = {
 				order = 2,
 				type = "toggle",
-				name = F.NewFeatureText(L["Enable"]),
+				name = L["Enable"],
 			},
 			glow = {
 				order = 3,
