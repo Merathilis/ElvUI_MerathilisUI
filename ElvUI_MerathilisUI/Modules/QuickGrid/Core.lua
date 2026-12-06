@@ -31,8 +31,9 @@ local UIParent = UIParent
 --  Quick Grid
 --
 --  Hold a deck's key and a 3x3 grid of actions opens. Point in a direction and
---  release the key to use the action in that direction; the empty center and
---  a release without moving the mouse cancel.
+--  release the key to use the action in that direction; the empty center
+--  cancels. A release without moving the mouse uses the deck's Default Action
+--  (the "defaultcell" attribute of its button), or cancels without one.
 --
 --  Every deck owns a hidden secure action button. Its keys are routed to it
 --  with override bindings and it is registered for down and up:
@@ -62,7 +63,7 @@ local CELL_OFFSETS = {
 -- tan(22.5°): the eight directions split the circle into 45° sectors
 local SECTOR_SLOPE = 0.41421356
 
--- A release closer than this to where the key went down cancels
+-- A release closer than this to where the key went down counts as unmoved
 local MOVE_THRESHOLD = 6
 
 local FADE_TIME = 0.08
@@ -123,6 +124,11 @@ local CLICK_SNIPPET = [=[
 	local moveX, moveY = mx - grid:GetAttribute("ox"), my - grid:GetAttribute("oy")
 	local threshold = grid:GetAttribute("movethreshold")
 	if moveX * moveX + moveY * moveY < threshold * threshold then
+		-- Unmoved: the deck's Default Action, or a cancel without one
+		local default = self:GetAttribute("defaultcell")
+		if default then
+			return "cell" .. default
+		end
 		return false
 	end
 
@@ -311,6 +317,17 @@ function module:RefreshDeck(key)
 	self.cells[key] = cells
 	for i = 1, self.NUM_CELLS do
 		WriteCell(button, i, cells[i])
+	end
+	button:SetAttribute("defaultcell", self:GetDefaultCell(key))
+end
+
+-- Cell a release without moving the mouse uses, nil when the deck has no
+-- Default Action or that cell is empty or greyed out
+function module:GetDefaultCell(key)
+	local cell = self.db.defaultCell and self.db.defaultCell[key]
+	local entry = cell and self.cells[key] and self.cells[key][cell]
+	if entry and not entry.inactive then
+		return cell
 	end
 end
 
@@ -543,6 +560,8 @@ function module:OpenDeck(key)
 	end
 
 	self.deckKey = key
+	-- What the snippet fires on an unmoved release, highlighted until the mouse moves
+	self.defaultCell = self.buttons[key]:GetAttribute("defaultcell")
 	self:FillView(self, key, self.cells[key] or {})
 	self:Debug("open", key, InCombatLockdown() and "(combat)" or "")
 end
@@ -572,7 +591,7 @@ function module:OnGridShow()
 	self.view:SetAlpha(0)
 	self.selected = false
 	self.world = nil
-	self:ApplySelection(nil, false)
+	self:ApplySelection(self.defaultCell, false)
 
 	if self.db.showCooldowns then
 		self.view:RegisterEvent("SPELL_UPDATE_COOLDOWN")
@@ -622,6 +641,8 @@ function module:UpdateSelection(elapsed)
 	local moveX, moveY = x - ox, y - oy
 	if moveX * moveX + moveY * moveY >= MOVE_THRESHOLD * MOVE_THRESHOLD then
 		cell = GetSector(x - cx, y - cy, grid:GetAttribute("deadzone"))
+	else
+		cell = self.defaultCell
 	end
 
 	local world = self.deckKey == "markers" and IsShiftKeyDown()

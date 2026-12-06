@@ -1722,6 +1722,15 @@ P.quickGrid = {
 		equipment = true,
 		custom = true,
 	},
+	-- Cell (1-8, see Decks.lua) a release without moving the mouse uses, 0 = cancel
+	defaultCell = {
+		teleports = 0,
+		travel = 0,
+		markers = 0,
+		professions = 0,
+		equipment = 0,
+		custom = 0,
+	},
 }
 
 P.movementAlert = {

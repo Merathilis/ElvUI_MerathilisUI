@@ -71,6 +71,45 @@ module:AddOptions(function()
 		}
 	end
 
+	-- Cell numbers from Decks.lua, clockwise from the top
+	local DIRECTION_NAMES = {
+		L["Top"],
+		L["Top Right"],
+		L["Right"],
+		L["Bottom Right"],
+		L["Bottom"],
+		L["Bottom Left"],
+		L["Left"],
+		L["Top Left"],
+	}
+
+	local function DefaultCellOption(order, key)
+		return {
+			order = order,
+			type = "select",
+			name = F.NewFeatureText(L["Default Action"]),
+			desc = L["The action a release without moving the mouse uses. Without one that release cancels. An empty or greyed out place cancels too."],
+			values = function()
+				-- Direction plus what currently sits there, once the deck was resolved
+				local values = { [0] = L["None"] }
+				local cells = QG.cells and QG.cells[key]
+				for cell, direction in ipairs(DIRECTION_NAMES) do
+					local entry = cells and cells[cell]
+					values[cell] = entry and entry.name and format("%s: %s", direction, entry.name) or direction
+				end
+				return values
+			end,
+			sorting = { 0, 1, 2, 3, 4, 5, 6, 7, 8 },
+			get = function()
+				return DB().defaultCell[key] or 0
+			end,
+			set = function(_, value)
+				DB().defaultCell[key] = value
+				QG:RefreshDeck(key)
+			end,
+		}
+	end
+
 	local deckArgs = {}
 	for index, key in ipairs(QG.DeckOrder) do
 		local deck = QG.Decks[key]
@@ -102,6 +141,7 @@ module:AddOptions(function()
 					end,
 				},
 				keybind = KeybindOption(3, deck.binding),
+				defaultCell = DefaultCellOption(4, key),
 			},
 		}
 
@@ -194,7 +234,9 @@ module:AddOptions(function()
 			enable = module.ToggleCard({
 				order = 1,
 				name = L["Quick Grid"],
-				desc = L["Hold a key and a grid of eight actions opens around your mouse cursor. Point in a direction and release the key to use that action. Releasing in the center or without moving the mouse cancels. Works in combat."],
+				desc = L["Hold a key and a grid of eight actions opens around your mouse cursor. Point in a direction and release the key to use that action. Releasing in the center or without moving the mouse cancels. Works in combat."]
+					.. " "
+					.. L["A deck with a Default Action uses it instead when you release without moving the mouse."],
 				image = I.Media.Icons.Categories.quick_grid,
 			}),
 			general = {

@@ -2354,6 +2354,9 @@ L["Drag a spell, item or macro onto a field, or type the name of a spell, macro,
 	"주문, 아이템, 매크로를 칸 위로 드래그하거나, 주문, 매크로, 탈것, 장난감, 아이템, 장비 세트의 이름을 입력하세요. 칸을 비우면 지워집니다."
 L["Emote commands such as /dance work too, aimed at your target like the typed command."] = true
 L["The center cancels."] = "중앙은 취소입니다."
+L["Default Action"] = true
+L["The action a release without moving the mouse uses. Without one that release cancels. An empty or greyed out place cancels too."] = true
+L["A deck with a Default Action uses it instead when you release without moving the mouse."] = true
 L["Could not find %s. Use the name of a spell, macro, mount, toy, item or equipment set."] =
 	"%s을(를) 찾을 수 없습니다. 주문, 매크로, 탈것, 장난감, 아이템, 장비 세트의 이름을 사용하세요."
 L["Teleports"] = "순간이동"
