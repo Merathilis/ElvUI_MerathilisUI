@@ -13,6 +13,7 @@ MER.Changelog[748] = {
 		"[Minimap Buttons]: WoW Forever: The Buttons options are shown again, so the Addon Buttons toggle and the layout of the main bar can be set there.",
 		"[Name Hover]: Quest objectives with a progress bar are also found through the tooltip again when the NPC has no progress value of its own, and the Enemy Forces text next to the name no longer pushes the name off center.",
 		"[Profiles]: WoW Forever: Applying the Permoks Account Manager profile no longer throws a Lua error, and it uses its own Forever profile.",
+		"[Skins]: RestedXP Guides: Fixed a Lua error on login with newer RestedXP versions, whose guide window shows the guide name in a single line.",
 	},
 	NEW = {
 		"[Armory]: WoW Forever: The character stats use the Armory's own list with Forever's stats (attributes, weapons, modifiers, defense and resistances), the stat picker, the average item level, the socket panel and the gear set panel.",

@@ -476,8 +476,13 @@ function V2.Skin()
 	window.banner:SetAlpha(0)
 	S:HandleCloseButton(window.closebutton, header)
 
-	UseElvFont(window.title)
-	UseElvFont(window.subtitle)
+	-- Newer RXP builds merged title and subtitle into one guideName string
+	if window.guideName then
+		UseElvFont(window.guideName)
+	else
+		UseElvFont(window.title)
+		UseElvFont(window.subtitle)
+	end
 
 	-- Step list, its top border tucks under the header's rule
 	local list = window.guideStepsFrame
