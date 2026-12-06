@@ -8,5 +8,6 @@ MER.Changelog[749] = {
 	NEW = {},
 	IMPROVEMENTS = {
 		"[Profiles]: The SkironCooldownManager profile now sizes the top cooldown row for each specialization, so it ends flush with the player power bar no matter how many icons the spec shows.",
+		"[Installer]: Friendly NPC nameplates now show their names in the NPC's reaction color.",
 	},
 }
