@@ -1248,6 +1248,8 @@ L["Lights up the empty slots at the end of each category while an item is on the
 L["Dim Unusable Items"] = "사용 불가 아이템 어둡게"
 L["While a spell or window waits for an item (Disenchant, Milling, Prospecting, enchant scrolls, the scrapper...), darkens every item it can't be used on."] =
 	"주문이나 창이 아이템을 기다리는 동안(마력 추출, 분쇄, 광석 감정, 마법부여 두루마리, 분해 기계 등) 사용할 수 없는 모든 아이템을 어둡게 합니다."
+L["Dim At Auction, Mail And Vendor"] = true
+L["Also darkens the items the auction house, the mailbox's Send tab or a vendor won't take: items that can't be auctioned, bound items that can't be mailed and items without a sell price."] = true
 L["Desaturate Junk"] = "잡탬 흑백처리"
 L["Greys out grey-quality items, in addition to the coin icon they already get."] =
 	"이미 표시되는 동전 아이콘과 함께 회색 품질 아이템을 회색으로 표시합니다."

@@ -1399,6 +1399,52 @@ do
 end
 module.TargetSpellChecks = TargetSpellChecks
 
+-- Windows Blizzard's item context leaves out (it already covers the bank and
+-- the guild bank): while one of them is open, the items it would refuse get
+-- the same dim. Each check returns true when the item can go in. Bag window
+-- only - the bank window's items aren't handed to these panels from there.
+do
+	local PanelItemChecks = {
+		-- Mail, Send tab only: bound items can't be mailed, apart from Warbound
+		-- ones, which can still go to the account's own characters.
+		mail = function(location, info)
+			if not info.isBound then
+				return true
+			end
+			if C_Item.IsBoundToAccountUntilEquip(location) then
+				return true
+			end
+			return C_Bank and Enum.BankType and C_Bank.IsItemAllowedInBankType(Enum.BankType.Account, location) or false
+		end,
+		-- Vendor: items without a sell price, unless still refundable
+		merchant = function(location, info)
+			return not info.hasNoValue or C_Item.CanBeRefunded(location)
+		end,
+	}
+	if C_AuctionHouse and C_AuctionHouse.IsSellItemValid then
+		PanelItemChecks.auction = function(location)
+			return C_AuctionHouse.IsSellItemValid(location, false) and true or false
+		end
+	end
+
+	-- Which check applies right now; the auction house and the vendor can't be
+	-- open together with the mailbox, but go by priority anyway.
+	function module.GetPanelItemCheck()
+		if not module.db or not module.db.effects.panelContextDim then
+			return
+		end
+
+		local panels = module.openItemPanels
+		if panels.auction and PanelItemChecks.auction then
+			return PanelItemChecks.auction
+		elseif panels.mail and _G.SendMailFrame and _G.SendMailFrame:IsShown() then
+			return PanelItemChecks.mail
+		elseif panels.merchant then
+			return PanelItemChecks.merchant
+		end
+	end
+end
+
 local function IsSlotOutOfItemContext(btn)
 	if not module.itemContextActive or not module.db.effects.itemContextDim then
 		return false
@@ -1410,6 +1456,18 @@ local function IsSlotOutOfItemContext(btn)
 	local spellCheck = module.targetSpellCheck
 	if spellCheck then
 		return not spellCheck(btn.BagID, btn.SlotID)
+	end
+
+	local panelCheck = module.panelItemCheck
+	if panelCheck then
+		if btn.ownerFrame ~= module.frame then
+			return false
+		end
+		local info = C_Container_GetContainerItemInfo(btn.BagID, btn.SlotID)
+		if not info then
+			return false
+		end
+		return not panelCheck(ItemLocation:CreateFromBagAndSlot(btn.BagID, btn.SlotID), info)
 	end
 
 	local itemLocation = ItemLocation:CreateFromBagAndSlot(btn.BagID, btn.SlotID)
@@ -4595,6 +4653,17 @@ function module:SetItemPanelOpen(key, open)
 
 	module.openItemPanels[key] = open or nil
 
+	-- The mailbox opens on the Inbox tab, the mail check only applies on the
+	-- Send tab, and switching tabs fires no event of its own
+	if key == "mail" and open and not module.sendMailHooked and _G.SendMailFrame then
+		module.sendMailHooked = true
+		_G.SendMailFrame:HookScript("OnShow", module.EvaluateItemContext)
+		_G.SendMailFrame:HookScript("OnHide", module.EvaluateItemContext)
+	end
+
+	-- Before the refreshes below, which dim the slots from it
+	module.EvaluateItemContext()
+
 	if module.frame and module.frame:IsShown() then
 		module:RefreshCategoryFrame()
 	end
@@ -6621,7 +6690,12 @@ function module.EvaluateItemContext()
 		spellCheck = GetPendingTargetSpellCheck()
 	end
 
-	local active = blizzardContext or spellCheck ~= nil
+	local panelCheck
+	if not blizzardContext and not spellCheck then
+		panelCheck = module.GetPanelItemCheck()
+	end
+
+	local active = blizzardContext or spellCheck ~= nil or panelCheck ~= nil
 
 	if active == module.itemContextActive and spellCheck == module.targetSpellCheck and not active then
 		return
@@ -6629,6 +6703,7 @@ function module.EvaluateItemContext()
 
 	module.itemContextActive = active
 	module.targetSpellCheck = spellCheck
+	module.panelItemCheck = panelCheck
 
 	local bagsShown = module.frame and module.frame:IsShown()
 	local bankShown = module.bankFrame and module.bankFrame:IsShown()

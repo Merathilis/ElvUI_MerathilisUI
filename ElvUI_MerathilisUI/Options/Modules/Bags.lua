@@ -988,6 +988,21 @@ module:AddOptions(function()
 								name = L["Dim Unusable Items"],
 								desc = L["While a spell or window waits for an item (Disenchant, Milling, Prospecting, enchant scrolls, the scrapper...), darkens every item it can't be used on."],
 							},
+							panelContextDim = {
+								order = 10.5,
+								type = "toggle",
+								name = L["Dim At Auction, Mail And Vendor"],
+								desc = L["Also darkens the items the auction house, the mailbox's Send tab or a vendor won't take: items that can't be auctioned, bound items that can't be mailed and items without a sell price."],
+								disabled = function()
+									return not E.db.mui.bags.categorizedBags.effects.itemContextDim
+								end,
+								set = function(info, value)
+									E.db.mui.bags.categorizedBags.effects[info[#info]] = value
+									BC.EvaluateItemContext()
+
+									RefreshCategoryFrames()
+								end,
+							},
 							desaturateJunk = {
 								order = 11,
 								type = "toggle",

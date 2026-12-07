@@ -363,6 +363,7 @@ P.bags = {
 			desaturateJunk = false,
 			unusableTint = true,
 			itemContextDim = true,
+			panelContextDim = true,
 			pinMarker = true,
 			-- Reagent Bag Icon style (module.REAGENT_BADGE_STYLES), "NONE" = off
 			reagentBadge = "NONE",
