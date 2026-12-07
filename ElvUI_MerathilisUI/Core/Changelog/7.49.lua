@@ -16,5 +16,6 @@ MER.Changelog[749] = {
 		"[Profiles]: The SkironCooldownManager profile now sizes the top cooldown row for each specialization, so it ends flush with the player power bar no matter how many icons the spec shows.",
 		"[Installer]: Friendly NPC nameplates now show their names in the NPC's reaction color.",
 		"[HoverCast]: The macro picker no longer lists macros that only cast spells this character doesn't know. Macros with items or anything it can't judge stay listed.",
+		"[Loadout Manager]: Talent loadouts can now each be linked to an action bar layout. When a loadout becomes active, by the Loadout Manager or by hand, its layout goes on your bars. On WoW Forever the links are per dual spec group.",
 	},
 }
