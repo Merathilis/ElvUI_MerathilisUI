@@ -6,6 +6,7 @@ MER.Changelog[749] = {
 		"[Profiles]: The WindTools profile now keeps the objective tracker text size after the installer reloads the UI, so it no longer has to be applied a second time.",
 	},
 	NEW = {
+		"[Fishing Helper]: New Misc module, off by default. Your first Fishing cast starts a session in which a double right-click on the game world recasts Fishing and master/effects volume go up while music and ambience are muted. Everything goes back when you stop fishing for a while, enter combat or see a loading screen.",
 		"[Quick Grid]: New Pets deck for warlocks and hunters with your known demons or Call Pet 1-5, clockwise from the top.",
 	},
 	IMPROVEMENTS = {
