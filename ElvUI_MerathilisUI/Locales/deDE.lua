@@ -2755,3 +2755,8 @@ L["Shows next to the name of friendly NPCs what they offer: vendor, repair, trai
 L["Talk Icons"] = "Gesprächs-Icons"
 L["Also shows the speech bubble on NPCs that only want to talk or give quests."] = "Zeigt die Sprechblase auch bei NPCs, die nur reden wollen oder Quests vergeben."
 L["Side of the name the icon sits on."] = "Seite des Namens, an der das Icon sitzt."
+
+-- Action Bar Layouts per talent loadout
+L["Turn on Action Bar Layouts under Modules - ActionBars to link layouts to your talent loadouts."] = "Aktiviere die Aktionsleisten-Layouts unter Module - ActionBars, um Layouts mit deinen Talent-Loadouts zu verknüpfen."
+L["Save an action bar layout under Modules - ActionBars first."] = "Speichere zuerst ein Aktionsleisten-Layout unter Module - ActionBars."
+L["When one of these talent loadouts becomes active, by the Loadout Manager or by hand, its action bar layout is applied."] = "Sobald eines dieser Talent-Loadouts aktiv wird, durch den Loadout Manager oder von Hand, wird sein Aktionsleisten-Layout angewendet."

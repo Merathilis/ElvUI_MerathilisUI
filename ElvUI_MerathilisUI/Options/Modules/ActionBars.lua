@@ -277,6 +277,7 @@ module:AddOptions(function()
 				end,
 				set = function(_, value)
 					layoutDB.enable = value
+					ABL:UpdateLoadoutEvents()
 				end,
 			}),
 			layout = {

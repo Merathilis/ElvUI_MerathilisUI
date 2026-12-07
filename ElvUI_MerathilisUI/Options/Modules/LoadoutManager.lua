@@ -358,6 +358,88 @@ module:AddOptions(function()
 	end
 
 	---------------------------------------------------------------------------
+	--  Action bar layout per talent loadout. A row per loadout of the current
+	--  spec (Blizzard keeps at most 10, WoW Forever has its two spec groups).
+	---------------------------------------------------------------------------
+	local ABL = MER:GetModule("MER_ActionBarLayouts")
+	local MAX_LOADOUT_ROWS = 10
+
+	local function LayoutsOff()
+		return not E.global.mui.actionBarLayouts.enable
+	end
+
+	local function LayoutLinkArgs()
+		local args = {
+			desc = {
+				order = 0,
+				type = "description",
+				fontSize = "medium",
+				name = function()
+					if LayoutsOff() then
+						return Grey(
+							L["Turn on Action Bar Layouts under Modules - ActionBars to link layouts to your talent loadouts."]
+						)
+					elseif #ABL:GetLayoutNames() == 0 then
+						return Grey(L["Save an action bar layout under Modules - ActionBars first."])
+					end
+
+					return L["When one of these talent loadouts becomes active, by the Loadout Manager or by hand, its action bar layout is applied."]
+				end,
+			},
+		}
+
+		for index = 1, MAX_LOADOUT_ROWS do
+			local function Loadout()
+				return LM:ListTalentLoadouts()[index]
+			end
+
+			args["loadout" .. index] = {
+				order = index,
+				type = "select",
+				width = 1.5,
+				name = function()
+					local loadout = Loadout()
+					return loadout and loadout.name or ""
+				end,
+				hidden = function()
+					return Loadout() == nil
+				end,
+				disabled = function()
+					return LayoutsOff() or #ABL:GetLayoutNames() == 0
+				end,
+				values = function()
+					local values = { [NONE] = Grey(L["None"]) }
+					for _, name in ipairs(ABL:GetLayoutNames()) do
+						values[name] = name
+					end
+					return values
+				end,
+				sorting = function()
+					local sorting = { NONE }
+					for _, name in ipairs(ABL:GetLayoutNames()) do
+						sorting[#sorting + 1] = name
+					end
+					return sorting
+				end,
+				get = function()
+					local loadout = Loadout()
+					local name = loadout and ABL:GetLoadoutLayout(loadout.configID)
+					-- A layout deleted on another character still has its link here
+					return name and E.global.mui.actionBarLayouts.profiles[name] and name or NONE
+				end,
+				set = function(_, value)
+					local loadout = Loadout()
+					if loadout then
+						ABL:SetLoadoutLayout(loadout.configID, value ~= NONE and value or nil)
+					end
+				end,
+			}
+		end
+
+		return args
+	end
+
+	---------------------------------------------------------------------------
 	--  Page
 	---------------------------------------------------------------------------
 	options.loadoutManager = {
@@ -781,6 +863,18 @@ module:AddOptions(function()
 					return L["Content Type Defaults"] .. "  -  " .. strupper(ScopeLabel())
 				end,
 				args = TypeArgs(),
+			},
+
+			-------------------------------------------------------------------
+			--  Action bar layouts that follow the talent loadouts, kept by the
+			--  Action Bar Layouts module (per character)
+			-------------------------------------------------------------------
+			actionBarLayouts = {
+				order = 55,
+				type = "group",
+				guiInline = true,
+				name = F.NewFeatureText(L["Action Bar Layouts"]),
+				args = LayoutLinkArgs(),
 			},
 
 			reset = module.ResetButton({

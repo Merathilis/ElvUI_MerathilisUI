@@ -116,6 +116,7 @@ V.keybindProfiles = {
 -- Action Bar Layouts: the layouts themselves are account wide (G.actionBarLayouts)
 V.actionBarLayouts = {
 	-- backup: { actions } the action bars from before the last applied layout, for Undo
+	loadoutLayouts = {}, -- [talent loadout key] = layout name, see the Loadout Manager page
 }
 
 -- Loadout Manager: gear sets and talent loadouts are per character

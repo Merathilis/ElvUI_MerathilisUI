@@ -16,6 +16,11 @@ local module = MER:GetModule("MER_ActionBarLayouts") ---@class ActionBarLayouts
 -- an uncollected mount) is left out and reported. The slots from before are kept for Undo.
 --
 -- Combat: picking up and placing actions is blocked in combat, a request waits for its end.
+--
+-- Talent loadouts: each character can link a layout to a talent loadout (on WoW Forever to a
+-- dual spec group), the keys are the Loadout Manager's. When another loadout becomes active,
+-- by the Loadout Manager or by hand, its layout is applied. The events are only registered
+-- while the module is on and a link exists.
 
 local _G = _G
 local format, gsub, ipairs, next, pairs, select, sort, strsub, strtrim =
@@ -38,6 +43,8 @@ local PlaceAction = PlaceAction
 -- The plain globals are deprecation shims, not loaded without loadDeprecationFallbacks
 local GetActionText = C_ActionBar.GetActionText or _G.GetActionText
 local HasAction = C_ActionBar.HasAction or _G.HasAction
+
+local LOADOUT_SETTLE_DELAY = 1 -- seconds after the last talent event before the active loadout is read
 
 local PREFIX = "!MUIA1!"
 local FORMAT_VERSION = 1
@@ -464,13 +471,141 @@ function module:RenameLayout(oldName, newName)
 
 	profiles[newName] = profiles[oldName]
 	profiles[oldName] = nil
+
+	local links = self:GetLoadoutLinks()
+	for key, linked in pairs(links) do
+		if linked == oldName then
+			links[key] = newName
+		end
+	end
+
 	RefreshOptions()
 end
 
 ---@param name string
 function module:DeleteLayout(name)
 	self.db.profiles[name] = nil
+
+	local links = self:GetLoadoutLinks()
+	for key, linked in pairs(links) do
+		if linked == name then
+			links[key] = nil
+		end
+	end
+
+	self:UpdateLoadoutEvents()
 	RefreshOptions()
+end
+
+--[[----------------------------------
+--	Talent loadout links
+--	E.private.mui.actionBarLayouts.loadoutLayouts = { [key] = layout name }, the key is the
+--	Loadout Manager's: the saved talent config ID, on WoW Forever minus the spec group.
+--]]
+----------------------------------
+local LOADOUT_EVENTS = {
+	"PLAYER_ENTERING_WORLD",
+	"TRAIT_CONFIG_UPDATED",
+	"SELECTED_LOADOUT_CHANGED",
+	"ACTIVE_COMBAT_CONFIG_CHANGED",
+	"PLAYER_SPECIALIZATION_CHANGED",
+}
+
+---@return number? key of the active talent loadout
+local function ActiveLoadoutKey()
+	if E.Forever then
+		local ok, group = pcall(C_SpecializationInfo.GetActiveSpecGroup)
+		return ok and type(group) == "number" and -group or nil
+	end
+
+	local specID = MER:GetModule("MER_LoadoutManager"):GetCurrentSpecID()
+	if not specID then
+		return
+	end
+
+	local ok, configID = pcall(C_ClassTalents.GetLastSelectedSavedConfigID, specID)
+	return ok and type(configID) == "number" and configID or nil
+end
+
+---@return table links [key] = layout name
+function module:GetLoadoutLinks()
+	local private = E.private.mui.actionBarLayouts
+	private.loadoutLayouts = private.loadoutLayouts or {}
+	return private.loadoutLayouts
+end
+
+---@param key number
+---@return string? name
+function module:GetLoadoutLayout(key)
+	return self:GetLoadoutLinks()[key]
+end
+
+---@param key number
+---@param name string? nil removes the link
+function module:SetLoadoutLayout(key, name)
+	self:GetLoadoutLinks()[key] = name
+	self:UpdateLoadoutEvents()
+end
+
+---Watches talent loadout switches only while there is something to apply
+function module:UpdateLoadoutEvents()
+	local wanted = self.db and self.db.enable and next(self:GetLoadoutLinks()) ~= nil
+	if wanted == self.watchingLoadouts then
+		return
+	end
+	self.watchingLoadouts = wanted
+
+	for _, event in ipairs(LOADOUT_EVENTS) do
+		if wanted then
+			self:RegisterEvent(event, "OnLoadoutEvent")
+		else
+			self:UnregisterEvent(event)
+		end
+	end
+	if E.Forever then
+		if wanted then
+			self:RegisterEvent("PLAYER_TALENT_UPDATE", "OnLoadoutEvent")
+		else
+			self:UnregisterEvent("PLAYER_TALENT_UPDATE")
+		end
+	end
+
+	-- The loadout active right now is where it starts, it is not applied
+	self.lastLoadoutKey = wanted and ActiveLoadoutKey() or nil
+end
+
+-- A switch fires a burst of events, the active loadout is read once it settled
+function module:OnLoadoutEvent()
+	if self.loadoutTimer then
+		self.loadoutTimer:Cancel()
+	end
+	self.loadoutTimer = C_Timer.NewTimer(LOADOUT_SETTLE_DELAY, function()
+		self.loadoutTimer = nil
+		self:CheckActiveLoadout()
+	end)
+end
+
+function module:CheckActiveLoadout()
+	if not self.watchingLoadouts then
+		return
+	end
+
+	local key = ActiveLoadoutKey()
+	if not key or key == self.lastLoadoutKey then
+		return
+	end
+
+	-- Nothing noted yet (logging in): this loadout is where it starts
+	local known = self.lastLoadoutKey ~= nil
+	self.lastLoadoutKey = key
+	if not known then
+		return
+	end
+
+	local name = self:GetLoadoutLayout(key)
+	if name and self.db.profiles[name] then
+		self:ApplyLayout(name)
+	end
 end
 
 --[[----------------------------------
@@ -731,6 +866,7 @@ end
 
 function module:Initialize()
 	self.db = E.global.mui.actionBarLayouts
+	self:UpdateLoadoutEvents()
 end
 
 MER:AddCommand("ACTIONBARLAYOUTS", { "/muibars" }, function(msg)

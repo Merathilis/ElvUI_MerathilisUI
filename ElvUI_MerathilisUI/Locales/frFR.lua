@@ -2695,3 +2695,8 @@ L["Shows next to the name of friendly NPCs what they offer: vendor, repair, trai
 L["Talk Icons"] = true
 L["Also shows the speech bubble on NPCs that only want to talk or give quests."] = true
 L["Side of the name the icon sits on."] = true
+
+-- Action Bar Layouts per talent loadout
+L["Turn on Action Bar Layouts under Modules - ActionBars to link layouts to your talent loadouts."] = true
+L["Save an action bar layout under Modules - ActionBars first."] = true
+L["When one of these talent loadouts becomes active, by the Loadout Manager or by hand, its action bar layout is applied."] = true
