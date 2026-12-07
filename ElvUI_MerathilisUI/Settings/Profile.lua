@@ -1169,6 +1169,14 @@ P.nameplates = {
 		xOffset = -2,
 		yOffset = 0,
 	},
+	npcRole = {
+		enable = true,
+		includeTalk = false,
+		size = 16,
+		position = "LEFT", -- side of the name
+		xOffset = -2,
+		yOffset = 0,
+	},
 	targetArrows = {
 		enable = true,
 		layout = "sides",

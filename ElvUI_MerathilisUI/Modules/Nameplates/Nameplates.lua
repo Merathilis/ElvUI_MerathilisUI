@@ -30,6 +30,7 @@ end
 -- The settings are read on every configure, the plates that exist just need a refresh
 function module:ProfileUpdate()
 	module:UpdateFactionIndicators()
+	module:UpdateNPCRoles()
 	module:UpdateTargetArrows()
 	module:UpdateTargetEmphasis()
 	module:UpdateHighlights()
@@ -54,6 +55,7 @@ function module:Initialize()
 	hooksecurefunc(NP, "DisablePlate", HideWidgetsOnlyTags)
 
 	module:FactionIndicator()
+	module:NPCRole()
 	module:TargetArrows()
 	module:TargetEmphasis()
 	module:Highlight()

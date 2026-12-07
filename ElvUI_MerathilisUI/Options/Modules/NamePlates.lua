@@ -15,6 +15,10 @@ module:AddOptions(function()
 		return not MER:HasRequirements(I.Requirements.NamePlates) or not E.db.mui.nameplates.factionIndicator.enable
 	end
 
+	local function NPCRoleDisabled()
+		return not MER:HasRequirements(I.Requirements.NamePlates) or not E.db.mui.nameplates.npcRole.enable
+	end
+
 	local function TargetArrowsDisabled()
 		return not MER:HasRequirements(I.Requirements.NamePlates) or not E.db.mui.nameplates.targetArrows.enable
 	end
@@ -196,6 +200,69 @@ module:AddOptions(function()
 								type = "range",
 								name = L["Y-Offset"],
 								disabled = FactionIndicatorDisabled,
+								min = -100,
+								max = 100,
+								step = 1,
+							},
+						},
+					},
+					npcRole = {
+						order = 1.5,
+						type = "group",
+						name = L["NPC Role Icons"],
+						guiInline = true,
+						get = function(info)
+							return E.db.mui.nameplates.npcRole[info[#info]]
+						end,
+						set = function(info, value)
+							E.db.mui.nameplates.npcRole[info[#info]] = value
+							MNP:UpdateNPCRoles()
+						end,
+						disabled = module.RequirementsDisabled(I.Requirements.NamePlates),
+						args = {
+							enable = module.ToggleCard({
+								order = 1,
+								name = F.NewFeatureText(L["Enable"]),
+								desc = L["Shows next to the name of friendly NPCs what they offer: vendor, repair, trainer, flight master, innkeeper, banker and more. It is the same icon your mouse cursor shows over them."],
+							}),
+							includeTalk = {
+								order = 2,
+								type = "toggle",
+								name = L["Talk Icons"],
+								desc = L["Also shows the speech bubble on NPCs that only want to talk or give quests."],
+								disabled = NPCRoleDisabled,
+							},
+							size = {
+								order = 3,
+								type = "range",
+								name = L["Size"],
+								disabled = NPCRoleDisabled,
+								min = 8,
+								max = 40,
+								step = 1,
+							},
+							position = {
+								order = 4,
+								type = "select",
+								name = L["Anchor Point"],
+								desc = L["Side of the name the icon sits on."],
+								disabled = NPCRoleDisabled,
+								values = I.Values.positionValues,
+							},
+							xOffset = {
+								order = 5,
+								type = "range",
+								name = L["X-Offset"],
+								disabled = NPCRoleDisabled,
+								min = -100,
+								max = 100,
+								step = 1,
+							},
+							yOffset = {
+								order = 6,
+								type = "range",
+								name = L["Y-Offset"],
+								disabled = NPCRoleDisabled,
 								min = -100,
 								max = 100,
 								step = 1,
@@ -914,8 +981,10 @@ module:AddOptions(function()
 	local indicators = options.nameplates.args.indicators.args
 	module.LessCommon(indicators.factionIndicator.args, "npFactionIndicatorMore", { "position", "xOffset", "yOffset" })
 	module.LessCommon(indicators.enemyForces.args, "npEnemyForcesMore", { "position", "xOffset", "yOffset" })
+	module.LessCommon(indicators.npcRole.args, "npNPCRoleMore", { "position", "xOffset", "yOffset" })
 	for key, id in pairs({
 		factionIndicator = "npFactionIndicator",
+		npcRole = "npNPCRole",
 		targetArrows = "npTargetArrows",
 		targetEmphasis = "npTargetEmphasis",
 		markerColor = "npMarkerColor",

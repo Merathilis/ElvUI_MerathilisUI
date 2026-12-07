@@ -1,6 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Nameplates.lua"/>
 	<Script file="FactionIndicator.lua"/>
+	<Script file="NPCRole.lua"/>
 	<Script file="TargetArrows.lua"/>
 	<Script file="TargetEmphasis.lua"/>
 	<Script file="Highlight.lua"/>

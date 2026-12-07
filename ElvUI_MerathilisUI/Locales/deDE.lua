@@ -2748,3 +2748,10 @@ L["Paste an action bar layout code:"] = "Füge einen Aktionsleisten-Layout-Code 
 L["Action Bar Layouts are off, turn them on in the options under Modules - ActionBars."] = "Aktionsleisten-Layouts sind aus, schalte sie in den Optionen unter Module - Aktionsleisten ein."
 L["Usage: /muibars <layout> puts an action bar layout on your bars."] = "Verwendung: /muibars <Layout> legt ein Aktionsleisten-Layout auf deine Leisten."
 L["No layouts yet"] = "Noch keine Layouts"
+
+-- NPC Role Icons
+L["NPC Role Icons"] = "NPC-Funktions-Icons"
+L["Shows next to the name of friendly NPCs what they offer: vendor, repair, trainer, flight master, innkeeper, banker and more. It is the same icon your mouse cursor shows over them."] = "Zeigt neben dem Namen freundlicher NPCs, was sie anbieten: Händler, Reparatur, Lehrer, Flugmeister, Gastwirt, Bankier und mehr. Es ist dasselbe Icon, das dein Mauszeiger über ihnen zeigt."
+L["Talk Icons"] = "Gesprächs-Icons"
+L["Also shows the speech bubble on NPCs that only want to talk or give quests."] = "Zeigt die Sprechblase auch bei NPCs, die nur reden wollen oder Quests vergeben."
+L["Side of the name the icon sits on."] = "Seite des Namens, an der das Icon sitzt."

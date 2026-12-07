@@ -3035,3 +3035,10 @@ L["Paste an action bar layout code:"] = true
 L["Action Bar Layouts are off, turn them on in the options under Modules - ActionBars."] = true
 L["Usage: /muibars <layout> puts an action bar layout on your bars."] = true
 L["No layouts yet"] = true
+
+-- NPC Role Icons
+L["NPC Role Icons"] = true
+L["Shows next to the name of friendly NPCs what they offer: vendor, repair, trainer, flight master, innkeeper, banker and more. It is the same icon your mouse cursor shows over them."] = true
+L["Talk Icons"] = true
+L["Also shows the speech bubble on NPCs that only want to talk or give quests."] = true
+L["Side of the name the icon sits on."] = true
