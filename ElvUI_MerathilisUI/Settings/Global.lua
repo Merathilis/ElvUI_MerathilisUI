@@ -58,6 +58,12 @@ G.keybindProfiles = {
 	classProfiles = {}, -- [class file or "ALL"] = profile name
 }
 
+G.actionBarLayouts = {
+	enable = false,
+	clearEmpty = true, -- applying a layout empties the slots that are empty in it
+	profiles = {}, -- [name] = { actions = { [slot] = action }, count, class, specID, source, client, saved }
+}
+
 G.mail = {
 	templates = {},
 	quickAttachRecipients = {},

@@ -2,4 +2,5 @@
 	<Script file="Actionbars.lua"/>
 	<Script file="SpecBar.lua"/>
 	<Script file="AssistedRotation.lua"/>
+	<Script file="Layouts.lua"/>
 </Ui>

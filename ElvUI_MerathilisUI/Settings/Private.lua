@@ -113,6 +113,11 @@ V.keybindProfiles = {
 	-- backup: { bindings, set } the key bindings from before the last applied profile, for Undo
 }
 
+-- Action Bar Layouts: the layouts themselves are account wide (G.actionBarLayouts)
+V.actionBarLayouts = {
+	-- backup: { actions } the action bars from before the last applied layout, for Undo
+}
+
 -- Loadout Manager: gear sets and talent loadouts are per character
 V.loadoutManager = {
 	-- Off until the user opts in; switching it on is what registers events
