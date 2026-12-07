@@ -2709,3 +2709,13 @@ L["Colors the level by its difficulty compared to your own level."] = "Färbt da
 L["Colors NPC names by their reaction: hostile, neutral or dead."] = "Färbt NPC-Namen nach ihrer Gesinnung: feindlich, neutral oder tot."
 L["Shows the quest objectives an NPC belongs to below its name."] = "Zeigt die Questziele, zu denen ein NPC gehört, unter seinem Namen."
 L["Show Completed Objectives"] = "Abgeschlossene Ziele anzeigen"
+
+-- Fishing Helper
+L["Fishing Helper"] = "Angel-Helfer"
+L["Your first Fishing cast starts a fishing session, which ends when you stop fishing for a while, enter combat or see a loading screen. During the session a double right-click recasts Fishing and the fishing sounds are louder."] = "Dein erstes Auswerfen startet eine Angel-Sitzung. Sie endet, wenn du eine Weile nicht angelst, in den Kampf kommst oder einen Ladebildschirm siehst. Während der Sitzung wirft ein doppelter Rechtsklick die Angel erneut aus und die Angelgeräusche sind lauter."
+L["Easy Cast"] = "Einfaches Auswerfen"
+L["A double right-click on the game world casts Fishing again. Not while the mouse points at a unit or the bobber, the loot window is open or you are in combat."] = "Ein doppelter Rechtsklick in die Spielwelt wirft die Angel erneut aus. Nicht, solange die Maus auf eine Einheit oder den Schwimmer zeigt, das Beutefenster offen ist oder du im Kampf bist."
+L["Fishing Sounds"] = "Angelgeräusche"
+L["Sets master and effects volume to 100%, keeps sound on in the background and mutes music and ambience, so you hear the bobber splash. Your own settings come back when the session ends."] = "Setzt Gesamt- und Effektlautstärke auf 100 %, lässt den Ton im Hintergrund an und schaltet Musik und Umgebungsgeräusche stumm, damit du das Platschen des Schwimmers hörst. Deine eigenen Einstellungen kommen zurück, wenn die Sitzung endet."
+L["Session Timeout"] = "Sitzungs-Zeitlimit"
+L["Seconds without a Fishing cast after which the session ends."] = "Sekunden ohne Auswerfen, nach denen die Sitzung endet."

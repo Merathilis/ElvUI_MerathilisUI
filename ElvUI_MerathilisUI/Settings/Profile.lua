@@ -428,6 +428,12 @@ P.misc = {
 	teleportPrompt = {
 		enable = true,
 	},
+	fishing = {
+		enable = false,
+		easyCast = true,
+		sound = true,
+		timeout = 30,
+	},
 	bulkBuy = {
 		enable = true,
 	},

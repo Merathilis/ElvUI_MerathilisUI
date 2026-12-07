@@ -10,6 +10,7 @@
 	<Script file="ColorModifiers.lua"/>
 	<Script file="CopyMog.lua"/>
 	<Script file="DialogKeys.lua"/>
+	<Script file="Fishing.lua"/>
 	<Script file="GameMenu.lua"/>
 	<Script file="Gmotd.lua"/>
 	<Script file="GroupFinder.lua"/>

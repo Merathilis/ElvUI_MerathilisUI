@@ -97,6 +97,10 @@ G.chat = {
 	communityHidden = {}, -- [clubId] = true: left out of the chat sidebar's Communities count
 }
 
+G.fishing = {
+	savedSound = nil, -- [CVar] = value from before a Fishing Helper session, restored at its end
+}
+
 G.colorPicker = {
 	recent = {}, -- last confirmed colors of the options color picker
 	favorites = {},

@@ -2649,3 +2649,13 @@ L["Colors the level by its difficulty compared to your own level."] = true
 L["Colors NPC names by their reaction: hostile, neutral or dead."] = true
 L["Shows the quest objectives an NPC belongs to below its name."] = true
 L["Show Completed Objectives"] = true
+
+-- Fishing Helper
+L["Fishing Helper"] = true
+L["Your first Fishing cast starts a fishing session, which ends when you stop fishing for a while, enter combat or see a loading screen. During the session a double right-click recasts Fishing and the fishing sounds are louder."] = true
+L["Easy Cast"] = true
+L["A double right-click on the game world casts Fishing again. Not while the mouse points at a unit or the bobber, the loot window is open or you are in combat."] = true
+L["Fishing Sounds"] = true
+L["Sets master and effects volume to 100%, keeps sound on in the background and mutes music and ambience, so you hear the bobber splash. Your own settings come back when the session ends."] = true
+L["Session Timeout"] = true
+L["Seconds without a Fishing cast after which the session ends."] = true

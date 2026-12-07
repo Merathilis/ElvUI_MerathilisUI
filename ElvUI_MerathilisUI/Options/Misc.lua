@@ -265,6 +265,54 @@ module:AddOptions(function()
 					},
 				},
 			}, "enable"),
+			fishing = module.ModuleCard("miscFishing", {
+				order = 47.5,
+				name = L["Fishing Helper"],
+				get = function(info)
+					return E.db.mui.misc.fishing[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.fishing[info[#info]] = value
+					MI:Fishing()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["Your first Fishing cast starts a fishing session, which ends when you stop fishing for a while, enter combat or see a loading screen. During the session a double right-click recasts Fishing and the fishing sounds are louder."],
+					}),
+					easyCast = {
+						order = 2,
+						type = "toggle",
+						name = L["Easy Cast"],
+						desc = L["A double right-click on the game world casts Fishing again. Not while the mouse points at a unit or the bobber, the loot window is open or you are in combat."],
+						disabled = function()
+							return not E.db.mui.misc.fishing.enable
+						end,
+					},
+					sound = {
+						order = 3,
+						type = "toggle",
+						name = L["Fishing Sounds"],
+						desc = L["Sets master and effects volume to 100%, keeps sound on in the background and mutes music and ambience, so you hear the bobber splash. Your own settings come back when the session ends."],
+						disabled = function()
+							return not E.db.mui.misc.fishing.enable
+						end,
+					},
+					timeout = {
+						order = 4,
+						type = "range",
+						name = L["Session Timeout"],
+						desc = L["Seconds without a Fishing cast after which the session ends."],
+						min = 10,
+						max = 300,
+						step = 5,
+						disabled = function()
+							return not E.db.mui.misc.fishing.enable
+						end,
+					},
+				},
+			}, "enable"),
 			teleportPrompt = module.ModuleCard("miscTeleportPrompt", {
 				order = 48,
 				name = L["Teleport Prompt"],
