@@ -751,7 +751,7 @@ end
 -------------------------------------------------------------------------------
 -- Event -> decks it can change
 local CONTENT_EVENTS = {
-	SPELLS_CHANGED = { "teleports", "professions", "custom" },
+	SPELLS_CHANGED = { "teleports", "professions", "pets", "custom" },
 	SKILL_LINES_CHANGED = { "professions" },
 	UPDATE_MACROS = { "custom" },
 	NEW_MOUNT_ADDED = { "travel", "custom" },

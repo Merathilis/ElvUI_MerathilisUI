@@ -2376,6 +2376,8 @@ L["Eight places of your own for spells, items, toys, macros, mounts and equipmen
 L["Equipment Sets"] = "장비 세트"
 L["The first eight sets of your Equipment Manager, clockwise from the top in the manager's order. The set you wear is marked. Changing gear does not work in combat."] =
 	"장비 관리자의 처음 8개 세트가 관리자 순서대로 위쪽부터 시계 방향으로 배치됩니다. 착용 중인 세트에는 표시가 붙습니다. 전투 중에는 장비를 변경할 수 없습니다."
+L["Pets"] = "펫(소환수)"
+L["Your warlock demons or your hunter pets (Call Pet 1-5), clockwise from the top. Only summons you know are shown."] = true
 L["Quick Grid opens a grid of eight actions at your cursor while you hold a key: teleports, mounts, markers, professions or your own."] =
 	"퀵 그리드는 키를 누르고 있는 동안 커서 위치에 8개 행동의 격자를 엽니다: 순간이동, 탈것, 징표, 전문 기술 또는 직접 구성한 행동."
 L["In the Quick Grid marker deck, hold Shift while you release the key to place a world marker instead of a target marker."] =

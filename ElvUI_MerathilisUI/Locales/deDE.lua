@@ -2172,6 +2172,8 @@ L["Both professions with their second ability, cooking, fishing and archaeology,
 L["Eight places of your own for spells, items, toys, macros, mounts and equipment sets. Saved per character."] = "Acht eigene Plätze für Zauber, Gegenstände, Spielzeuge, Makros, Reittiere und Ausrüstungssets. Wird pro Charakter gespeichert."
 L["Equipment Sets"] = "Ausrüstungssets"
 L["The first eight sets of your Equipment Manager, clockwise from the top in the manager's order. The set you wear is marked. Changing gear does not work in combat."] = "Die ersten acht Sets deines Ausrüstungsmanagers, im Uhrzeigersinn von oben in der Reihenfolge des Managers. Das Set, das du trägst, ist markiert. Ausrüstung wechseln geht im Kampf nicht."
+L["Pets"] = "Begleiter"
+L["Your warlock demons or your hunter pets (Call Pet 1-5), clockwise from the top. Only summons you know are shown."] = "Deine Hexenmeister-Dämonen oder deine Jäger-Begleiter (Tier rufen 1-5), im Uhrzeigersinn von oben. Nur Beschwörungen, die du kennst, werden gezeigt."
 L["Quick Grid opens a grid of eight actions at your cursor while you hold a key: teleports, mounts, markers, professions or your own."] = "Quick Grid öffnet am Mauszeiger ein Raster mit acht Aktionen, solange du eine Taste hältst: Teleporte, Reittiere, Marker, Berufe oder deine eigenen."
 L["In the Quick Grid marker deck, hold Shift while you release the key to place a world marker instead of a target marker."] = "Halte im Marker-Deck von Quick Grid beim Loslassen der Taste Shift gedrückt, um einen Weltmarker statt einer Zielmarkierung zu setzen."
 L["Hold %s"] = "%s halten"

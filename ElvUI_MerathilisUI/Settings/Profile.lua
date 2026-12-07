@@ -1720,6 +1720,7 @@ P.quickGrid = {
 		markers = true,
 		professions = true,
 		equipment = true,
+		pets = true,
 		custom = true,
 	},
 	-- Cell (1-8, see Decks.lua) a release without moving the mouse uses, 0 = cancel
@@ -1729,6 +1730,7 @@ P.quickGrid = {
 		markers = 0,
 		professions = 0,
 		equipment = 0,
+		pets = 0,
 		custom = 0,
 	},
 }

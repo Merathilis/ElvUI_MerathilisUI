@@ -2111,6 +2111,8 @@ L["Both professions with their second ability, cooking, fishing and archaeology,
 L["Eight places of your own for spells, items, toys, macros, mounts and equipment sets. Saved per character."] = true
 L["Equipment Sets"] = true
 L["The first eight sets of your Equipment Manager, clockwise from the top in the manager's order. The set you wear is marked. Changing gear does not work in combat."] = true
+L["Pets"] = true
+L["Your warlock demons or your hunter pets (Call Pet 1-5), clockwise from the top. Only summons you know are shown."] = true
 L["Quick Grid opens a grid of eight actions at your cursor while you hold a key: teleports, mounts, markers, professions or your own."] = true
 L["In the Quick Grid marker deck, hold Shift while you release the key to place a world marker instead of a target marker."] = true
 L["Hold %s"] = true

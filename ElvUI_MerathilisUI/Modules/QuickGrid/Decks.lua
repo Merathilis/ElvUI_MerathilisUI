@@ -364,6 +364,47 @@ local function ResolveEquipmentSets(cells)
 	end
 end
 
+-- Warlock demons and hunter pet slots; Infernal and Doomguard are cooldowns, not pets
+local PET_SPELLS = {
+	688, -- Summon Imp
+	697, -- Summon Voidwalker
+	712, -- Summon Succubus
+	713, -- Summon Incubus
+	366222, -- Summon Sayaad
+	691, -- Summon Felhunter
+	30146, -- Summon Felguard
+	883, -- Call Pet 1
+	83242, -- Call Pet 2
+	83243, -- Call Pet 3
+	83244, -- Call Pet 4
+	83245, -- Call Pet 5
+}
+
+local function IsPetSpellKnown(spellID)
+	return C_SpellBook.IsSpellKnown(spellID)
+		or (C_SpellBook.IsSpellKnownOrInSpellBook and C_SpellBook.IsSpellKnownOrInSpellBook(spellID))
+		or false
+end
+
+-- Known summons in list order; a name seen once (Sayaad and its Succubus or
+-- Incubus form) takes only one cell
+local function ResolvePets(cells)
+	local count, seen = 0, {}
+	for _, spellID in ipairs(PET_SPELLS) do
+		if IsPetSpellKnown(spellID) then
+			local entry = SpellEntry(spellID)
+			if entry and not seen[entry.name] then
+				seen[entry.name] = true
+				count = count + 1
+				cells[count] = entry
+				if count == module.NUM_CELLS then
+					break
+				end
+			end
+		end
+	end
+end
+
 function module:CustomSlotEntry(slot)
 	if type(slot) ~= "table" or not slot.kind then
 		return
@@ -393,7 +434,7 @@ local function ResolveCustom(cells)
 	end
 end
 
-module.DeckOrder = { "teleports", "travel", "markers", "professions", "equipment", "custom" }
+module.DeckOrder = { "teleports", "travel", "markers", "professions", "equipment", "pets", "custom" }
 
 module.Decks = {
 	teleports = {
@@ -439,6 +480,17 @@ module.Decks = {
 			return C_EquipmentSet ~= nil
 		end,
 		resolve = ResolveEquipmentSets,
+	},
+	pets = {
+		name = L["Pets"],
+		desc = L["Your warlock demons or your hunter pets (Call Pet 1-5), clockwise from the top. Only summons you know are shown."],
+		icon = E.myclass == "HUNTER" and "Interface\\Icons\\Ability_Hunter_BeastCall"
+			or "Interface\\Icons\\Spell_Shadow_SummonImp",
+		binding = "MER_QUICKGRID_PETS",
+		available = function()
+			return E.myclass == "WARLOCK" or E.myclass == "HUNTER"
+		end,
+		resolve = ResolvePets,
 	},
 	custom = {
 		name = L["Custom"],
