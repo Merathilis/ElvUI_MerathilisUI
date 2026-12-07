@@ -1620,13 +1620,161 @@ function module:GetClassSpells(topOnly)
 	return spells
 end
 
+-- Macro usability: the picker hides macros whose spells this character knows
+-- none of. Scoped in a do block so the helpers cost no main-chunk locals.
+do
+	-- Player or pet spellbook
+	local function KnownForm(spellID)
+		if not spellID or spellID <= 0 then
+			return false
+		end
+		if C_SpellBook.IsSpellKnown(spellID) then
+			return true
+		end
+		local inBook = C_SpellBook.IsSpellKnownOrInSpellBook
+		if not inBook then
+			return false
+		end
+		if inBook(spellID) then
+			return true
+		end
+		local pet = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Pet
+		return pet ~= nil and inBook(spellID, pet) or false
+	end
+
+	-- Errs toward yes (stored, override or base form, bad id): hiding a castable
+	-- macro is worse than listing a dead one
+	local function SpellKnownHere(spellID)
+		if type(spellID) ~= "number" or spellID <= 0 then
+			return true
+		end
+		if KnownForm(spellID) then
+			return true
+		end
+		local override = C_SpellBook.FindSpellOverrideByID and C_SpellBook.FindSpellOverrideByID(spellID)
+		if override ~= spellID and KnownForm(override) then
+			return true
+		end
+		local base = C_Spell.GetBaseSpell and C_Spell.GetBaseSpell(spellID)
+		return base ~= spellID and KnownForm(base)
+	end
+
+	local function MountCollected(spellID)
+		local journal = C_MountJournal
+		local mountID = journal and journal.GetMountFromSpell and journal.GetMountFromSpell(spellID)
+		if not mountID then
+			return false
+		end
+		return select(11, journal.GetMountInfoByID(mountID)) or false
+	end
+
+	-- Only the list commands take comma separated entries, spell names can contain commas
+	local SLASH_KINDS = {
+		CAST = { use = false, list = false },
+		CASTSEQUENCE = { use = false, list = true },
+		CASTRANDOM = { use = false, list = true },
+		USE = { use = true, list = false },
+		USERANDOM = { use = true, list = true },
+	}
+
+	-- Localized slash commands (all aliases) -> kind, built on first use
+	local slashKinds
+	local function SlashKinds()
+		if slashKinds then
+			return slashKinds
+		end
+		slashKinds = {}
+		for key, kind in pairs(SLASH_KINDS) do
+			for i = 1, 20 do
+				local cmd = _G["SLASH_" .. key .. i]
+				if not cmd then
+					break
+				end
+				slashKinds[strlower(cmd)] = kind
+			end
+		end
+		return slashKinds
+	end
+
+	-- Forever ranks are part of the name ("Create Soulstone (Minor)"), so the full name goes first
+	local function SpellIDByName(name)
+		local info = C_Spell.GetSpellInfo(name)
+		if not info then
+			local unranked = name:gsub("%s*%(.-%)$", "")
+			if unranked ~= name then
+				info = C_Spell.GetSpellInfo(unranked)
+			end
+		end
+		return info and info.spellID
+	end
+
+	-- true: usable here, false: a spell this character lacks, nil: can't tell (items, slots, ids)
+	local function TokenVerdict(token, isUse)
+		token = strtrim(token):gsub("^!%s*", "")
+		if token == "" or token:find("^%d+$") then
+			return nil
+		end
+		local itemID = tonumber(token:match("^item:(%d+)"))
+			or (C_Item.GetItemInfoInstant and C_Item.GetItemInfoInstant(token))
+		if itemID then
+			return nil
+		end
+		local spellID = SpellIDByName(token)
+		if spellID and (SpellKnownHere(spellID) or MountCollected(spellID)) then
+			return true
+		end
+		if isUse and not spellID then
+			return nil
+		end
+		return false
+	end
+
+	-- Hidden only when the macro casts spells and this character knows none of
+	-- them; items count neither way
+	function module:MacroUsableHere(nameOrIndex)
+		local index = nameOrIndex
+		if type(index) ~= "number" then
+			index = index and GetMacroIndexByName(index)
+		end
+		if not index or index <= 0 then
+			return false
+		end
+		local body = GetMacroBody(index)
+		if not body then
+			return false
+		end
+		local spellID = GetMacroSpell(index)
+		if spellID and SpellKnownHere(spellID) then
+			return true
+		end
+		local kinds, sawUnknown = SlashKinds(), false
+		for line in body:gmatch("[^\r\n]+") do
+			local cmd, args = line:match("^%s*(/%S+)%s*(.*)$")
+			local kind = cmd and kinds[strlower(cmd)]
+			if kind then
+				args = args:gsub("%b[]", ""):gsub("reset=%S+", "")
+				for token in args:gmatch(kind.list and "[^;,]+" or "[^;]+") do
+					local verdict = TokenVerdict(token, kind.use)
+					if verdict then
+						return true
+					end
+					if verdict == false then
+						sawUnknown = true
+					end
+				end
+			end
+		end
+		return not sawUnknown
+	end
+end
+
 -- Macro enumeration
 function module:GetGlobalMacros()
 	local macros = {}
 	local numGlobal = GetNumMacros() or 0
 	for i = 1, numGlobal do
 		local name, iconTex = GetMacroInfo(i)
-		if name then
+		if name and self:MacroUsableHere(i) then
 			macros[#macros + 1] = { index = i, name = name, icon = iconTex, isGlobal = true }
 		end
 	end
@@ -1639,7 +1787,7 @@ function module:GetAllMacros()
 	numChar = numChar or 0
 	for i = MAX_ACCOUNT_MACROS + 1, MAX_ACCOUNT_MACROS + numChar do
 		local name, iconTex = GetMacroInfo(i)
-		if name then
+		if name and self:MacroUsableHere(i) then
 			macros[#macros + 1] = { index = i, name = name, icon = iconTex, isGlobal = false }
 		end
 	end
