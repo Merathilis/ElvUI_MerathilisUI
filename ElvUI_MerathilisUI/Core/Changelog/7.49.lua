@@ -5,7 +5,9 @@ MER.Changelog[749] = {
 	FIXES = {
 		"[Profiles]: The WindTools profile now keeps the objective tracker text size after the installer reloads the UI, so it no longer has to be applied a second time.",
 	},
-	NEW = {},
+	NEW = {
+		"[Quick Grid]: New Pets deck for warlocks and hunters with your known demons or Call Pet 1-5, clockwise from the top.",
+	},
 	IMPROVEMENTS = {
 		"[Profiles]: The SkironCooldownManager profile now sizes the top cooldown row for each specialization, so it ends flush with the player power bar no matter how many icons the spec shows.",
 		"[Installer]: Friendly NPC nameplates now show their names in the NPC's reaction color.",
