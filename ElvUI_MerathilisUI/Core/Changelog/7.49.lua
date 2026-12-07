@@ -8,6 +8,7 @@ MER.Changelog[749] = {
 	NEW = {
 		"[ActionBars]: New Action Bar Layouts, off by default. Save what is on your action bars as a layout for the whole account, put it back on any spec or character, undo the last apply and share layouts as a code. Also with /muibars <layout>.",
 		"[Fishing Helper]: New Misc module, off by default. Your first Fishing cast starts a session in which a double right-click on the game world recasts Fishing and master/effects volume go up while music and ambience are muted. Everything goes back when you stop fishing for a while, enter combat or see a loading screen.",
+		"[NamePlates]: New NPC Role Icons. Friendly NPCs show what they offer next to their name (vendor, repair, trainer, flight master, innkeeper, banker...), using the same icon your mouse cursor shows over them.",
 		"[Quick Grid]: New Pets deck for warlocks and hunters with your known demons or Call Pet 1-5, clockwise from the top.",
 	},
 	IMPROVEMENTS = {
