@@ -123,6 +123,7 @@ module:AddOptions(function()
 		}
 	end
 
+	F.MarkTabAsNew("nameplates")
 	options.nameplates = {
 		type = "group",
 		name = module:AddCategorieIcon(L["NamePlates"], "nameplates"),

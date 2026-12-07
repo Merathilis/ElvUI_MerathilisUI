@@ -373,17 +373,20 @@ module:AddOptions(function()
 			desc = {
 				order = 0,
 				type = "description",
-				fontSize = "medium",
+				dialogControl = "MERNewFeatureLabel",
+				width = "full",
 				name = function()
+					local text =
+						L["When one of these talent loadouts becomes active, by the Loadout Manager or by hand, its action bar layout is applied."]
 					if LayoutsOff() then
-						return Grey(
+						text = Grey(
 							L["Turn on Action Bar Layouts under Modules - ActionBars to link layouts to your talent loadouts."]
 						)
 					elseif #ABL:GetLayoutNames() == 0 then
-						return Grey(L["Save an action bar layout under Modules - ActionBars first."])
+						text = Grey(L["Save an action bar layout under Modules - ActionBars first."])
 					end
 
-					return L["When one of these talent loadouts becomes active, by the Loadout Manager or by hand, its action bar layout is applied."]
+					return F.NewFeatureTrailingText(text)
 				end,
 			},
 		}
@@ -442,6 +445,7 @@ module:AddOptions(function()
 	---------------------------------------------------------------------------
 	--  Page
 	---------------------------------------------------------------------------
+	F.MarkTabAsNew("loadoutManager")
 	options.loadoutManager = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Loadout Manager"], "loadout_manager"),
@@ -873,7 +877,7 @@ module:AddOptions(function()
 				order = 55,
 				type = "group",
 				guiInline = true,
-				name = F.NewFeatureText(L["Action Bar Layouts"]),
+				name = L["Action Bar Layouts"],
 				args = LayoutLinkArgs(),
 			},
 

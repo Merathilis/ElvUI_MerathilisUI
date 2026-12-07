@@ -20,6 +20,7 @@ module:AddOptions(function()
 		BC:RefreshBankCategoryFrame()
 	end
 
+	F.MarkTabAsNew("bags")
 	options.bags = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Bags"], "bags"),

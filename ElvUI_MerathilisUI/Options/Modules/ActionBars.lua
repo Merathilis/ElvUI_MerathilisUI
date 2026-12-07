@@ -16,6 +16,7 @@ module:AddOptions(function()
 			or not E.db.mui.actionbars.assistedRotation.enable
 	end
 
+	F.MarkTabAsNew("actionbars")
 	options.actionbars = {
 		type = "group",
 		name = module:AddCategorieIcon(L["ActionBars"], "actionbars"),
