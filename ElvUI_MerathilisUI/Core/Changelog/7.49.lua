@@ -9,5 +9,6 @@ MER.Changelog[749] = {
 	IMPROVEMENTS = {
 		"[Profiles]: The SkironCooldownManager profile now sizes the top cooldown row for each specialization, so it ends flush with the player power bar no matter how many icons the spec shows.",
 		"[Installer]: Friendly NPC nameplates now show their names in the NPC's reaction color.",
+		"[HoverCast]: The macro picker no longer lists macros that only cast spells this character doesn't know. Macros with items or anything it can't judge stay listed.",
 	},
 }
