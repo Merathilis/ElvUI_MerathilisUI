@@ -1673,6 +1673,15 @@ function module:UpdateCharacterStats()
 				statFrame.stringId = stat.stat
 				statFrame.onEnterFunc = nil
 				statFrame.UpdateTooltip = nil
+				-- Pooled frames come back hidden, and many of Forever's update functions
+				-- (hit chance, weapon damage) never call Show: they only Hide a stat the
+				-- character can't have. Show first and clear what the last stat left, so
+				-- a function that returns early without a label hides the row.
+				statFrame.numericValue = nil
+				if statFrame.Label then
+					statFrame.Label:SetText("")
+				end
+				statFrame:Show()
 
 				local updateFunc = module.StatUpdateOverrides[stat.stat] or _G.PAPERDOLL_STATINFO[stat.stat].updateFunc
 				local ok = pcall(updateFunc, statFrame, "player")
@@ -1682,6 +1691,11 @@ function module:UpdateCharacterStats()
 					end
 					statFrame.numericValue = nil
 					statFrame:Show()
+				elseif statFrame.Label then
+					local labelText = statFrame.Label:GetText()
+					if not labelText or labelText == "" then
+						statFrame:Hide()
+					end
 				end
 
 				-- Mode 1 hides at the stat's hideAt value, mode 2 at its hideAt or 0. A secret
