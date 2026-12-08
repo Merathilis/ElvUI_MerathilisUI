@@ -6,13 +6,15 @@ local min = math.min
 local CreateFrame = CreateFrame
 local GetMoneyString = GetMoneyString
 local C_Item = C_Item
+local C_TradeSkillUI = C_TradeSkillUI
 
 -- A few rows of the Loot Feed, built and laid out by the module itself
 -- (BuildRow, LayoutRow), so preview and feed share one look. Used as
 -- `dialogControl` on a description named "lootFeed".
 
 local PADDING = 8
-local ROW_GAP = 4
+-- Bismuth rank 3, shows the profession quality icon
+local REAGENT_ID = 210932
 
 local function GetQualityColor(quality)
 	local color = _G.ITEM_QUALITY_COLORS[quality]
@@ -21,15 +23,20 @@ end
 
 -- Names and icons from the item cache when there, else plain stand-ins
 local function GetSamples()
-	local linenName = C_Item.GetItemNameByID(2589) or "Linen Cloth"
+	local reagentName = C_Item.GetItemNameByID(REAGENT_ID) or "Bismuth"
+	local reagentQuality = C_TradeSkillUI
+		and C_TradeSkillUI.GetItemReagentQualityInfo
+		and C_TradeSkillUI.GetItemReagentQualityInfo(REAGENT_ID)
 	local swordName = C_Item.GetItemNameByID(19019) or "Thunderfury"
 
 	return {
 		{
-			icon = C_Item.GetItemIconByID(2589) or 132889,
-			name = linenName,
+			icon = C_Item.GetItemIconByID(REAGENT_ID) or 132889,
+			name = reagentName,
 			quality = 1,
 			color = GetQualityColor(1),
+			-- A stand-in tier when the item is not cached yet
+			qualityAtlas = reagentQuality and reagentQuality.iconChat or "Professions-ChatIcon-Quality-Tier3",
 			countText = "x5",
 			bumpText = "+2",
 		},
@@ -69,7 +76,7 @@ local function Update(widget)
 	local samples = GetSamples()
 	local count = min(db.maxRows, #widget.rows)
 
-	local height = count * db.rowHeight + (count - 1) * ROW_GAP
+	local height = count * db.rowHeight + (count - 1) * db.spacing
 	widget.frame:SetHeight(height + PADDING * 2)
 
 	local holder = widget.holder
@@ -87,7 +94,7 @@ local function Update(widget)
 			GetLootFeed():LayoutRow(row, sample)
 			row.timer:SetWidth(row.timerWidth * (0.3 + 0.2 * i))
 
-			local offset = (count - i) * (db.rowHeight + ROW_GAP)
+			local offset = (count - i) * (db.rowHeight + db.spacing)
 			row:ClearAllPoints()
 			if up then
 				row:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", 0, offset)

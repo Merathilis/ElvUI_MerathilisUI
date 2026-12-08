@@ -117,6 +117,20 @@ module:AddOptions(function()
 						return ModuleDisabled() or not E.db.mui.lootFeed.items
 					end,
 				},
+				qualityIcon = module.Segmented({
+					order = 6,
+					type = "select",
+					name = L["Profession Quality"],
+					desc = L["Shows the profession quality icon of reagents and crafted items next to their name, so different ranks of the same item can be told apart."],
+					values = {
+						NONE = L["None"],
+						BEFORE = L["Before Name"],
+						AFTER = L["After Name"],
+					},
+					disabled = function()
+						return ModuleDisabled() or not E.db.mui.lootFeed.items
+					end,
+				}, { "NONE", "BEFORE", "AFTER" }),
 			}),
 			layout = SettingsGroup(6, L["Layout"], {
 				position = module.Segmented({
@@ -145,6 +159,16 @@ module:AddOptions(function()
 				duration = Range(3, L["Duration"], 2, 20, 0.5),
 				width = Range(4, L["Width"], 160, 450),
 				rowHeight = Range(5, L["Height"], 20, 44),
+				spacing = Range(6, L["Spacing"], 0, 20),
+				timerHeight = {
+					order = 7,
+					type = "range",
+					name = L["Timer Bar Height"],
+					desc = L["0 hides the timer bar."],
+					min = 0,
+					max = 6,
+					step = 1,
+				},
 			}),
 			font = {
 				order = 7,

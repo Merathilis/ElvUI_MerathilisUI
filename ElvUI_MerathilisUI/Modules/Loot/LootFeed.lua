@@ -6,6 +6,7 @@ local WS = W:GetModule("Skins")
 local _G = _G
 local format, gsub, tonumber, tostring, type, ipairs, pairs, next, unpack =
 	format, gsub, tonumber, tostring, type, ipairs, pairs, next, unpack
+local ceil, min = math.ceil, math.min
 local tinsert, tremove, wipe = table.insert, table.remove, wipe
 
 local CreateFrame = CreateFrame
@@ -28,6 +29,7 @@ local Item = Item
 
 local C_Item = C_Item
 local C_CurrencyInfo = C_CurrencyInfo
+local C_TradeSkillUI = C_TradeSkillUI
 
 -- What you just got, as small cards in the toast style: items, money,
 -- currencies and skill-ups. The same item again counts up on its row.
@@ -39,9 +41,14 @@ local C_CurrencyInfo = C_CurrencyInfo
 -- skipped.
 local DEBUG_CHANNEL = "LootFeed"
 
-local ROW_GAP = 4
 local STRIP_WIDTH = 2
 local ICON_INSET = 4
+local ICON_GAP = 8
+local NAME_GAP = 6
+local EDGE_GAP = 8
+local QUALITY_GAP = 3
+-- The quality icon is this much taller than the name's font
+local QUALITY_EXTRA = 4
 local SLIDE_OFFSET = 40
 local ANIM_IN = 0.35
 local ANIM_OUT = 0.5
@@ -87,6 +94,20 @@ end
 
 local function GetDB()
 	return E.db.mui.lootFeed
+end
+
+-- Profession quality (reagent rank or crafted quality) of an item, as a chat
+-- icon atlas and its tier. Different ranks of a reagent look the same otherwise.
+local function GetProfessionQuality(itemInfo)
+	if not C_TradeSkillUI or not C_TradeSkillUI.GetItemReagentQualityInfo then
+		return
+	end
+
+	local info = C_TradeSkillUI.GetItemReagentQualityInfo(itemInfo)
+		or (C_TradeSkillUI.GetItemCraftedQualityInfo and C_TradeSkillUI.GetItemCraftedQualityInfo(itemInfo))
+	if info and info.iconChat then
+		return info.iconChat, info.quality
+	end
 end
 
 local function GetQualityColor(quality)
@@ -153,18 +174,17 @@ function module:BuildRow(parent)
 
 	local timer = row:CreateTexture(nil, "ARTWORK")
 	timer:SetPoint("BOTTOMLEFT", strip, "BOTTOMRIGHT")
-	timer:SetHeight(1)
 	timer:SetColorTexture(COLOR_ACCENT[1], COLOR_ACCENT[2], COLOR_ACCENT[3], 0.7)
 	row.timer = timer
 
 	local icon = row:CreateTexture(nil, "OVERLAY")
-	icon:SetPoint("LEFT", row, "LEFT", STRIP_WIDTH + 8, 0)
+	icon:SetPoint("LEFT", row, "LEFT", STRIP_WIDTH + ICON_GAP, 0)
 	icon:SetTexCoord(unpack(E.TexCoords))
 	S:CreateBG(icon)
 	row.icon = icon
 
 	row.bump = row:CreateFontString(nil, "OVERLAY")
-	row.bump:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+	row.bump:SetPoint("RIGHT", row, "RIGHT", -EDGE_GAP, 0)
 	row.bump:SetTextColor(COLOR_ACCENT[1], COLOR_ACCENT[2], COLOR_ACCENT[3])
 
 	row.count = row:CreateFontString(nil, "OVERLAY")
@@ -173,8 +193,10 @@ function module:BuildRow(parent)
 	row.name = row:CreateFontString(nil, "OVERLAY")
 	row.name:SetJustifyH("LEFT")
 	row.name:SetWordWrap(false)
-	row.name:SetPoint("LEFT", icon, "RIGHT", 8, 0)
-	row.name:SetPoint("RIGHT", row.count, "LEFT", -6, 0)
+
+	-- Profession quality, placed before or after the name by LayoutRow
+	row.quality = row:CreateTexture(nil, "OVERLAY")
+	row.quality:Hide()
 
 	-- The shine of epic loot runs inside the row only
 	local clip = CreateFrame("Frame", nil, row)
@@ -231,8 +253,10 @@ function module:LayoutRow(row, entry)
 	if entry.bumpText then
 		row.count:SetPoint("RIGHT", row.bump, "LEFT", -4, 0)
 	else
-		row.count:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+		row.count:SetPoint("RIGHT", row, "RIGHT", -EDGE_GAP, 0)
 	end
+
+	self:LayoutName(row, entry)
 
 	local bg = E.media.backdropfadecolor
 	row.backdrop:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
@@ -243,6 +267,51 @@ function module:LayoutRow(row, entry)
 	end
 
 	row.timerWidth = db.width - STRIP_WIDTH - E.mult * 2
+	row.timer:SetHeight(db.timerHeight > 0 and db.timerHeight or 1)
+	row.timer:SetAlpha(db.timerHeight > 0 and 1 or 0)
+end
+
+-- Name and profession quality icon: before the name, or right behind its text.
+-- Behind it, the name is cut to the room left, so a long name keeps the icon.
+function module:LayoutName(row, entry)
+	local db = GetDB()
+	local name, quality = row.name, row.quality
+	local atlas = db.qualityIcon ~= "NONE" and entry.qualityAtlas
+	local iconSize = db.rowHeight - ICON_INSET * 2
+
+	name:ClearAllPoints()
+	-- A width from an earlier "after" layout would hold against the anchors
+	name:SetWidth(0)
+	quality:ClearAllPoints()
+	if not atlas then
+		quality:Hide()
+		name:SetPoint("LEFT", row.icon, "RIGHT", ICON_GAP, 0)
+		name:SetPoint("RIGHT", row.count, "LEFT", -NAME_GAP, 0)
+		return
+	end
+
+	local _, fontSize = name:GetFont()
+	local size = (fontSize or db.font.size) + QUALITY_EXTRA
+	quality:SetAtlas(atlas)
+	quality:SetSize(size, size)
+	quality:Show()
+
+	if db.qualityIcon == "BEFORE" then
+		quality:SetPoint("LEFT", row.icon, "RIGHT", ICON_GAP, 0)
+		name:SetPoint("LEFT", quality, "RIGHT", QUALITY_GAP, 0)
+		name:SetPoint("RIGHT", row.count, "LEFT", -NAME_GAP, 0)
+		return
+	end
+
+	-- Room right of the name: the count and the bump texts with their gaps
+	local right = EDGE_GAP + row.count:GetUnboundedStringWidth()
+	if entry.bumpText then
+		right = right + 4 + row.bump:GetUnboundedStringWidth()
+	end
+	local room = db.width - STRIP_WIDTH - ICON_GAP - iconSize - ICON_GAP - right - NAME_GAP - QUALITY_GAP - size
+	name:SetPoint("LEFT", row.icon, "RIGHT", ICON_GAP, 0)
+	name:SetWidth(min(ceil(name:GetUnboundedStringWidth()) + 1, room > 1 and room or 1))
+	quality:SetPoint("LEFT", name, "RIGHT", QUALITY_GAP, 0)
 end
 
 local function ReleaseRow(row)
@@ -317,7 +386,7 @@ function module:LayoutRows()
 	local db = GetDB()
 	-- Above the chat there is only room upwards
 	local up = db.position == "AUTO" or db.growDirection ~= "DOWN"
-	local step = db.rowHeight + ROW_GAP
+	local step = db.rowHeight + db.spacing
 
 	for i, row in ipairs(active) do
 		local offset = (#active - i) * step
@@ -451,6 +520,8 @@ function module:AddItem(link, quantity)
 			return
 		end
 
+		local qualityAtlas, professionQuality = GetProfessionQuality(link)
+
 		local itemLevelText
 		if C_Item.IsEquippableItem(link) then
 			local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(link)
@@ -462,12 +533,14 @@ function module:AddItem(link, quantity)
 		end
 
 		module:AddEntry({
-			key = "item:" .. itemID,
+			-- Crafted gear shares its item ID across qualities, each gets its own row
+			key = "item:" .. itemID .. ":" .. (professionQuality or 0),
 			link = link,
 			icon = item:GetItemIcon(),
 			name = item:GetItemName(),
 			quality = quality,
 			color = GetQualityColor(quality),
+			qualityAtlas = qualityAtlas,
 			total = quantity or 1,
 			itemLevelText = itemLevelText,
 			update = UpdateItemEntry,
@@ -973,6 +1046,8 @@ end
 
 local TEST_ITEMS = {
 	{ id = 2589, quantity = 3 }, -- Linen Cloth
+	{ id = 210931, quantity = 4 }, -- Bismuth rank 2, for the profession quality icon
+	{ id = 210932, quantity = 2 }, -- Bismuth rank 3
 	{ id = 6948, quantity = 1 }, -- Hearthstone
 	{ id = 19019, quantity = 1 }, -- Thunderfury, a legendary for the shine
 }
@@ -1009,6 +1084,7 @@ function module:Test()
 					name = item:GetItemName(),
 					quality = quality,
 					color = GetQualityColor(quality),
+					qualityAtlas = GetProfessionQuality(info.id),
 					total = info.quantity,
 					update = UpdateItemEntry,
 				})
