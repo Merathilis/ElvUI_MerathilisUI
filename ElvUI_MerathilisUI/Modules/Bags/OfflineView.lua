@@ -31,7 +31,6 @@ local time = time
 
 local C_Item_GetItemInfo = C_Item.GetItemInfo
 local C_Item_GetItemInfoInstant = C_Item.GetItemInfoInstant
-local C_Item_GetItemQualityColor = C_Item.GetItemQualityColor
 local C_Item_RequestLoadItemDataByID = C_Item.RequestLoadItemDataByID
 
 local Offline = module.Offline
@@ -300,14 +299,21 @@ local function PaintSlot(slot, item, size)
 	slot:Size(size)
 	slot.icon:SetTexture(item.icon or PET_CAGE_ICON)
 	slot.countText:SetText(item.count > 1 and item.count or "")
-	local level = module.db.itemLevel.enable and module.GetDisplayItemLevel(item.str, item.quality)
-	slot.levelText:SetText(level or "")
-	if item.quality > 1 then
-		local r, g, b = C_Item_GetItemQualityColor(item.quality)
-		slot:SetBackdropBorderColor(r, g, b)
-	else
-		slot:SetBackdropBorderColor(unpack(E.media.bordercolor))
+	-- Same quality color, item level font and position as the live bag slots
+	-- (CategoryFrame), so a saved inventory reads like the real one.
+	local r, g, b = E:GetItemQualityColor(item.quality)
+	slot:SetBackdropBorderColor(r, g, b)
+	if E.ForceBorderColor then
+		E:ForceBorderColor(slot, r, g, b)
 	end
+
+	local itemLevel = module.db.itemLevel
+	local level = itemLevel.enable and module.GetDisplayItemLevel(item.str, item.quality)
+	local levelFont = itemLevel.font
+	slot.levelText:FontTemplate(levelFont.name, levelFont.size, levelFont.style)
+	module.PositionSlotText(slot.levelText, levelFont.position)
+	slot.levelText:SetText(level or "")
+	slot.levelText:SetTextColor(r, g, b)
 	slot:Show()
 end
 
