@@ -14,6 +14,7 @@ MER.Changelog[749] = {
 	},
 	IMPROVEMENTS = {
 		"[Loot Feed]: Reagents and crafted items now show their profession quality icon before or after the name, so different ranks of the same herb or ore can be told apart. New options for the spacing between cards and the timer bar height.",
+		"[Bags]: Other characters' bags and banks now color item levels and item borders by quality like your own bags, and use the same item level font and position.",
 		"[Bags]: Dim Unusable Items now also darkens what the auction house, the mailbox's Send tab or a vendor won't take: items that can't be auctioned, bound items that can't be mailed and items without a sell price. Can be turned off separately.",
 		"[Profiles]: The SkironCooldownManager profile now sizes the top cooldown row for each specialization, so it ends flush with the player power bar no matter how many icons the spec shows.",
 		"[Installer]: Friendly NPC nameplates now show their names in the NPC's reaction color.",
