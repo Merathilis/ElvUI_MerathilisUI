@@ -1,0 +1,42 @@
+name: Luacheck
+
+# Lints the addon with the repo's .luacheckrc on every push and pull request
+# that touches Lua code or the luacheck config.
+
+on:
+    push:
+        paths:
+            - "**.lua"
+            - ".luacheckrc"
+            - ".github/workflows/luacheck.yml"
+    pull_request:
+        paths:
+            - "**.lua"
+            - ".luacheckrc"
+            - ".github/workflows/luacheck.yml"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: luacheck-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    luacheck:
+        name: Luacheck
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Install luacheck
+              run: |
+                  sudo apt-get update -qq
+                  sudo apt-get install -y -qq luarocks
+                  sudo luarocks install luacheck
+
+            - name: Run luacheck
+              run: luacheck ElvUI_MerathilisUI -q
