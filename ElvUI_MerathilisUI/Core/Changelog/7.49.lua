@@ -5,6 +5,7 @@ MER.Changelog[749] = {
 	FIXES = {
 		"[Armory]: On WoW Forever, stats like Hit Chance or Mainhand Damage set to Always Show no longer stay hidden in the character stats.",
 		"[Profiles]: The WindTools profile now keeps the objective tracker text size after the installer reloads the UI, so it no longer has to be applied a second time.",
+		"[Quick Grid]: A grid opened while holding the right mouse button to turn the camera can now be steered, and the camera keeps turning after the grid closes while the button is still held.",
 	},
 	NEW = {
 		"[ActionBars]: New Action Bar Layouts, off by default. Save what is on your action bars as a layout for the whole account, put it back on any spec or character, undo the last apply and share layouts as a code. Also with /muibars <layout>.",

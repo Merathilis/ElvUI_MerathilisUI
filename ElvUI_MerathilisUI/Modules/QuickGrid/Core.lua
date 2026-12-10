@@ -20,7 +20,11 @@ local GetBindingKey = GetBindingKey
 local GetCursorPosition = GetCursorPosition
 local InCombatLockdown = InCombatLockdown
 local IsMounted = IsMounted
+local IsMouseButtonDown = IsMouseButtonDown
+local IsMouselooking = IsMouselooking
 local IsShiftKeyDown = IsShiftKeyDown
+local MouselookStart = MouselookStart
+local MouselookStop = MouselookStop
 local SecureButton_GetModifiedAttribute = SecureButton_GetModifiedAttribute
 local SecureHandlerSetFrameRef = SecureHandlerSetFrameRef
 local SecureHandlerWrapScript = SecureHandlerWrapScript
@@ -178,6 +182,46 @@ local function GetSector(dx, dy, deadzone)
 		return dy > 0 and 2 or 4
 	end
 	return dy < 0 and 6 or 8
+end
+
+-- Turning the camera with the right button held pins and hides the cursor, so
+-- the grid could not be steered. The key down stops it before the snippet reads
+-- the cursor; the grid hiding starts it again while the right button is still
+-- down, so the camera carries on. A mouselook started by an addon does not end
+-- on the button release by itself, so a GLOBAL_MOUSE_UP watch, registered only
+-- while it runs, ends it.
+local mouselookPaused, mouselookGuard
+
+local function PauseMouselook()
+	if IsMouselooking() then
+		MouselookStop()
+		mouselookPaused = true
+	end
+end
+
+local function ResumeMouselook()
+	if not mouselookPaused then
+		return
+	end
+	mouselookPaused = nil
+	if not IsMouseButtonDown("RightButton") then
+		return
+	end
+
+	if not mouselookGuard then
+		mouselookGuard = CreateFrame("Frame")
+		mouselookGuard:SetScript("OnEvent", function(guard)
+			if IsMouseButtonDown("RightButton") then
+				return
+			end
+			guard:UnregisterEvent("GLOBAL_MOUSE_UP")
+			if IsMouselooking() then
+				MouselookStop()
+			end
+		end)
+	end
+	mouselookGuard:RegisterEvent("GLOBAL_MOUSE_UP")
+	MouselookStart()
 end
 
 -- "ALT-SHIFT-Q" -> "Q"
@@ -495,6 +539,7 @@ function module:CreateDeckButton(key)
 	-- Runs before the snippet: fill the view for this deck
 	button:SetScript("PreClick", function(btn, _, down)
 		if down then
+			PauseMouselook()
 			self:OpenDeck(btn.deckKey)
 		end
 	end)
@@ -602,6 +647,7 @@ end
 
 function module:OnGridHide()
 	self.view:UnregisterAllEvents()
+	ResumeMouselook()
 end
 
 function module:UpdateCooldowns()
