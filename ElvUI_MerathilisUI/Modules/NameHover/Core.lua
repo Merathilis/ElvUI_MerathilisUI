@@ -324,8 +324,11 @@ function module:StyleDisplay(f)
 		f[key]:FontTemplate(nil, db[keys[1]] or keys[3], db[keys[2]] or "SHADOWOUTLINE")
 	end
 
-	local iconSize = db.mainTextSize or FONTS.mainText[3]
+	local iconSize = tonumber(db.mainTextSize) or FONTS.mainText[3]
 	f.combatIcon:SetSize(iconSize, iconSize)
+	-- Kept for the layout: the icon takes a secret alpha (SetAlphaFromBoolean) and hangs on
+	-- the name line, which can hold a secret name, so GetWidth() can return a secret in combat
+	f.combatIconSize = iconSize
 
 	local color = db.backgroundColor
 	if db.background and color then
@@ -416,7 +419,7 @@ function module:LayoutDisplay(f, info)
 	local showIcon = inCombat ~= nil and (E:IsSecretValue(inCombat) or inCombat == true)
 	local leftExtra = 0
 	if showIcon then
-		leftExtra = f.combatIcon:GetWidth() + Layout.COMBAT_ICON_GAP
+		leftExtra = (f.combatIconSize or FONTS.mainText[3]) + Layout.COMBAT_ICON_GAP
 	end
 
 	local forcesUnderWidth = forcesUnder and (forcesW + Layout.SUB_LEFT_INSET) or 0
