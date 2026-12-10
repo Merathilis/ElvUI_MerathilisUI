@@ -1442,6 +1442,51 @@ function MER:SetupUnitframes(layout)
 	E.db["unitframe"]["units"]["target"]["buffs"]["spacing"] = 1
 	E.db["unitframe"]["units"]["target"]["buffs"]["growthX"] = "LEFT"
 	E.db["unitframe"]["units"]["target"]["buffs"]["attachTo"] = "FRAME"
+	E.db["unitframe"]["units"]["target"]["buffs"]["numrows"] = 2
+
+	-- Target buffs: boss auras, defensives, externals, important (offensive cds), purgeable, stealable, own
+	-- every group excludes the earlier ones so nothing shows twice; candidates: true = require, 1 = exclude
+	local excludeAll = "||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!IMPORTANT||!RAID_PLAYER_DISPELLABLE"
+	local targetBuffGroups = {
+		{ filter = "HELPFUL", candidates = { isBossOrRoleAura = true } },
+		{ filter = "HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE", candidates = { isBossOrRoleAura = 1 } },
+		{ filter = "HELPFUL||EXTERNAL_DEFENSIVE", candidates = { isBossOrRoleAura = 1 } },
+		{ filter = "HELPFUL||IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE", candidates = { isBossOrRoleAura = 1 } },
+		{
+			filter = "HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!IMPORTANT",
+			candidates = { isBossOrRoleAura = 1 },
+			useBlocklist = true,
+		},
+		{
+			filter = "HELPFUL" .. excludeAll,
+			candidates = { isStealable = true, isBossOrRoleAura = 1 },
+			useBlocklist = true,
+		},
+		{ filter = "HELPFUL||PLAYER" .. excludeAll, candidates = { isBossOrRoleAura = 1, isStealable = 1 } },
+	}
+
+	local targetBuffLists = E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]
+	if targetBuffLists then
+		for index = 1, E.filterMax or 8 do
+			local data = targetBuffLists["group" .. index]
+			if data then
+				local info = targetBuffGroups[index]
+				data.enable = info ~= nil
+				data.filter = info and info.filter or "HELPFUL"
+				data.maxDuration = 0
+				data.useAllowlist = false
+				data.useBlocklist = info and info.useBlocklist or false
+				data.allowList = "Whitelist"
+				data.blockList = "Blacklist"
+
+				if data.candidates and E.AuraCandidates then
+					for candidate in next, E.AuraCandidates do
+						data.candidates[candidate] = info and info.candidates[candidate] or false
+					end
+				end
+			end
+		end
+	end
 	E.db["unitframe"]["units"]["target"]["raidicon"]["enable"] = true
 	E.db["unitframe"]["units"]["target"]["raidicon"]["position"] = "TOP"
 	E.db["unitframe"]["units"]["target"]["raidicon"]["size"] = 18
