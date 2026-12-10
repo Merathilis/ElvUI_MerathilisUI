@@ -7,6 +7,7 @@ local _G = _G
 local format, gsub, tonumber, tostring, type, ipairs, pairs, next, unpack =
 	format, gsub, tonumber, tostring, type, ipairs, pairs, next, unpack
 local ceil, min = math.ceil, math.min
+local strfind = string.find
 local tinsert, tremove, wipe = table.insert, table.remove, wipe
 
 local CreateFrame = CreateFrame
@@ -66,6 +67,7 @@ local COLOR_MUTED = { 0.6, 0.64, 0.68 }
 
 local MONEY_ICON = "Interface\\Icons\\INV_Misc_Coin_01"
 local SKILL_ICON = "Interface\\Icons\\INV_Misc_Book_09"
+local QUESTION_MARK_ICON = 134400
 
 -- Money from these windows is a trade, not loot
 local MONEY_EXCLUDED_INTERACTIONS = {
@@ -563,6 +565,20 @@ function module:AddMoney(amount)
 	})
 end
 
+-- Blizzard's internal tracking currencies ("EVERGREEN Delves - Tracker ...") count
+-- progress in the background and mean nothing to the player. They have no real icon
+-- (none, or the question mark placeholder) and often an internal name tag.
+local function IsTrackerCurrency(info)
+	local icon = info.iconFileID
+	if not icon or icon == 0 or icon == QUESTION_MARK_ICON then
+		return true
+	end
+
+	local name = info.name
+	-- Internal tags: "[DNT]" (do not translate) or a leading all caps word like "EVERGREEN "
+	return strfind(name, "[DNT]", 1, true) ~= nil or strfind(name, "^%u%u%u+ ") ~= nil
+end
+
 function module:AddCurrency(currencyID, amount)
 	if not GetDB().currency or not currencyID or not amount or amount <= 0 then
 		return
@@ -572,6 +588,11 @@ function module:AddCurrency(currencyID, amount)
 	-- Hidden tracking currencies are never discovered
 	if not info or not info.name or info.name == "" or info.isHeader or not info.discovered then
 		Debug("currency skipped", currencyID, info and info.name)
+		return
+	end
+
+	if IsTrackerCurrency(info) then
+		Debug("tracker currency skipped", currencyID, info.name, info.iconFileID)
 		return
 	end
 
