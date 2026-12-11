@@ -14,6 +14,8 @@ MER.Changelog[749] = {
 		"[Fishing Helper]: New Misc module, off by default. Your first Fishing cast starts a session in which a double right-click on the game world recasts Fishing and master/effects volume go up while music and ambience are muted. Everything goes back when you stop fishing for a while, enter combat or see a loading screen.",
 		"[NamePlates]: New NPC Role Icons. Friendly NPCs show what they offer next to their name (vendor, repair, trainer, flight master, innkeeper, banker...), using the same icon your mouse cursor shows over them.",
 		"[Quick Grid]: New Pets deck for warlocks and hunters with your known demons or Call Pet 1-5, clockwise from the top.",
+		"[Settings History]: New module, off by default. A time machine for your settings: every change to ElvUI, WindTools, MerathilisUI and other ElvUI plugins is recorded with its old and new value when you close the options, at loading screens and on profile switches, copies and resets. Undo a whole entry, like a profile reset or an import, or a single setting. Also with /muihistory and /muiundo.",
+		"[Settings Finder]: New. Point at any part of your interface and it shows which options page belongs to it, Enter opens that page. Start it with /muifind or a key binding.",
 	},
 	IMPROVEMENTS = {
 		"[Loot Feed]: Reagents and crafted items now show their profession quality icon before or after the name, so different ranks of the same herb or ore can be told apart. New options for the spacing between cards and the timer bar height.",
