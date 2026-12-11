@@ -58,6 +58,16 @@ G.keybindProfiles = {
 	classProfiles = {}, -- [class file or "ALL"] = profile name
 }
 
+-- Settings History: the history itself is in its own saved variable, MER_SettingsHistoryDB
+G.settingsHistory = {
+	enable = false,
+	maxEntries = 50,
+	recordGlobal = true, -- account wide settings (E.global) too
+	onOptionsClose = true, -- checkpoint when ElvUI's options window closes
+	onLoadingScreen = true, -- checkpoint at loading screens, reloads and logouts
+	ignored = {}, -- { scope, path = { keys } } left out of the history
+}
+
 G.actionBarLayouts = {
 	enable = false,
 	clearEmpty = true, -- applying a layout empties the slots that are empty in it

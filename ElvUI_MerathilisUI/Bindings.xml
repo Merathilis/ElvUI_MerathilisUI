@@ -13,4 +13,7 @@
 	<Binding name="MER_QUICKGRID_EQUIPMENT" category="MerathilisUI" />
 	<Binding name="MER_QUICKGRID_PETS" category="MerathilisUI" />
 	<Binding name="MER_QUICKGRID_CUSTOM" category="MerathilisUI" />
+	<Binding name="MER_SETTINGSFINDER" category="MerathilisUI">
+		MER_SettingsFinder_Toggle();
+	</Binding>
 </Bindings>

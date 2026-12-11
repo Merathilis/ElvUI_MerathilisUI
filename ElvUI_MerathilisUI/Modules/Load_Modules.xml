@@ -27,6 +27,8 @@
 	<Include file="Panels\Load_Panels.xml"/>
 	<Include file="Profiles\Load_Profiles.xml"/>
 	<Include file="QuickGrid\Load_QuickGrid.xml"/>
+	<Include file="SettingsFinder\Load_SettingsFinder.xml"/>
+	<Include file="SettingsHistory\Load_SettingsHistory.xml"/>
 	<Include file="Theme\Load_Theme.xml"/>
 	<Include file="Tooltip\Load_Tooltip.xml"/>
 	<Include file="Tracker\Load_Tracker.xml"/>
