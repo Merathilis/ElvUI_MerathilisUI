@@ -9,6 +9,7 @@ local hooksecurefunc = hooksecurefunc
 local ipairs = ipairs
 local SetPortraitTexture = SetPortraitTexture
 local UnitCastingInfo = UnitCastingInfo
+local UnitHealthPercent = UnitHealthPercent
 local UnitChannelInfo = UnitChannelInfo
 local UnitClass = UnitClass
 local UnitClassification = UnitClassification
@@ -39,6 +40,14 @@ local CANVAS = 1 / 0.8
 local ICON_INSET = 0.08
 
 local INACTIVE_COLOR = 0.5
+
+-- Health ring (Retail 12.1+): the colored ring is cut radially to the unit's health,
+-- a dark copy of it underneath shows the missing part. The health percent is secret
+-- in combat, it only ever goes straight into the texture.
+-- Radial textures came with the radial status bars of 12.1
+local HEALTH_RING_SUPPORTED = UnitHealthPercent ~= nil and Enum.StatusBarRenderMode ~= nil
+local HEALTH_CURVE = CurveConstants and CurveConstants.ZeroToOne
+local HEALTH_RING_MISSING = { r = 0.15, g = 0.15, b = 0.15, a = 0.9 }
 
 local GRADIENT_COLOR = I.Enum.GradientMode.Color
 
@@ -320,6 +329,21 @@ local function UpdateImage(element, unit)
 	end
 end
 
+local function UpdateHealthRing(element, unit)
+	if not element.healthRing then
+		return
+	end
+
+	-- Arena and other restricted unit tokens can refuse the call, the ring stays full then
+	-- No boolean test on percent, a secret value would throw
+	local ok, percent = pcall(UnitHealthPercent, unit, false, HEALTH_CURVE)
+	if ok then
+		element.ring:SetRadialProgressBarPercent(percent)
+	else
+		element.ring:SetRadialProgressBarPercent(1)
+	end
+end
+
 local function UpdateState(element, unit)
 	local inactive = IsInactive(unit)
 	element.inactive = inactive
@@ -348,6 +372,7 @@ local function Update(self, event, unit)
 	-- Before the state, the ring may take the classification color
 	module:ApplyClassification(element, GetClassification(unit))
 	UpdateState(element, unit)
+	UpdateHealthRing(element, unit)
 
 	if element.PostUpdate then
 		return element:PostUpdate(unit)
@@ -374,6 +399,7 @@ local function StateEvent(self, _, unit)
 	if IsInactive(unit) ~= element.inactive then
 		UpdateState(element, unit)
 	end
+	UpdateHealthRing(element, unit)
 end
 
 local function ColorEvent(self, _, unit)
@@ -413,6 +439,7 @@ local function Enable(self)
 		self:RegisterEvent("UNIT_PORTRAIT_UPDATE", ImageEvent)
 		self:RegisterEvent("UNIT_MODEL_CHANGED", ImageEvent)
 		self:RegisterEvent("UNIT_HEALTH", StateEvent)
+		self:RegisterEvent("UNIT_MAXHEALTH", StateEvent)
 		self:RegisterEvent("UNIT_CONNECTION", ColorEvent)
 		self:RegisterEvent("UNIT_FACTION", ColorEvent)
 		SetCastEvents(self, element.cast)
@@ -431,6 +458,7 @@ local function Disable(self)
 		self:UnregisterEvent("UNIT_PORTRAIT_UPDATE", ImageEvent)
 		self:UnregisterEvent("UNIT_MODEL_CHANGED", ImageEvent)
 		self:UnregisterEvent("UNIT_HEALTH", StateEvent)
+		self:UnregisterEvent("UNIT_MAXHEALTH", StateEvent)
 		self:UnregisterEvent("UNIT_CONNECTION", ColorEvent)
 		self:UnregisterEvent("UNIT_FACTION", ColorEvent)
 		SetCastEvents(self, false)
@@ -468,6 +496,17 @@ function module:CreatePortrait(parent)
 	element.ring = element.canvas:CreateTexture(nil, "OVERLAY")
 	element.ring:SetAllPoints(element.canvas)
 
+	-- The missing health under the health ring, only shown with it
+	element.ringMissing = element.canvas:CreateTexture(nil, "OVERLAY", nil, -1)
+	element.ringMissing:SetAllPoints(element.canvas)
+	element.ringMissing:SetVertexColor(
+		HEALTH_RING_MISSING.r,
+		HEALTH_RING_MISSING.g,
+		HEALTH_RING_MISSING.b,
+		HEALTH_RING_MISSING.a
+	)
+	element.ringMissing:Hide()
+
 	-- Draw layer set by the classification settings
 	element.dragon = element.canvas:CreateTexture(nil, "OVERLAY", nil, 1)
 	element.dragon:Hide()
@@ -491,6 +530,7 @@ function module:StylePortrait(element, size, mirror)
 
 	element.mask:SetTexture(textures[style .. "Mask"], "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 	element.ring:SetTexture(textures[style .. "Ring"])
+	element.ringMissing:SetTexture(textures[style .. "Ring"])
 	element.inner:SetTexture(textures[style .. "Inner"])
 	element.inner:SetShown(db.innerShadow)
 	element.shadow:SetTexture(textures[style .. "Shadow"])
@@ -499,6 +539,28 @@ function module:StylePortrait(element, size, mirror)
 
 	local bg = db.backgroundColor
 	element.bg:SetVertexColor(bg.r, bg.g, bg.b, 1)
+end
+
+function module:PortraitHealthRingSupported()
+	return HEALTH_RING_SUPPORTED
+end
+
+-- Starts at 12 o'clock and runs clockwise, a full ring when turned off
+function module:SetPortraitHealthRing(element, enable)
+	enable = HEALTH_RING_SUPPORTED and enable and true or false
+	element.healthRing = enable
+	element.ringMissing:SetShown(enable)
+
+	if not HEALTH_RING_SUPPORTED then
+		return
+	end
+
+	if enable then
+		element.ring:SetRadialProgressBarStartOffset(0.5)
+		element.ring:SetRadialProgressBarReverse(false)
+	else
+		element.ring:ClearRadialProgressBar()
+	end
 end
 
 -- unitframeType to the option key, the group frames share one
@@ -544,6 +606,7 @@ function module:Configure_Portrait(frame)
 	element:Point(unitDb.point, frame, unitDb.relativePoint, unitDb.xOffset, unitDb.yOffset)
 
 	element.cast = unitDb.cast
+	module:SetPortraitHealthRing(element, db.healthRing)
 
 	if frame:IsElementEnabled("MER_Portrait") then
 		SetCastEvents(frame, element.cast)

@@ -61,6 +61,8 @@ end
 --  Ring factory (shared by the cursor ring, GCD ring and cast ring)
 --  Static display: ring:fg:Show(). Sweeping countdown: ring:StartRing(elapsed, max),
 --  or ring:StartRingFromDuration(durationObject) when the timing is secret.
+--  On Retail 12.1+ the sweep is a radial status bar (ring.bar). The Cooldown widget
+--  then only keeps time for secret durations (no swipe drawn) and ends the sweep.
 -------------------------------------------------------------------------------
 function module:CreateRing(parent, radius)
 	local ring = CreateFrame("Frame", nil, parent)
@@ -86,9 +88,27 @@ function module:CreateRing(parent, radius)
 	ring.cd:SetSwipeTexture(RING_TEX)
 	ring.cd:Hide()
 
+	ring.bar = F.CreateRadialBar(ring, RING_TEX)
+	if ring.bar then
+		ring.bar:SetAllPoints(ring)
+		ring.bar:SetFrameLevel(ring:GetFrameLevel() + 1)
+		ring.bar:Hide()
+
+		-- The bar can't tell when a secret duration is over, the Cooldown can: it hides itself
+		ring.cd:SetDrawSwipe(false)
+		ring.cd:SetScript("OnHide", function()
+			if ring.timerActive then
+				ring:StopRing()
+			end
+		end)
+	end
+
 	function ring:SetRingColor(r, g, b, a)
 		self.fg:SetVertexColor(r, g, b, a)
 		self.cd:SetSwipeColor(r, g, b, a)
+		if self.bar then
+			self.bar:SetStatusBarColor(r, g, b, a)
+		end
 	end
 
 	function ring:SetRingRadius(newRadius)
@@ -103,6 +123,16 @@ function module:CreateRing(parent, radius)
 		self.duration = max(elapsed, 0)
 		self.maxDuration = maxDuration
 		self.fg:Hide()
+
+		if self.bar then
+			-- Known timing: OnUpdate below moves the bar and ends the sweep
+			self.timerActive = nil
+			self.cd:Hide()
+			self.bar:SetValue(self.duration / maxDuration)
+			self.bar:Show()
+			return
+		end
+
 		self.cd:SetCooldown(GetTime() - self.duration, maxDuration)
 		self.cd:Show()
 	end
@@ -115,12 +145,24 @@ function module:CreateRing(parent, radius)
 		end
 		self.duration, self.maxDuration = 0, 0
 		self.fg:Hide()
+
+		if self.bar then
+			self.timerActive = nil -- a restart must not end the new sweep through OnHide
+			self.bar:SetTimerDuration(durationObject)
+			self.bar:Show()
+		end
+
 		self.cd:SetCooldownFromDurationObject(durationObject, true)
 		self.cd:Show()
+		self.timerActive = self.bar and true or nil
 	end
 
 	function ring:StopRing()
+		self.timerActive = nil
 		self.cd:Hide()
+		if self.bar then
+			self.bar:Hide()
+		end
 		if not self.idleHidden then
 			self.fg:Show()
 		end
@@ -139,6 +181,8 @@ function module:CreateRing(parent, radius)
 		self.duration = self.duration + elapsed
 		if self.duration >= self.maxDuration then
 			self:StopRing()
+		elseif self.bar then
+			self.bar:SetValue(self.duration / self.maxDuration)
 		end
 	end)
 

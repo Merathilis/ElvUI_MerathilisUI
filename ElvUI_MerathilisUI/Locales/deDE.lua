@@ -2841,3 +2841,5 @@ L["Where do I set this up? Start the Settings Finder, point at any part of your 
 L["Start it with %s or a key binding (Key Bindings - AddOns - MerathilisUI)."] = "Starte ihn mit %s oder einer Tastenbelegung (Tastaturbelegung - AddOns - MerathilisUI)."
 L["Start Settings Finder"] = "Einstellungs-Finder starten"
 L["Closes the options and starts the Settings Finder."] = "Schließt die Optionen und startet den Einstellungs-Finder."
+L["Health Ring"] = "Lebensring"
+L["The ring around the portrait shows the unit's health, also in combat. The missing part stays dark."] = "Der Ring um das Portrait zeigt das Leben der Einheit, auch im Kampf. Der fehlende Teil bleibt dunkel."

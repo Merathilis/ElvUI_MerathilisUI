@@ -1430,6 +1430,7 @@ P.unitframes = {
 		shadow = true,
 		shadowAlpha = 0.6,
 		innerShadow = true,
+		healthRing = false,
 		classification = {
 			enable = true,
 			style = "DRAGON",

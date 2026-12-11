@@ -976,6 +976,35 @@ function F.GetMedia(mediaPath, mediaName)
 	return mediaFile
 end
 
+-- SVG textures came with 12.1 (as did the radial bars), older clients show the MerathilisUI style instead
+function F.SupportsSVG()
+	return Enum.StatusBarRenderMode ~= nil
+end
+
+---Sets the role icon of a theme (see I.Icons.Role) on a texture, SVG files go through SetSVG
+---@param texture Texture
+---@param theme string
+---@param role "TANK"|"HEALER"|"DAMAGER"
+function F.SetRoleIcon(texture, theme, role)
+	local icons = I.Icons.Role[theme] or I.Icons.Role.MERATHILISUI
+	local file = F.GetMedia(I.Media.RoleIcons, icons[role])
+	local isSVG = strfind(file, "%.svg$") ~= nil
+
+	if isSVG and not texture.SetSVG then
+		file = F.GetMedia(I.Media.RoleIcons, I.Icons.Role.MERATHILISUI[role])
+		isSVG = false
+	end
+
+	if isSVG then
+		texture:SetSVG(file)
+	else
+		if texture.ClearSVG then
+			texture:ClearSVG()
+		end
+		texture:SetTexture(file)
+	end
+end
+
 function F.AddMedia(mediaType, mediaFile, lsmName, lsmType, lsmMask)
 	local path = I.MediaPaths[mediaType]
 	if path then
@@ -1234,4 +1263,39 @@ function F.CalculateUltrawideOffset()
 	else
 		return 0
 	end
+end
+
+-- Radial status bar (Retail 12.1+): the bar fills its texture as a ring segment instead
+-- of stretching it, SetValue/SetMinMaxValues and SetTimerDuration take secret values and
+-- duration objects like a normal bar. Starts at 12 o'clock and fills clockwise.
+-- Returns nil on clients without radial rendering (WoW Forever), callers keep their fallback.
+local RADIAL_RENDER_MODE = Enum.StatusBarRenderMode and Enum.StatusBarRenderMode.Radial
+
+function F.SupportsRadialBar()
+	return RADIAL_RENDER_MODE ~= nil
+end
+
+function F.CreateRadialBar(parent, texture)
+	if not RADIAL_RENDER_MODE then
+		return
+	end
+
+	local bar = CreateFrame("StatusBar", nil, parent)
+	if not bar.SetRenderMode then
+		bar:Hide()
+		return
+	end
+
+	bar:SetStatusBarTexture(texture)
+	bar:SetRenderMode(RADIAL_RENDER_MODE)
+	bar:SetMinMaxValues(0, 1)
+	bar:SetValue(0)
+
+	local tex = bar:GetStatusBarTexture()
+	if tex and tex.SetRadialProgressBarStartOffset then
+		tex:SetRadialProgressBarStartOffset(0.5) -- 0 is the bottom, 0.5 the top
+		tex:SetRadialProgressBarReverse(false)
+	end
+
+	return bar
 end
