@@ -151,13 +151,13 @@ function module:UpdateIcons()
 	local theme = E.db.mui.elvUIIcons.roleIcons.theme
 
 	if self.frame.tankIcon then
-		self.frame.tankIcon:SetTexture(F.GetMedia(I.Media.RoleIcons, I.Icons.Role[theme].TANK))
+		F.SetRoleIcon(self.frame.tankIcon, theme, "TANK")
 	end
 	if self.frame.healIcon then
-		self.frame.healIcon:SetTexture(F.GetMedia(I.Media.RoleIcons, I.Icons.Role[theme].HEALER))
+		F.SetRoleIcon(self.frame.healIcon, theme, "HEALER")
 	end
 	if self.frame.dpsIcon then
-		self.frame.dpsIcon:SetTexture(F.GetMedia(I.Media.RoleIcons, I.Icons.Role[theme].DAMAGER))
+		F.SetRoleIcon(self.frame.dpsIcon, theme, "DAMAGER")
 	end
 end
 

@@ -72,6 +72,7 @@ for theme, prefix in pairs({
 	CUSTOM = "Custom",
 	GRAVED = "Graved",
 	ElvUI = "ElvUI",
+	VECTOR = "Vector",
 }) do
 	I.Icons.Role[theme] = {
 		TANK = prefix .. "Tank",

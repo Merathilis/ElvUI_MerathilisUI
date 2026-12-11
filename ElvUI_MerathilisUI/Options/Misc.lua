@@ -1374,6 +1374,8 @@ module:AddOptions(function()
 							["CUSTOM"] = "CUSTOM",
 							["GRAVED"] = "GRAVED",
 							["ElvUI"] = "ElvUI",
+							-- SVG icons need 12.1+
+							["VECTOR"] = F.SupportsSVG() and (F.NewSign .. "Vector") or nil,
 						},
 					},
 				},

@@ -164,6 +164,11 @@ F.AddMedia("role", "ElvUITank")
 F.AddMedia("role", "ElvUIHealer")
 F.AddMedia("role", "ElvUIDPS")
 
+-- SVG, sharp at any size (Retail 12.1+), see F.SetRoleIcon
+F.AddMedia("role", "VectorTank.svg")
+F.AddMedia("role", "VectorHealer.svg")
+F.AddMedia("role", "VectorDPS.svg")
+
 F.AddMedia("texture", "EmptyTex")
 F.AddMedia("texture", "GlowTex")
 F.AddMedia("texture", "UnlockMode/LockBody")
