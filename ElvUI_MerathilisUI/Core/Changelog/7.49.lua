@@ -10,6 +10,7 @@ MER.Changelog[749] = {
 		"[Loot Feed]: Blizzard's internal tracking currencies, like the 'EVERGREEN Delves - Tracker' entry in Delves, no longer show up as loot.",
 	},
 	NEW = {
+		"[Raid Info]: New role icon style Vector on Retail. The icons are SVG files and stay sharp at any size.",
 		"[ActionBars]: New Action Bar Layouts, off by default. Save what is on your action bars as a layout for the whole account, put it back on any spec or character, undo the last apply and share layouts as a code. Also with /muibars <layout>.",
 		"[Fishing Helper]: New Misc module, off by default. Your first Fishing cast starts a session in which a double right-click on the game world recasts Fishing and master/effects volume go up while music and ambience are muted. Everything goes back when you stop fishing for a while, enter combat or see a loading screen.",
 		"[NamePlates]: New NPC Role Icons. Friendly NPCs show what they offer next to their name (vendor, repair, trainer, flight master, innkeeper, banker...), using the same icon your mouse cursor shows over them.",
@@ -26,5 +27,7 @@ MER.Changelog[749] = {
 		"[HoverCast]: The macro picker no longer lists macros that only cast spells this character doesn't know. Macros with items or anything it can't judge stay listed.",
 		"[Installer]: The target frame now shows all important buffs of your target: boss auras, big defensives (Ice Block, Barkskin...), externals (Pain Suppression, Ironbark...), important buffs like offensive cooldowns, buffs you or your group can purge or steal, and your own buffs, in up to two rows.",
 		"[Loadout Manager]: Talent loadouts can now each be linked to an action bar layout. When a loadout becomes active, by the Loadout Manager or by hand, its layout goes on your bars. On WoW Forever the links are per dual spec group.",
+		"[UnitFrames]: New Health Ring option for portraits, off by default. On Retail the ring around the portrait shows the unit's health, also in combat, the missing part stays dark.",
+		"[Cursor]: On Retail the GCD and cast rings now fill as a real ring (new 12.1 radial bars) instead of the cooldown swipe, also while timings are hidden in combat. WoW Forever keeps the old swipe.",
 	},
 }
