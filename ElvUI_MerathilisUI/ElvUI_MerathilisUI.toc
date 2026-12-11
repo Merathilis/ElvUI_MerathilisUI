@@ -9,11 +9,11 @@
 ## DefaultState: Enabled
 ## Dependencies: ElvUI, ElvUI_WindTools
 ## Group: ElvUI
-## OptionalDeps: SharedMedia, ElvUI_mMediaTag, Details, BigWigs, WorldQuestTab
+## OptionalDeps: SharedMedia, Details, BigWigs, WorldQuestTab
 ## SavedVariables: MER_BagsInventoryDB, MER_SettingsHistoryDB
 ## X-Version: 7.48
 ## X-Credits: Simpy, fang2hou, Benik, Azilroka, Darth Predator, fgprodigal, Blinkii, Siweia, Solor, Elv, Toxi, Blazeflack & all AddOn Authors who inspired me.
-## X-ElvUIVersion: 16.03
+## X-ElvUIVersion: 16.04
 ## X-Curse-Project-Name: MerathilisUI
 ## X-Curse-Project-ID: 97589
 ## X-Wago-ID: VBNBZVNx
