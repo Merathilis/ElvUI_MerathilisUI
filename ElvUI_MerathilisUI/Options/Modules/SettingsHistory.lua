@@ -112,6 +112,7 @@ module:AddOptions(function()
 		return not db.enable or not entry or not selectedChange or not entry.changes[selectedChange]
 	end
 
+	F.MarkTabAsNew("settingsHistory")
 	options.settingsHistory = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Settings History"], "Save"),
@@ -136,7 +137,7 @@ module:AddOptions(function()
 			},
 			enable = module.ToggleCard({
 				order = 2,
-				name = L["Enable"],
+				name = F.NewFeatureText(L["Enable"]),
 				desc = L["Records what changes in your settings. Keeps a copy of your settings in memory to compare with."],
 				image = I.Media.Icons.Categories.Save,
 				get = function()

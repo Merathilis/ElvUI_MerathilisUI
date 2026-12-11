@@ -9,6 +9,7 @@ module:AddOptions(function()
 
 	local options = module.options.modules.args
 
+	F.MarkTabAsNew("settingsFinder")
 	options.settingsFinder = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Settings Finder"], "Tips"),
@@ -16,7 +17,7 @@ module:AddOptions(function()
 			header = {
 				order = 0,
 				type = "header",
-				name = L["Settings Finder"],
+				name = F.NewFeatureText(L["Settings Finder"]),
 			},
 			description = {
 				order = 1,
