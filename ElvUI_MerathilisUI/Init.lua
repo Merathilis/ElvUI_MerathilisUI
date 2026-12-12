@@ -102,6 +102,7 @@ MER.Modules.ActionBarLayouts = MER:NewModule("MER_ActionBarLayouts", "AceEvent-3
 MER.Modules.AddonManager = MER:NewModule("MER_AddonManager")
 MER.Modules.Armory = MER:NewModule("MER_Armory", "AceHook-3.0", "AceEvent-3.0", "AceTimer-3.0")
 MER.Modules.Auras = MER:NewModule("MER_Auras", "AceHook-3.0", "AceEvent-3.0", "AceTimer-3.0")
+MER.Modules.AuraWatch = MER:NewModule("MER_AuraWatch", "AceEvent-3.0", "AceTimer-3.0")
 MER.Modules.BagCategories = MER:NewModule("MER_BagCategories", "AceHook-3.0", "AceEvent-3.0")
 MER.Modules.BuffReminder = MER:NewModule("MER_BuffReminder", "AceEvent-3.0", "AceTimer-3.0")
 MER.Modules.Changelog = MER:NewModule("MER_Changelog", "AceEvent-3.0", "AceTimer-3.0")

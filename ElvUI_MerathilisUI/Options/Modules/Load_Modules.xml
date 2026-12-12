@@ -3,6 +3,7 @@
 	<Script file='AddonManager.lua'/>
 	<Script file='Armory.lua'/>
 	<Script file='Auras.lua'/>
+	<Script file='AuraWatch.lua'/>
 	<Script file='Bags.lua'/>
 	<Script file='BuffReminder.lua'/>
 	<Script file='Chat.lua'/>

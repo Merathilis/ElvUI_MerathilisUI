@@ -2044,6 +2044,64 @@ P.auras = {
 	},
 }
 
+P.auraWatch = {
+	enable = false,
+	combatOnly = false,
+	tooltip = true,
+	font = {
+		name = I.Fonts.Primary,
+		style = "OUTLINE",
+		durationSize = 14,
+		countSize = 12,
+	},
+	-- Presets: extra = spell IDs added, exclude = spell IDs of the preset that are hidden
+	playerBuffs = {
+		enable = true,
+		size = 36,
+		spacing = 4,
+		direction = "LEFT",
+		glow = false,
+		extra = "",
+		exclude = "",
+	},
+	targetDebuffs = {
+		enable = true,
+		size = 36,
+		spacing = 4,
+		direction = "RIGHT",
+		glow = false,
+		pandemic = true,
+		extra = "",
+		exclude = "",
+	},
+	trinkets = {
+		enable = true,
+		size = 36,
+		spacing = 4,
+		direction = "LEFT",
+		glow = true,
+		extra = "",
+		exclude = "",
+	},
+	custom = {},
+}
+
+for index = 1, 8 do
+	P.auraWatch.custom[index] = {
+		enable = false,
+		name = "",
+		type = "BUFF", -- BUFF, DEBUFF, COOLDOWN
+		unit = "player", -- player, target, focus, pet
+		onlyMine = true,
+		spells = "",
+		size = 32,
+		spacing = 4,
+		direction = "RIGHT",
+		glow = false,
+		pandemic = false,
+	}
+end
+
 P.unlockMode = {
 	enable = true,
 	toolbar = true, -- replaces ElvUI's mover popup

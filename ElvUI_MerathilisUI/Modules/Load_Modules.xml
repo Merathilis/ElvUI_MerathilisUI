@@ -6,6 +6,7 @@
 	<Include file="AddonManager\Load_AddonManager.xml"/>
 	<Include file="Armory\Load_Armory.xml"/>
 	<Include file="Auras\Load_Auras.xml"/>
+	<Include file="AuraWatch\Load_AuraWatch.xml"/>
 	<Include file="Bags\Load_Bags.xml"/>
 	<Include file="BuffReminder\Load_BuffReminder.xml"/>
 	<Include file="Chat\Load_Chat.xml"/>
