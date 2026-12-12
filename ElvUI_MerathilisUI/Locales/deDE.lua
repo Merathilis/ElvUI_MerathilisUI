@@ -217,6 +217,8 @@ L["Turns the Teleport Prompt off. You can turn it back on in the MerathilisUI op
 L["Bulk Buy"] = "Großeinkauf"
 L["Shift-click on a vendor item opens a window to buy any amount, also more than one stack. It shows the total cost and how much fits in your bags, and asks before expensive purchases or ones paid with items or currencies."] = "Shift-Klick auf eine Händlerware öffnet ein Fenster, um eine beliebige Menge zu kaufen, auch mehr als einen Stapel. Es zeigt die Gesamtkosten und wie viel in deine Taschen passt und fragt vor teuren Käufen oder solchen, die mit Gegenständen oder Währungen bezahlt werden."
 L["Bulk Buy stopped after %d of %d."] = "Großeinkauf nach %d von %d abgebrochen."
+L["Auto-Confirm Bind on Pickup Rolls"] = "Würfe auf beim Aufheben gebundene Beute automatisch bestätigen"
+L["Skips the bind on pickup confirmation after you roll on an item. Pick below which rolls skip it, all others still ask. Turning it off needs a reload, until then every roll asks."] = "Überspringt die Bestätigung für beim Aufheben gebundene Gegenstände, nachdem du auf einen Gegenstand gewürfelt hast. Wähle unten, welche Würfe sie überspringen, alle anderen fragen weiterhin nach. Das Ausschalten braucht ein Neuladen, bis dahin fragt jeder Wurf nach."
 L["Buy %d x %s for %s?"] = "%d x %s für %s kaufen?"
 L["This purchase is not refundable."] = "Dieser Kauf kann nicht zurückerstattet werden."
 L["Total:"] = "Gesamt:"

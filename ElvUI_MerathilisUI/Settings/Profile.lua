@@ -437,6 +437,12 @@ P.misc = {
 	bulkBuy = {
 		enable = true,
 	},
+	lootConfirm = {
+		enable = false,
+		need = true,
+		greed = true,
+		transmog = true,
+	},
 	singingSockets = {
 		enable = true,
 	},

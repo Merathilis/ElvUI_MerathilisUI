@@ -350,6 +350,57 @@ module:AddOptions(function()
 					}),
 				},
 			}, "enable"),
+			lootConfirm = module.ModuleCard("miscLootConfirm", {
+				order = 49.5,
+				name = L["Auto-Confirm Bind on Pickup Rolls"],
+				get = function(info)
+					return E.db.mui.misc.lootConfirm[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.lootConfirm[info[#info]] = value
+					if info[#info] ~= "enable" then
+						return
+					end
+					if value then
+						MI:LootConfirm()
+					elseif MI:IsLootConfirmActive() then
+						-- Blizzard's popup route only comes back with a reload
+						E:StaticPopup_Show("CONFIG_RL")
+					end
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["Skips the bind on pickup confirmation after you roll on an item. Pick below which rolls skip it, all others still ask. Turning it off needs a reload, until then every roll asks."],
+					}),
+					need = {
+						order = 2,
+						type = "toggle",
+						name = _G.NEED,
+						disabled = function()
+							return not E.db.mui.misc.lootConfirm.enable
+						end,
+					},
+					greed = {
+						order = 3,
+						type = "toggle",
+						name = _G.GREED,
+						disabled = function()
+							return not E.db.mui.misc.lootConfirm.enable
+						end,
+					},
+					transmog = {
+						order = 4,
+						type = "toggle",
+						name = _G.TRANSMOGRIFY,
+						hidden = E.Forever,
+						disabled = function()
+							return not E.db.mui.misc.lootConfirm.enable
+						end,
+					},
+				},
+			}, "enable"),
 			copyMog = module.ModuleCard("miscCopyMog", {
 				order = 50,
 				name = L["Copy Transmog"],

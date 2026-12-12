@@ -225,6 +225,8 @@ L["Turns the Teleport Prompt off. You can turn it back on in the MerathilisUI op
 L["Bulk Buy"] = true
 L["Shift-click on a vendor item opens a window to buy any amount, also more than one stack. It shows the total cost and how much fits in your bags, and asks before expensive purchases or ones paid with items or currencies."] = true
 L["Bulk Buy stopped after %d of %d."] = true
+L["Auto-Confirm Bind on Pickup Rolls"] = true
+L["Skips the bind on pickup confirmation after you roll on an item. Pick below which rolls skip it, all others still ask. Turning it off needs a reload, until then every roll asks."] = true
 L["Buy %d x %s for %s?"] = true
 L["This purchase is not refundable."] = true
 L["Total:"] = true

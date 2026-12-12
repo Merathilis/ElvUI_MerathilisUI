@@ -18,6 +18,7 @@
 	<Script file="GroupFinderFilter.lua"/>
 	<Script file="GuildBest.lua"/>
 	<Script file="IconSearch.lua"/>
+	<Script file="LootConfirm.lua"/>
 	<Script file="ParagonBar.lua"/>
 	<Script file="PetFilterTab.lua"/>
 	<Script file="QueueTimer.lua"/>

@@ -17,6 +17,7 @@ MER.Changelog[749] = {
 		"[Quick Grid]: New Pets deck for warlocks and hunters with your known demons or Call Pet 1-5, clockwise from the top.",
 		"[Settings History]: New module, off by default. A time machine for your settings: every change to ElvUI, WindTools, MerathilisUI and other ElvUI plugins is recorded with its old and new value when you close the options, at loading screens and on profile switches, copies and resets. Undo a whole entry, like a profile reset or an import, or a single setting. Also with /muihistory and /muiundo.",
 		"[Settings Finder]: New. Point at any part of your interface and it shows which options page belongs to it, Enter opens that page. Start it with /muifind or a key binding.",
+		"[Misc]: New Auto-Confirm Bind on Pickup Rolls, off by default. Rolling Need, Greed or Transmog on a bind on pickup item skips the confirmation, each roll kind can be picked. Stays off while ProjectAzilroka's Loot Confirm is enabled.",
 	},
 	IMPROVEMENTS = {
 		"[Loot Feed]: Reagents and crafted items now show their profession quality icon before or after the name, so different ranks of the same herb or ore can be told apart. New options for the spacing between cards and the timer bar height.",
