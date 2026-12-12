@@ -10,6 +10,7 @@ MER.Changelog[749] = {
 		"[Loot Feed]: Blizzard's internal tracking currencies, like the 'EVERGREEN Delves - Tracker' entry in Delves, no longer show up as loot.",
 	},
 	NEW = {
+		"[Aura Watch]: New module, off by default, Retail only. Shows important auras as icons where you want them: buffs of your spec, your debuffs on the target with a pandemic highlight, the buffs of your on use trinkets and up to 8 own groups of spell IDs for buffs, debuffs or cooldowns. Uses Midnight's aura containers, so it keeps working in combat.",
 		"[Raid Info]: New role icon style Vector on Retail. The icons are SVG files and stay sharp at any size.",
 		"[ActionBars]: New Action Bar Layouts, off by default. Save what is on your action bars as a layout for the whole account, put it back on any spec or character, undo the last apply and share layouts as a code. Also with /muibars <layout>.",
 		"[Fishing Helper]: New Misc module, off by default. Your first Fishing cast starts a session in which a double right-click on the game world recasts Fishing and master/effects volume go up while music and ambience are muted. Everything goes back when you stop fishing for a while, enter combat or see a loading screen.",
