@@ -2785,6 +2785,8 @@ L["Where do I set this up? Start the Settings Finder, point at any part of your 
 L["Start it with %s or a key binding (Key Bindings - AddOns - MerathilisUI)."] = true
 L["Start Settings Finder"] = true
 L["Closes the options and starts the Settings Finder."] = true
+L["Settings Tools"] = true
+L["Two helpers for your settings: the Settings Finder shows which options page belongs to a part of your interface, the Settings History records your changes and can undo them."] = true
 L["Health Ring"] = true
 L["The ring around the portrait shows the unit's health, also in combat. The missing part stays dark."] = true
 L["Aura Watch"] = true

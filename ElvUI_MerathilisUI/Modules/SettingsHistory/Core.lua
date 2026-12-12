@@ -796,7 +796,7 @@ function module:Initialize()
 end
 
 local function OpenPage()
-	E:ToggleOptions("mui,modules,settingsHistory")
+	E:ToggleOptions("mui,modules,settingsTools,settingsHistory")
 end
 
 MER:AddCommand("SETTINGSHISTORY", { "/muihistory" }, OpenPage)
