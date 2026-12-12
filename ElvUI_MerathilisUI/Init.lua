@@ -93,6 +93,9 @@ do
 	MER.DiscordURL = "https://discord.gg/28We6esE9v"
 	MER.WebsiteURL = "https://merathilisui.com"
 	MER.Title = format("|cffffffff%s|r|cffff7d0a%s|r ", "Merathilis", "UI")
+
+	-- Colored category name in Blizzard's key bindings (Bindings.xml)
+	_G.BINDING_CATEGORY_ELVUI_MERATHILISUI = strtrim(MER.Title)
 end
 
 -- Modules

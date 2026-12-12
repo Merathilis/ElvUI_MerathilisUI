@@ -1,19 +1,19 @@
 <Bindings>
-	<Binding name="MER_NAMEHOVER_INSPECT" category="MerathilisUI" runOnUp="true">
+	<Binding name="MER_NAMEHOVER_INSPECT" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" runOnUp="true">
 		if keystate == "down" then
 			MER_NameHover_SetInspectBindingState(true);
 		else
 			MER_NameHover_SetInspectBindingState(false);
 		end
 	</Binding>
-	<Binding name="MER_QUICKGRID_TELEPORTS" header="MER_QUICKGRID" category="MerathilisUI" />
-	<Binding name="MER_QUICKGRID_TRAVEL" category="MerathilisUI" />
-	<Binding name="MER_QUICKGRID_MARKERS" category="MerathilisUI" />
-	<Binding name="MER_QUICKGRID_PROFESSIONS" category="MerathilisUI" />
-	<Binding name="MER_QUICKGRID_EQUIPMENT" category="MerathilisUI" />
-	<Binding name="MER_QUICKGRID_PETS" category="MerathilisUI" />
-	<Binding name="MER_QUICKGRID_CUSTOM" category="MerathilisUI" />
-	<Binding name="MER_SETTINGSFINDER" category="MerathilisUI">
+	<Binding name="MER_QUICKGRID_TELEPORTS" header="MER_QUICKGRID" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" />
+	<Binding name="MER_QUICKGRID_TRAVEL" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" />
+	<Binding name="MER_QUICKGRID_MARKERS" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" />
+	<Binding name="MER_QUICKGRID_PROFESSIONS" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" />
+	<Binding name="MER_QUICKGRID_EQUIPMENT" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" />
+	<Binding name="MER_QUICKGRID_PETS" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" />
+	<Binding name="MER_QUICKGRID_CUSTOM" category="BINDING_CATEGORY_ELVUI_MERATHILISUI" />
+	<Binding name="MER_SETTINGSFINDER" category="BINDING_CATEGORY_ELVUI_MERATHILISUI">
 		MER_SettingsFinder_Toggle();
 	</Binding>
 </Bindings>
