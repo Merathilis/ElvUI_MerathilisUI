@@ -11,6 +11,7 @@ MER.Changelog[749] = {
 		"[Skins]: The BugSack version line shows up again with the new BugSack window. It now sits in its own bar above the window, because the title bar is full with the search box and send button, and also shows the WoW version and build.",
 	},
 	NEW = {
+		"[Misc]: New Paragon Rewards, on by default. The tooltip of a paragon faction in the reputation panel lists the mounts, pets, toys and other collectables its reward cache can hold, with a check mark for the ones you already have. Based on the list of NDui_Plus.",
 		"[Aura Watch]: New module, off by default, Retail only. Shows important auras as icons where you want them: buffs of your spec, your debuffs on the target with a pandemic highlight, the buffs of your on use trinkets and up to 8 own groups of spell IDs for buffs, debuffs or cooldowns. Uses Midnight's aura containers, so it keeps working in combat.",
 		"[Raid Info]: New role icon style Vector on Retail. The icons are SVG files and stay sharp at any size.",
 		"[ActionBars]: New Action Bar Layouts, off by default. Save what is on your action bars as a layout for the whole account, put it back on any spec or character, undo the last apply and share layouts as a code. Also with /muibars <layout>.",
