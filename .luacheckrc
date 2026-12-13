@@ -60,6 +60,7 @@ read_globals = {
 	"ElvUF",
 	"ElvDB",
 	"CreateAnimationGroup", -- ElvUI LibAnim
+	"C_AuraContainerUtil", -- 12.1 aura containers (Aura Watch)
 
 	-- Blizzard frames, fonts and constants from FrameXML (verified against wow-ui-source 12.1.0)
 	"ATTACHMENTS_MAX_RECEIVE",
@@ -34934,6 +34935,8 @@ read_globals = {
 	},
 	AnchorUtil = {
 		fields = {
+			FlowDirection = { fields = { "Down", "Left", "Right", "Up" } }, -- 12.1 flow layout
+			FlowLayoutAxis = { fields = { "Horizontal", "Vertical" } },
 			"AdjustPointByName",
 			"ChainLayout",
 			"CreateAnchor",
@@ -39497,6 +39500,7 @@ read_globals = {
 	},
 	C_StringUtil = {
 		fields = {
+			"CreateNumericRuleFormatter", -- 12.1
 			"EscapeLuaFormatString",
 			"EscapeLuaPatterns",
 			"EscapeQuotedCodes",
@@ -41395,6 +41399,8 @@ read_globals = {
 	},
 	Enum = {
 		fields = {
+			NumericRuleFormatRounding = { fields = { "Down" } }, -- 12.1
+			StatusBarRenderMode = { fields = { "Radial" } }, -- 12.1 radial status bars
 			InputDeviceInterfaceType = { -- WoW Forever (C_InputInterfaceStyle, verified against wow-ui-source forever)
 				fields = { "Gamepad" },
 			},

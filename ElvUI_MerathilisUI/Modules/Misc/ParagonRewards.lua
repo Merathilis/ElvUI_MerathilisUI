@@ -143,7 +143,8 @@ local REWARDS = {
 	[85810] = { { MOUNT, 229951, 2289 } }, -- Venture Company: Venture Co-ordinator
 
 	-- Midnight: the Overflowing Troves (Silvermoon Court 93811, Amani Tribe 93566, Hara'ti 89035, The Singularity 89032,
-	-- Zul'jarra's Forces 93798) hold no collectables, Wowhead saw only gold and potions in about 2600 opened troves (2026-12)
+	-- Zul'jarra's Forces 93798) hold no collectables, Wowhead saw only gold and potions
+	-- in about 2600 opened troves (2026-12)
 }
 
 ---@param itemID number
