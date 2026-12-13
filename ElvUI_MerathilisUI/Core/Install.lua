@@ -2265,6 +2265,50 @@ function MER:DeveloperSettings()
 	-- Bags
 	E.db["mui"]["bags"]["categorizedBags"]["recentNewOnly"] = true
 
+	-- Modules that are off by default: on for the developer, users decide themselves
+	-- Profile (E.db.mui)
+	E.db["mui"]["armory"]["background"]["enable"] = true
+	E.db["mui"]["bags"]["categorizedBags"]["setName"]["enable"] = true
+	E.db["mui"]["bags"]["categorizedBags"]["junkMarker"]["enable"] = true
+	E.db["mui"]["misc"]["autoCombatLog"]["enable"] = true
+	E.db["mui"]["misc"]["dialogKeys"]["enable"] = true
+	E.db["mui"]["misc"]["fishing"]["enable"] = true
+	E.db["mui"]["misc"]["lootConfirm"]["enable"] = true
+	E.db["mui"]["tooltip"]["buffs"]["enable"] = true
+	E.db["mui"]["nameplates"]["targetEmphasis"]["enable"] = true
+	E.db["mui"]["nameplates"]["markerColor"]["enable"] = true
+	E.db["mui"]["nameplates"]["castingColor"]["enable"] = true
+	E.db["mui"]["nameplates"]["executeLine"]["enable"] = true
+	E.db["mui"]["unitframes"]["roundedCorners"]["enable"] = true
+	E.db["mui"]["unitframes"]["executeLine"]["enable"] = true
+	E.db["mui"]["buffReminder"]["raidCheck"]["enable"] = true
+	E.db["mui"]["tracker"]["battleRes"]["enable"] = true
+	E.db["mui"]["tracker"]["bloodlust"]["enable"] = true
+	E.db["mui"]["quickGrid"]["enable"] = true
+	E.db["mui"]["movementAlert"]["timeSpiral"]["enable"] = true
+	E.db["mui"]["movementAlert"]["gateway"]["enable"] = true
+	E.db["mui"]["scale"]["syncInspect"]["enable"] = true
+	E.db["mui"]["cursor"]["enable"] = true
+	E.db["mui"]["cursor"]["trail"]["enable"] = true
+	E.db["mui"]["cursor"]["gcd"]["enable"] = true
+	E.db["mui"]["cursor"]["castCircle"]["enable"] = true
+	if E.Retail then
+		E.db["mui"]["auraWatch"]["enable"] = true
+	end
+
+	-- Private (E.private.mui)
+	E.private["mui"]["skins"]["embed"]["enable"] = true
+	E.private["mui"]["loadoutManager"]["enable"] = true
+
+	-- Global (E.global.mui)
+	E.global["mui"]["bags"]["offline"]["enable"] = true
+	E.global["mui"]["bags"]["autoGold"]["enable"] = true
+	E.global["mui"]["keybindProfiles"]["enable"] = true
+	E.global["mui"]["settingsHistory"]["enable"] = true
+	E.global["mui"]["actionBarLayouts"]["enable"] = true
+	E.global["mui"]["auctionFavorites"]["presets"]["enable"] = true
+	E.global["mui"]["hearthstones"]["enable"] = true
+
 	-- Unitframe Tags
 	E.db["unitframe"]["units"]["raid1"]["customTexts"]["Elv"] = {
 		["font"] = "Expressway",
