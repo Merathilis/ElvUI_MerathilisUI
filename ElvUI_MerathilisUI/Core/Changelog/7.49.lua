@@ -1,7 +1,7 @@
 local MER = unpack(ElvUI_MerathilisUI)
 
 MER.Changelog[749] = {
-	RELEASE_DATE = "TBD",
+	RELEASE_DATE = "13.12.2026",
 	FIXES = {
 		"[Name Hover]: Hovering units in combat (for example in a Delve) no longer throws a Lua error about a secret number value when the combat icon is shown.",
 		"[Armory]: On WoW Forever, stats like Hit Chance or Mainhand Damage set to Always Show no longer stay hidden in the character stats.",
