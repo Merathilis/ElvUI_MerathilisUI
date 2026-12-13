@@ -90,6 +90,14 @@ module:AddOptions(function()
 				name = L["Paragon Progress"],
 				desc = L["Reputation panel bars of paragon factions show the progress towards the next reward instead of a full bar."],
 			}, 0.5),
+			paragonRewards = module.ToggleCard({
+				order = 12.5,
+				name = F.NewFeatureText(L["Paragon Rewards"]),
+				desc = L["The tooltip of a paragon faction in the reputation panel lists the mounts, pets, toys and other collectables of its reward cache and whether you already have them."],
+				hidden = function()
+					return not (_G.ReputationEntryMixin and _G.ReputationEntryMixin.ShowParagonRewardsTooltip)
+				end,
+			}, 0.5),
 			guildBest = module.ToggleCard({
 				order = 13,
 				name = L["Guild Best"],

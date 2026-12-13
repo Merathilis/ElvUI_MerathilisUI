@@ -2822,3 +2822,7 @@ L["Shows your spells all the time with their cooldown on them."] = true
 L["Since Midnight spell IDs can only be matched for buffs on friendly units and debuffs on enemies. A buff on an enemy or a debuff on yourself is not shown."] = true
 L["Spell IDs"] = true
 L["Spell IDs separated by commas, shown in this order. Up to %d."] = true
+
+-- Paragon Rewards
+L["Paragon Rewards"] = true
+L["The tooltip of a paragon faction in the reputation panel lists the mounts, pets, toys and other collectables of its reward cache and whether you already have them."] = true

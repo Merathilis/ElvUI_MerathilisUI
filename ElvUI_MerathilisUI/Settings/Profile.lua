@@ -407,6 +407,7 @@ P.misc = {
 	trainAll = true,
 	queueTimer = true,
 	paragonBar = true,
+	paragonRewards = true,
 	guildBest = true,
 	autoCombatLog = {
 		enable = false,

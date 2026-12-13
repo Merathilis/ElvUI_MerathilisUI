@@ -2881,3 +2881,7 @@ L["Shows your spells all the time with their cooldown on them."] = "Zeigt Deine 
 L["Since Midnight spell IDs can only be matched for buffs on friendly units and debuffs on enemies. A buff on an enemy or a debuff on yourself is not shown."] = "Seit Midnight lassen sich Zauber-IDs nur bei Buffs auf freundlichen Einheiten und Debuffs auf Gegnern erkennen. Ein Buff auf einem Gegner oder ein Debuff auf Dir wird nicht angezeigt."
 L["Spell IDs"] = "Zauber-IDs"
 L["Spell IDs separated by commas, shown in this order. Up to %d."] = "Zauber-IDs durch Kommas getrennt, in dieser Reihenfolge angezeigt. Bis zu %d."
+
+-- Paragon Rewards
+L["Paragon Rewards"] = "Paragon-Belohnungen"
+L["The tooltip of a paragon faction in the reputation panel lists the mounts, pets, toys and other collectables of its reward cache and whether you already have them."] = "Der Tooltip einer Paragon-Fraktion im Rufpanel listet die Reittiere, Haustiere, Spielzeuge und anderen Sammelobjekte ihrer Belohnungskiste auf und zeigt, ob Du sie schon hast."

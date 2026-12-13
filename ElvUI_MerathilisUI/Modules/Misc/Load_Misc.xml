@@ -20,6 +20,7 @@
 	<Script file="IconSearch.lua"/>
 	<Script file="LootConfirm.lua"/>
 	<Script file="ParagonBar.lua"/>
+	<Script file="ParagonRewards.lua"/>
 	<Script file="PetFilterTab.lua"/>
 	<Script file="QueueTimer.lua"/>
 	<Script file="RaidInfoFrame.lua"/>
