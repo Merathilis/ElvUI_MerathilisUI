@@ -6,6 +6,7 @@ function module:Initialize()
 	self:InitializeAchievement()
 	self:InitializeUpgradeTrack()
 	self:InitializeMountSource()
+	self:InitializePinnedLinks()
 end
 
 function module:ProfileUpdate()
@@ -13,6 +14,8 @@ function module:ProfileUpdate()
 	self:InitializeAchievement()
 	self:InitializeUpgradeTrack()
 	self:InitializeMountSource()
+	self:InitializePinnedLinks()
+	self:UpdatePinnedLinks()
 end
 
 MER:RegisterModule(module:GetName())

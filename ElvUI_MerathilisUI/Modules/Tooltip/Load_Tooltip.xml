@@ -3,5 +3,6 @@
 	<Script file="Buffs.lua"/>
 	<Script file="Mount.lua"/>
 	<Script file="Upgrade.lua"/>
+	<Script file="PinnedLinks.lua"/>
 	<Script file="Core.lua"/>
 </Ui>

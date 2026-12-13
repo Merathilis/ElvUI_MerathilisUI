@@ -2885,3 +2885,9 @@ L["Spell IDs separated by commas, shown in this order. Up to %d."] = "Zauber-IDs
 -- Paragon Rewards
 L["Paragon Rewards"] = "Paragon-Belohnungen"
 L["The tooltip of a paragon faction in the reputation panel lists the mounts, pets, toys and other collectables of its reward cache and whether you already have them."] = "Der Tooltip einer Paragon-Fraktion im Rufpanel listet die Reittiere, Haustiere, Spielzeuge und anderen Sammelobjekte ihrer Belohnungskiste auf und zeigt, ob Du sie schon hast."
+
+-- Pinned Link Tooltips
+L["Pinned Link Tooltips"] = "Angeheftete Link-Tooltips"
+L["Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so you can compare several items, spells or achievements. Drag a pinned tooltip to move it, close it with its X or all of them with Escape."] = "Klickst Du auf einen Chat-Link, während ein anderer offen ist, bleibt der vorherige Link in einem eigenen Tooltip daneben offen. So kannst Du mehrere Gegenstände, Zauber oder Erfolge vergleichen. Ziehe einen angehefteten Tooltip, um ihn zu verschieben, schließe ihn mit seinem X oder alle mit Escape."
+L["Max Pinned Tooltips"] = "Max. angeheftete Tooltips"
+L["The oldest pinned tooltip closes when a new one would go over this number."] = "Der älteste angeheftete Tooltip schließt sich, wenn ein neuer diese Anzahl überschreiten würde."

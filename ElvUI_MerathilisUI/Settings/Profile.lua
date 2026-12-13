@@ -893,6 +893,10 @@ P.tooltip = {
 	upgradeTrack = true,
 	mountSource = false,
 	mountCollected = true,
+	pinnedLinks = {
+		enable = false,
+		maxPins = 5,
+	},
 	buffs = {
 		enable = false,
 		playersOnly = true,

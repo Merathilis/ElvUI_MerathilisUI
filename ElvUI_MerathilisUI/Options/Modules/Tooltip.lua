@@ -75,6 +75,39 @@ module:AddOptions(function()
 					E.db.mui.tooltip.mountCollected = value
 				end,
 			}),
+			pinnedLinks = {
+				order = 1.8,
+				type = "group",
+				inline = true,
+				name = L["Pinned Link Tooltips"],
+				get = function(info)
+					return E.db.mui.tooltip.pinnedLinks[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.tooltip.pinnedLinks[info[#info]] = value
+					TT:InitializePinnedLinks()
+					TT:UpdatePinnedLinks()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so you can compare several items, spells or achievements. Drag a pinned tooltip to move it, close it with its X or all of them with Escape."],
+					}),
+					maxPins = {
+						order = 2,
+						type = "range",
+						name = L["Max Pinned Tooltips"],
+						desc = L["The oldest pinned tooltip closes when a new one would go over this number."],
+						disabled = function()
+							return not E.db.mui.tooltip.pinnedLinks.enable
+						end,
+						min = 1,
+						max = 10,
+						step = 1,
+					},
+				},
+			},
 			buffs = {
 				order = 2,
 				type = "group",
@@ -186,6 +219,8 @@ module:AddOptions(function()
 			},
 		},
 	}
+
+	module.ModuleCard("tooltipPinnedLinks", options.tooltip.args.pinnedLinks, "enable")
 
 	local buffs = options.tooltip.args.buffs
 	module.LessCommon(buffs.args, "tooltipBuffsMore", { "xOffset", "yOffset" })

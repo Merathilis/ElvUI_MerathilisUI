@@ -2840,3 +2840,9 @@ L["Spell IDs separated by commas, shown in this order. Up to %d."] = true
 -- Paragon Rewards
 L["Paragon Rewards"] = true
 L["The tooltip of a paragon faction in the reputation panel lists the mounts, pets, toys and other collectables of its reward cache and whether you already have them."] = true
+
+-- Pinned Link Tooltips
+L["Pinned Link Tooltips"] = true
+L["Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so you can compare several items, spells or achievements. Drag a pinned tooltip to move it, close it with its X or all of them with Escape."] = true
+L["Max Pinned Tooltips"] = true
+L["The oldest pinned tooltip closes when a new one would go over this number."] = true

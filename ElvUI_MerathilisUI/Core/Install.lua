@@ -2275,6 +2275,7 @@ function MER:DeveloperSettings()
 	E.db["mui"]["misc"]["fishing"]["enable"] = true
 	E.db["mui"]["misc"]["lootConfirm"]["enable"] = true
 	E.db["mui"]["tooltip"]["buffs"]["enable"] = true
+	E.db["mui"]["tooltip"]["pinnedLinks"]["enable"] = true
 	E.db["mui"]["nameplates"]["targetEmphasis"]["enable"] = true
 	E.db["mui"]["nameplates"]["markerColor"]["enable"] = true
 	E.db["mui"]["nameplates"]["castingColor"]["enable"] = true
