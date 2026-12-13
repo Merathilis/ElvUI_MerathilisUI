@@ -8,6 +8,7 @@ MER.Changelog[749] = {
 		"[Profiles]: The WindTools profile now keeps the objective tracker text size after the installer reloads the UI, so it no longer has to be applied a second time.",
 		"[Quick Grid]: A grid opened while holding the right mouse button to turn the camera can now be steered, and the camera keeps turning after the grid closes while the button is still held.",
 		"[Loot Feed]: Blizzard's internal tracking currencies, like the 'EVERGREEN Delves - Tracker' entry in Delves, no longer show up as loot.",
+		"[Skins]: The BugSack version line shows up again with the new BugSack window. It now sits in its own bar above the window, because the title bar is full with the search box and send button, and also shows the WoW version and build.",
 	},
 	NEW = {
 		"[Aura Watch]: New module, off by default, Retail only. Shows important auras as icons where you want them: buffs of your spec, your debuffs on the target with a pandemic highlight, the buffs of your on use trinkets and up to 8 own groups of spell IDs for buffs, debuffs or cooldowns. Uses Midnight's aura containers, so it keeps working in combat.",
