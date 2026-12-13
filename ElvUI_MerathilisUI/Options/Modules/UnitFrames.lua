@@ -142,8 +142,6 @@ module:AddOptions(function()
 		return group
 	end
 
-	F.MarkTabAsNew("unitframes")
-	F.MarkTabAsNew("portraits")
 	options.unitframes = {
 		type = "group",
 		name = module:AddCategorieIcon(L["UnitFrames"], "unitframes"),
@@ -632,7 +630,7 @@ module:AddOptions(function()
 							healthRing = {
 								order = 8,
 								type = "toggle",
-								name = F.NewFeatureText(L["Health Ring"]),
+								name = L["Health Ring"],
 								desc = L["The ring around the portrait shows the unit's health, also in combat. The missing part stays dark."],
 								hidden = function()
 									return not MUF:PortraitHealthRingSupported()

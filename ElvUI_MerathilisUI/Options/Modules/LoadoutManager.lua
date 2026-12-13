@@ -373,7 +373,6 @@ module:AddOptions(function()
 			desc = {
 				order = 0,
 				type = "description",
-				dialogControl = "MERNewFeatureLabel",
 				width = "full",
 				name = function()
 					local text =
@@ -386,7 +385,7 @@ module:AddOptions(function()
 						text = Grey(L["Save an action bar layout under Modules - ActionBars first."])
 					end
 
-					return F.NewFeatureTrailingText(text)
+					return text
 				end,
 			},
 		}
@@ -445,7 +444,6 @@ module:AddOptions(function()
 	---------------------------------------------------------------------------
 	--  Page
 	---------------------------------------------------------------------------
-	F.MarkTabAsNew("loadoutManager")
 	options.loadoutManager = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Loadout Manager"], "loadout_manager"),

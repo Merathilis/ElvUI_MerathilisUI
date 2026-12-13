@@ -292,7 +292,6 @@ module:AddOptions(function()
 		customArgs[key].disabled = CustomDisabled
 	end
 
-	F.MarkTabAsNew("auraWatch")
 	options.auraWatch = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Aura Watch"], "auras"),
@@ -321,7 +320,7 @@ module:AddOptions(function()
 			},
 			enable = module.ToggleCard({
 				order = 2,
-				name = F.NewFeatureText(L["Enable"]),
+				name = L["Enable"],
 				desc = L["Watches important buffs, debuffs and cooldowns as icons where you want them: your spec's buffs, your debuffs on the target, trinket procs and your own groups of spell IDs. Works in combat with Midnight's hidden aura data."],
 				image = I.Media.Icons.Categories.auras,
 				disabled = function()

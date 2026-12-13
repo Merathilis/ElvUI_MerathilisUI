@@ -92,7 +92,7 @@ module:AddOptions(function()
 			}, 0.5),
 			paragonRewards = module.ToggleCard({
 				order = 12.5,
-				name = F.NewFeatureText(L["Paragon Rewards"]),
+				name = L["Paragon Rewards"],
 				desc = L["The tooltip of a paragon faction in the reputation panel lists the mounts, pets, toys and other collectables of its reward cache and whether you already have them."],
 				hidden = function()
 					return not (_G.ReputationEntryMixin and _G.ReputationEntryMixin.ShowParagonRewardsTooltip)
@@ -286,7 +286,7 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Your first Fishing cast starts a fishing session, which ends when you stop fishing for a while, enter combat or see a loading screen. During the session a double right-click recasts Fishing and the fishing sounds are louder."],
 					}),
 					easyCast = {
@@ -379,7 +379,7 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Skips the bind on pickup confirmation after you roll on an item. Pick below which rolls skip it, all others still ask. Turning it off needs a reload, until then every roll asks."],
 					}),
 					need = {
@@ -1434,7 +1434,7 @@ module:AddOptions(function()
 							["GRAVED"] = "GRAVED",
 							["ElvUI"] = "ElvUI",
 							-- SVG icons need 12.1+
-							["VECTOR"] = F.SupportsSVG() and (F.NewSign .. "Vector") or nil,
+							["VECTOR"] = F.SupportsSVG() and "Vector" or nil,
 						},
 					},
 				},

@@ -16,7 +16,6 @@ module:AddOptions(function()
 			or not E.db.mui.actionbars.assistedRotation.enable
 	end
 
-	F.MarkTabAsNew("actionbars")
 	options.actionbars = {
 		type = "group",
 		name = module:AddCategorieIcon(L["ActionBars"], "actionbars"),
@@ -269,7 +268,7 @@ module:AddOptions(function()
 		args = {
 			enable = module.ToggleCard({
 				order = 1,
-				name = F.NewFeatureText(L["Enable"]),
+				name = L["Enable"],
 				desc = L["Saves what is on your action bars as a layout for all characters of this account. Apply puts it back, on any spec or character, and a code shares it."]
 					.. "\n\n"
 					.. format(L["Layouts also apply with %s."], F.String.MERATHILISUI("/muibars <layout>")),

@@ -123,7 +123,6 @@ module:AddOptions(function()
 		}
 	end
 
-	F.MarkTabAsNew("nameplates")
 	options.nameplates = {
 		type = "group",
 		name = module:AddCategorieIcon(L["NamePlates"], "nameplates"),
@@ -223,7 +222,7 @@ module:AddOptions(function()
 						args = {
 							enable = module.ToggleCard({
 								order = 1,
-								name = F.NewFeatureText(L["Enable"]),
+								name = L["Enable"],
 								desc = L["Shows next to the name of friendly NPCs what they offer: vendor, repair, trainer, flight master, innkeeper, banker and more. It is the same icon your mouse cursor shows over them."],
 							}),
 							includeTalk = {

@@ -114,9 +114,6 @@ module:AddOptions(function()
 		return not db.enable or not entry or not selectedChange or not entry.changes[selectedChange]
 	end
 
-	F.MarkTabAsNew("settingsTools")
-	F.MarkTabAsNew("settingsFinder")
-	F.MarkTabAsNew("settingsHistory")
 	options.settingsTools = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Settings Tools"], "Config"),
@@ -125,7 +122,7 @@ module:AddOptions(function()
 			header = {
 				order = 0,
 				type = "header",
-				name = F.NewFeatureText(L["Settings Tools"]),
+				name = L["Settings Tools"],
 			},
 			description = {
 				order = 1,
@@ -182,7 +179,7 @@ module:AddOptions(function()
 					},
 					enable = module.ToggleCard({
 						order = 2,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Records what changes in your settings. Keeps a copy of your settings in memory to compare with."],
 						image = I.Media.Icons.Categories.Save,
 						get = function()
