@@ -10,5 +10,6 @@ MER.Changelog[750] = {
 	},
 	IMPROVEMENTS = {
 		"[Bags]: The offline viewer now follows the Compact display of its window, so saved bags and banks are packed into blocks side by side like the live ones.",
+		"[Misc]: Dialog Keys can now answer more popups, each group off by default: Confirm Popups also covers binding an item on loot, equip or use and replacing an enchant, Death Popups releases your spirit (a ready soulstone or Reincarnation first), accepts resurrections and recovers your corpse, Group Popups accepts invites, summons and the instance lock. With several popups open the top one is answered. The new Craft Key presses Create in an open profession window.",
 	},
 }
