@@ -3203,3 +3203,6 @@ L["%d ElvUI settings taken over:"] = true
 L["%s of %s features take over ElvUI settings right now."] = true
 L["Why can't I change this ElvUI setting?"] = true
 L["Features"] = true
+L["Tooltip Currency Counts"] = "툴팁 화폐 수량"
+L["Currency tooltips list how much of that currency each of your characters has, for example in the Currency tab or the bag footer. Warband-wide currencies are left out. A character shows up after logging in with it once."] = "화폐 툴팁에 각 캐릭터가 해당 화폐를 얼마나 가지고 있는지 표시합니다. 예: 화폐 탭이나 가방 하단. 전투부대 공용 화폐는 제외됩니다. 캐릭터는 한 번 접속한 후에 표시됩니다."
+L["Tooltip Counts"] = "툴팁 수량"

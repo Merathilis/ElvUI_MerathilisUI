@@ -1306,13 +1306,22 @@ module:AddOptions(function()
 								name = L["Tooltip Item Counts"],
 								desc = L["Item tooltips list how many of that item each of your characters owns, plus the warband and guild bank."],
 							}),
-							tooltipOptions = {
+							currencies = module.ToggleCard({
 								order = 3,
+								name = F.NewFeatureText(L["Tooltip Currency Counts"]),
+								desc = L["Currency tooltips list how much of that currency each of your characters has, for example in the Currency tab or the bag footer. Warband-wide currencies are left out. A character shows up after logging in with it once."],
+								hidden = function()
+									return E.Forever
+								end,
+							}),
+							tooltipOptions = {
+								order = 4,
 								type = "group",
 								inline = true,
-								name = L["Tooltip Item Counts"],
+								name = L["Tooltip Counts"],
 								disabled = function()
-									return BagsDisabled() or not E.global.mui.bags.offline.tooltip
+									local offline = E.global.mui.bags.offline
+									return BagsDisabled() or not (offline.tooltip or (offline.currencies and not E.Forever))
 								end,
 								args = {
 									tooltipScope = {
@@ -1332,7 +1341,7 @@ module:AddOptions(function()
 								},
 							},
 							wipe = {
-								order = 4,
+								order = 5,
 								type = "execute",
 								name = L["Delete All Saved Data"],
 								confirm = true,

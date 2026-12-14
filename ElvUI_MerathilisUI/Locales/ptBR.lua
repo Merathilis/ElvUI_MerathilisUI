@@ -2857,3 +2857,6 @@ L["%d ElvUI settings taken over:"] = true
 L["%s of %s features take over ElvUI settings right now."] = true
 L["Why can't I change this ElvUI setting?"] = true
 L["Features"] = true
+L["Tooltip Currency Counts"] = true
+L["Currency tooltips list how much of that currency each of your characters has, for example in the Currency tab or the bag footer. Warband-wide currencies are left out. A character shows up after logging in with it once."] = true
+L["Tooltip Counts"] = true

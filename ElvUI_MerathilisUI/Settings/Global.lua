@@ -40,6 +40,7 @@ G.bags = {
 		tooltip = false,
 		tooltipScope = "ALL", -- ALL, CONNECTED
 		tooltipOwnFaction = false,
+		currencies = false, -- Retail: currency tooltips list every character's amount
 	},
 	autoGold = {
 		enable = false,

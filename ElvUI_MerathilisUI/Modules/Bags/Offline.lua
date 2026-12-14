@@ -19,6 +19,9 @@ local module = MER:GetModule("MER_BagCategories") ---@class BagCategories
 --  tabs[i] are the i-th tab. Pets and keystones keep their whole link, their
 --  item string alone cannot name them.
 --
+--  chars[key].currencies holds the character's currencies for the currency
+--  tooltip, see below.
+--
 --  Read only: bags save after BAG_UPDATE_DELAYED when something changed, the
 --  banks and the mail while they are open. Nothing is saved, hooked or listened
 --  to while both switches are off.
@@ -81,7 +84,7 @@ function Offline.HasWarband()
 end
 
 local function Active()
-	return Offline.Enabled() or Offline.CountsEnabled()
+	return Offline.Enabled() or Offline.CountsEnabled() or Offline.CurrenciesEnabled()
 end
 
 -------------------------------------------------------------------------------
@@ -234,8 +237,8 @@ local function MyEntry()
 	if guid and c.guid ~= guid then
 		local moved = c.guid ~= nil
 		if moved then
-			c.bags, c.bank, c.equip, c.mail = nil, nil, nil, nil
-			c.bagsTime, c.bankTime, c.equipTime, c.mailTime = nil, nil, nil, nil
+			c.bags, c.bank, c.equip, c.mail, c.currencies = nil, nil, nil, nil, nil
+			c.bagsTime, c.bankTime, c.equipTime, c.mailTime, c.currenciesTime = nil, nil, nil, nil, nil
 		end
 		c.guid = guid
 		for otherKey, other in pairs(chars) do
@@ -575,6 +578,11 @@ events:SetScript("OnEvent", function(_, event, arg)
 		Queue("bags")
 	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
 		Queue("equip")
+	elseif event == "CURRENCY_DISPLAY_UPDATE" then
+		if Offline.CurrenciesEnabled() then
+			Offline.MarkCurrency(arg)
+			Queue("currencies")
+		end
 	elseif event == "MAIL_INBOX_UPDATE" then
 		if atMail then
 			Queue("mail")
@@ -625,6 +633,7 @@ local EVENTS = {
 	"BAG_UPDATE_DELAYED",
 	"BAG_CONTAINER_UPDATE",
 	"PLAYER_EQUIPMENT_CHANGED",
+	"CURRENCY_DISPLAY_UPDATE",
 	"MAIL_INBOX_UPDATE",
 	"GUILDBANKBAGSLOTS_CHANGED",
 	"PLAYER_INTERACTION_MANAGER_FRAME_SHOW",
@@ -664,6 +673,7 @@ function Offline.Wipe()
 		MarkAll(BAGS)
 		Queue("bags")
 		Queue("equip")
+		Queue("currencies")
 	end
 end
 
@@ -946,10 +956,183 @@ local function SyncTooltip()
 	end)
 end
 
+-------------------------------------------------------------------------------
+--  Tooltip currency counts (Retail): every character's amount of a currency
+--
+--  chars[key].currencies = { [currencyID] = quantity } (only above 0),
+--  chars[key].currenciesTime. Warband-wide currencies are left out, every
+--  character holds the same amount of them. Currencies under a collapsed header
+--  of the Currency tab are not in its list, so every ID any character saved
+--  is asked for by ID as well.
+-------------------------------------------------------------------------------
+local C_CurrencyInfo = C_CurrencyInfo
+local BreakUpLargeNumbers = BreakUpLargeNumbers
+
+local currencyDirty = {} -- IDs a CURRENCY_DISPLAY_UPDATE named, read on the next save
+
+-- Quantity of one currency on this character, nil for warband-wide, unknown
+-- or secret ones
+local function ReadCurrency(id)
+	local info = C_CurrencyInfo.GetCurrencyInfo(id)
+	if not info or info.isAccountWide then
+		return nil
+	end
+	local quantity = info.quantity
+	if type(quantity) ~= "number" or E:IsSecretValue(quantity) then
+		return nil
+	end
+	return quantity
+end
+
+local function ListCurrencyID(listIndex, info)
+	local id = info.currencyID
+	if type(id) == "number" then
+		return id
+	end
+	local link = C_CurrencyInfo.GetCurrencyListLink and C_CurrencyInfo.GetCurrencyListLink(listIndex)
+	return link and C_CurrencyInfo.GetCurrencyIDFromLink and C_CurrencyInfo.GetCurrencyIDFromLink(link)
+end
+
+local function SaveCurrencies()
+	if not Offline.CurrenciesEnabled() then
+		wipe(currencyDirty)
+		return
+	end
+	local size = C_CurrencyInfo.GetCurrencyListSize() or 0
+	-- Nothing loaded yet during login: keep what was saved
+	if size == 0 then
+		return
+	end
+
+	local ids = {}
+	for i = 1, size do
+		local info = C_CurrencyInfo.GetCurrencyListInfo(i)
+		if info and not info.isHeader then
+			local id = ListCurrencyID(i, info)
+			if type(id) == "number" and not E:IsSecretValue(id) then
+				ids[id] = true
+			end
+		end
+	end
+	for id in pairs(currencyDirty) do
+		ids[id] = true
+	end
+	wipe(currencyDirty)
+	for _, c in pairs(Offline.Store().chars) do
+		for id in pairs(c.currencies or empty) do
+			ids[id] = true
+		end
+	end
+
+	local new = {}
+	for id in pairs(ids) do
+		local quantity = ReadCurrency(id)
+		if quantity and quantity > 0 then
+			new[id] = quantity
+		end
+	end
+
+	local c = MyEntry()
+	c.currenciesTime = time()
+	c.currencies = new
+end
+
+function Offline.CurrenciesEnabled()
+	return not E.Forever and Settings().currencies
+end
+
+local function SortCurrencyLines(a, b)
+	return a.n > b.n
+end
+
+local function AddCurrencyLines(tooltip, id)
+	local own = ReadCurrency(id)
+	if own == nil then
+		return -- warband-wide or unknown
+	end
+
+	local db, myKey = Offline.Store(), OwnKey()
+	local row = {}
+	for key, c in pairs(db.chars) do
+		local n = key == myKey and own or (c.currencies and c.currencies[id])
+		if n and n > 0 and IsShownChar(c) then
+			row[key] = n
+		end
+	end
+	-- The current character before its first save
+	if own > 0 and not db.chars[myKey] then
+		row[myKey] = own
+	end
+	if not next(row) then
+		return
+	end
+
+	CountNames(row, db)
+	local lines, total = {}, 0
+	for key, n in pairs(row) do
+		local c = db.chars[key] or { name = E.myname, realm = E.myrealm, class = E.myclass }
+		local name = c.name or "?"
+		if (sameName[name] or 0) > 1 and c.realm then
+			name = format("%s-%s", name, c.realm)
+		end
+		local r, g, b = ClassLine(c)
+		tinsert(lines, { left = name, n = n, r = r, g = g, b = b })
+		total = total + n
+	end
+	sort(lines, SortCurrencyLines)
+
+	tooltip:AddLine(" ")
+	for _, line in ipairs(lines) do
+		tooltip:AddDoubleLine(line.left, BreakUpLargeNumbers(line.n), line.r, line.g, line.b, 0.8, 0.8, 0.8)
+	end
+	if #lines > 1 then
+		tooltip:AddDoubleLine(_G.TOTAL, BreakUpLargeNumbers(total), 1, 0.82, 0, 1, 1, 1)
+	end
+end
+
+local function OnCurrencyTooltip(tooltip, data)
+	if not (listening and Offline.CurrenciesEnabled()) then
+		return
+	end
+	if (tooltip ~= _G.GameTooltip and tooltip ~= _G.ItemRefTooltip) or tooltip:IsForbidden() then
+		return
+	end
+	local id = data and data.id
+	if type(id) == "number" and not E:IsSecretValue(id) then
+		AddCurrencyLines(tooltip, id)
+	end
+end
+
+-- The post call cannot be unhooked, it just bails while off
+local currencyHooked = false
+local function SyncCurrencyTooltip()
+	if currencyHooked or not (listening and Offline.CurrenciesEnabled()) then
+		return
+	end
+	local types = Enum.TooltipDataType
+	if not (_G.TooltipDataProcessor and types and types.Currency) then
+		return
+	end
+	currencyHooked = true
+	_G.TooltipDataProcessor.AddTooltipPostCall(types.Currency, OnCurrencyTooltip)
+end
+
+SAVERS.currencies = SaveCurrencies
+
+function Offline.MarkCurrency(id)
+	if type(id) == "number" and not E:IsSecretValue(id) then
+		currencyDirty[id] = true
+	end
+end
+
 ---Called on load and from the options
 function module:UpdateOffline()
 	SyncEvents()
 	SyncTooltip()
+	SyncCurrencyTooltip()
+	if listening and Offline.CurrenciesEnabled() then
+		Queue("currencies")
+	end
 	Changed("settings")
 end
 

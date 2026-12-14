@@ -2303,6 +2303,10 @@ function MER:DeveloperSettings()
 
 	-- Global (E.global.mui)
 	E.global["mui"]["bags"]["offline"]["enable"] = true
+	E.global["mui"]["bags"]["offline"]["tooltip"] = true
+	if E.Retail then
+		E.global["mui"]["bags"]["offline"]["currencies"] = true
+	end
 	E.global["mui"]["bags"]["autoGold"]["enable"] = true
 	E.global["mui"]["keybindProfiles"]["enable"] = true
 	E.global["mui"]["settingsHistory"]["enable"] = true
