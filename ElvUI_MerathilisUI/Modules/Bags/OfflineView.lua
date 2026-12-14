@@ -17,7 +17,7 @@ local S = E:GetModule("Skins")
 
 local _G = _G
 local ipairs, next, pairs, pcall, select, tonumber, type = ipairs, next, pairs, pcall, select, tonumber, type
-local ceil, floor, max = math.ceil, math.floor, math.max
+local ceil, floor, max, min = math.ceil, math.floor, math.max, math.min
 local format, sort, strlower, strtrim, tinsert, wipe = format, sort, strlower, strtrim, tinsert, wipe
 
 local C_Timer = C_Timer
@@ -36,6 +36,9 @@ local C_Item_RequestLoadItemDataByID = C_Item.RequestLoadItemDataByID
 local Offline = module.Offline
 
 local BAR_HEIGHT, FOOTER_HEIGHT, HEADER_HEIGHT = 24, 22, 20
+local HEADER_FONT_SIZE = 12
+-- Compact display: the shortest divider drawn after a label, its gap included
+local COMPACT_LINE_MIN = 18
 local LEVEL_ABOVE_WINDOW = 60
 local REPAINT_DELAY = 0.2
 local ALL_REPAINT_DELAY = 0.5 -- a search over everyone can wait for hundreds of items
@@ -326,8 +329,9 @@ local function AcquireHeader(v, index)
 	header = CreateFrame("Frame", nil, v.child)
 	header:Height(HEADER_HEIGHT)
 	header.text = header:CreateFontString(nil, "OVERLAY")
-	header.text:FontTemplate(nil, 12)
+	header.text:FontTemplate(nil, HEADER_FONT_SIZE)
 	header.text:Point("LEFT", 0, 0)
+	header.text:SetWordWrap(false)
 	header.text:SetTextColor(0.8, 0.8, 0.8)
 	header.line = header:CreateTexture(nil, "ARTWORK")
 	header.line:Height(1)
@@ -566,40 +570,83 @@ function Paint(v)
 	local columns = max(floor((width + spacingX) / (size + spacingX)), 1)
 	v.child:Width(max(width, 1))
 
-	local y, slotIndex, headerIndex = 0, 0, 0
-	local i, n = 1, #items
+	-- The groups: runs of items with the same groupOrder
+	local groupFirst, groupCount = v.groupFirst, v.groupCount
+	local i, n, groupN = 1, #items, 0
 	while i <= n do
-		local group = items[i]
-		local first = i
-		while i <= n and items[i].groupOrder == group.groupOrder do
+		local order = items[i].groupOrder
+		groupN = groupN + 1
+		groupFirst[groupN] = i
+		while i <= n and items[i].groupOrder == order do
 			i = i + 1
 		end
-		local count = i - first
-
-		headerIndex = headerIndex + 1
-		local header = AcquireHeader(v, headerIndex)
-		header:ClearAllPoints()
-		header:Point("TOPLEFT", v.child, "TOPLEFT", 0, y)
-		header:Point("TOPRIGHT", v.child, "TOPRIGHT", 0, y)
-		header.text:SetText(format("%s |cff999999(%d)|r", group.groupName, count))
-		header:Show()
-		y = y - HEADER_HEIGHT - 2
-
-		for offset = 0, count - 1 do
-			slotIndex = slotIndex + 1
-			local slot = AcquireSlot(v, slotIndex)
-			slot:ClearAllPoints()
-			slot:Point(
-				"TOPLEFT",
-				v.child,
-				"TOPLEFT",
-				(offset % columns) * (size + spacingX),
-				y - floor(offset / columns) * (size + spacingY)
-			)
-			PaintSlot(slot, items[first + offset], size)
-		end
-		y = y - ceil(count / columns) * (size + spacingY) - 8
+		groupCount[groupN] = i - groupFirst[groupN]
 	end
+
+	local y, slotIndex = 0, 0
+	-- The window's Compact display packs the groups as blocks side by side
+	-- (CompactView.lua); Grid and List show one header per group
+	local compact = db[v.isBank and "bankDisplayMode" or "displayMode"] == "COMPACT"
+	local labelW = v.groupLabelW
+	for g = 1, groupN do
+		local header = AcquireHeader(v, g)
+		local item = items[groupFirst[g]]
+		header.text:SetText(format("%s |cff999999(%d)|r", item.groupName, groupCount[g]))
+		header.text:Width(0)
+		labelW[g] = header.text:GetUnboundedStringWidth() or 0
+		header:ClearAllPoints()
+		header:Show()
+	end
+
+	if compact and groupN > 0 then
+		v.compactPack = v.compactPack or module.NewCompactPack()
+		local out = v.compactPack
+		local bandH
+		y, bandH = module.PackCompactBlocks(groupCount, labelW, groupN, width, HEADER_FONT_SIZE, out)
+		for g = 1, groupN do
+			local header, room = v.headers[g], out.labelRoom[g]
+			header:Point("TOPLEFT", v.child, "TOPLEFT", out.groupX[g], out.groupY[g])
+			header:Size(max(room, 1), bandH)
+			header.text:Width(max(min(labelW[g], room), 1))
+			-- The divider only when the text leaves room for it
+			header.line:SetShown(room - labelW[g] >= COMPACT_LINE_MIN)
+		end
+
+		local cellX, cellY = out.cellX, out.cellY
+		for index = 1, n do
+			local slot = AcquireSlot(v, index)
+			slot:ClearAllPoints()
+			slot:Point("TOPLEFT", v.child, "TOPLEFT", cellX[index], cellY[index])
+			PaintSlot(slot, items[index], size)
+		end
+		slotIndex = n
+		y = y - 8
+	else
+		for g = 1, groupN do
+			local header, first, count = v.headers[g], groupFirst[g], groupCount[g]
+			header:Point("TOPLEFT", v.child, "TOPLEFT", 0, y)
+			header:Point("TOPRIGHT", v.child, "TOPRIGHT", 0, y)
+			header:Height(HEADER_HEIGHT)
+			header.line:Show()
+			y = y - HEADER_HEIGHT - 2
+
+			for offset = 0, count - 1 do
+				slotIndex = slotIndex + 1
+				local slot = AcquireSlot(v, slotIndex)
+				slot:ClearAllPoints()
+				slot:Point(
+					"TOPLEFT",
+					v.child,
+					"TOPLEFT",
+					(offset % columns) * (size + spacingX),
+					y - floor(offset / columns) * (size + spacingY)
+				)
+				PaintSlot(slot, items[first + offset], size)
+			end
+			y = y - ceil(count / columns) * (size + spacingY) - 8
+		end
+	end
+	local headerIndex = groupN
 
 	for index = slotIndex + 1, #v.slots do
 		v.slots[index].item = nil
@@ -785,7 +832,16 @@ local function GetView(f)
 		return v
 	end
 
-	v = { frame = f, isBank = f == module.bankFrame, slots = {}, headers = {}, tabs = {} }
+	v = {
+		frame = f,
+		isBank = f == module.bankFrame,
+		slots = {},
+		headers = {},
+		tabs = {},
+		groupFirst = {},
+		groupCount = {},
+		groupLabelW = {},
+	}
 	views[f] = v
 
 	-- Closing a window goes back to this character

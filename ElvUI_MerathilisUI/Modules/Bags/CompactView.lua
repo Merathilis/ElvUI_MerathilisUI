@@ -471,6 +471,25 @@ local function Pack(size, labelW, n, columns, bandH, out)
 	return y
 end
 
+-- The planner for windows outside the live render (the offline viewer): n
+-- blocks of size[g] cells under labels labelW[g] px wide, labels fontSize
+-- high. Fills out like Pack and returns the bottom y and the band's label height.
+function module.NewCompactPack()
+	return NewPackOutput()
+end
+
+function module.PackCompactBlocks(size, labelW, n, contentWidth, fontSize, out)
+	local db = module.db
+	pitchX = db.itemSize + db.itemSpacingH
+	pitchY = db.itemSize + db.itemSpacingV
+	spacingX = db.itemSpacingH
+	spacingY = db.itemSpacingV
+	gapExtra = BLOCK_GAP - spacingX
+
+	local bandH = fontSize + BAND_PAD
+	return Pack(size, labelW, n, max(1, floor((contentWidth + spacingX) / pitchX)), bandH, out), bandH
+end
+
 -------------------------------------------------------------------------------
 --  Labels
 -------------------------------------------------------------------------------
