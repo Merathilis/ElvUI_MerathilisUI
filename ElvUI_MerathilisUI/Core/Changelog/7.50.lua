@@ -6,6 +6,7 @@ MER.Changelog[750] = {
 		"[Skins]: BugSack's send bugs popup no longer shows the BugSack icon in its top left corner.",
 	},
 	NEW = {
+		"[Bags]: New Tooltip Currency Counts in the Offline Bank settings, off by default (Retail). Currency tooltips list how much of that currency each of your characters has, with a total. Warband-wide currencies are left out, the character filter of the item counts applies too.",
 		"[Tooltip]: New Pinned Link Tooltips, off by default. Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so several items, spells or achievements can be compared. Pinned tooltips can be dragged, closed with their X or all at once with Escape.",
 		"[Options]: ElvUI settings that a MerathilisUI feature takes over are now marked in ElvUI's own options: they are grayed out, carry the MerathilisUI logo and their tooltip says what replaces them. Affected pages show a notice on top with buttons to the MerathilisUI settings and to turn the feature off. This covers the unit frame health, power and cast bar colors of the Gradient Mode, the Chat Sidebar copy and voice buttons and the character item level info the Armory needs. Information > ElvUI Overrides lists all of them.",
 	},
