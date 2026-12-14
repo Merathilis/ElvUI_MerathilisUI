@@ -7,6 +7,7 @@ MER.Changelog[750] = {
 	},
 	NEW = {
 		"[Tooltip]: New Pinned Link Tooltips, off by default. Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so several items, spells or achievements can be compared. Pinned tooltips can be dragged, closed with their X or all at once with Escape.",
+		"[Options]: ElvUI settings that a MerathilisUI feature takes over are now marked in ElvUI's own options: they are grayed out, carry the MerathilisUI logo and their tooltip says what replaces them. Affected pages show a notice on top with buttons to the MerathilisUI settings and to turn the feature off. This covers the unit frame health, power and cast bar colors of the Gradient Mode, the Chat Sidebar copy and voice buttons and the character item level info the Armory needs. Information > ElvUI Overrides lists all of them.",
 	},
 	IMPROVEMENTS = {
 		"[Bags]: The offline viewer now follows the Compact display of its window, so saved bags and banks are packed into blocks side by side like the live ones.",
