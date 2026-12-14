@@ -1775,4 +1775,19 @@ module:AddOptions(function()
 		Hide(slotArgs, "upgradeTrackColor")
 		Hide(slotArgs, "upgradeTrackText")
 	end
+
+	-- The Armory needs ElvUI's character item level strings and turns them back on
+	-- (Modules/Armory/Core.lua ElvOptionsCheck)
+	module:RegisterElvUIOverride({
+		id = "armory",
+		name = L["Armory"],
+		icon = I.Media.Icons.Categories.armory,
+		isActive = function()
+			return E.db.mui.armory.enable
+		end,
+		reason = L["Kept on by the MerathilisUI Armory, which builds its item level, enchant and gem display on it."],
+		summary = L["The Armory restyles the character window and keeps ElvUI's Display Character Info on, turning it off has no effect while the Armory is enabled."],
+		page = { "modules", "armory" },
+		options = { { "general", "blizzardImprovements", "itemLevelInfo", "displayCharacterInfo" } },
+	})
 end)

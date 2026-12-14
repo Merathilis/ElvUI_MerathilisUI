@@ -1052,4 +1052,77 @@ module:AddOptions(function()
 	end
 
 	module:AddCallback("MerathilisUI_Themes_GradientMode")
+
+	-- ElvUI color settings the gradient takes over (Modules/Theme): health, power and
+	-- cast bar colors come from its own color maps, the backdrops from them too, and
+	-- ForceSettings keeps Class Health on and the class color override at default.
+	-- Class Castbars and the bar textures outside health/power/cast stay ElvUI's.
+	local COLORS = { "unitframe", "allColorsGroup" }
+	local function ColorPath(...)
+		local path = { unpack(COLORS) }
+		for i = 1, select("#", ...) do
+			path[#path + 1] = select(i, ...)
+		end
+		return path
+	end
+
+	local gradientOptions = {}
+	for _, key in ipairs({
+		"health",
+		"tapped",
+		"disconnected",
+		"colorhealthbyvalue",
+		"healthselection",
+		"healthclass",
+		"forcehealthreaction",
+		"healthMultiplier",
+	}) do
+		tinsert(gradientOptions, ColorPath("healthGroup", key))
+	end
+	for _, key in ipairs({ "powerselection", "powerclass", "custompowerbackdrop", "power_backdrop" }) do
+		tinsert(gradientOptions, ColorPath("powerGroup", key))
+	end
+	for _, key in ipairs({
+		"castColor",
+		"castNoInterrupt",
+		"castInterruptedColor",
+		"castReactionColor",
+		"customcastbarbackdrop",
+		"castbar_backdrop",
+	}) do
+		tinsert(gradientOptions, ColorPath("castBars", key))
+	end
+	for _, unit in ipairs({ "player", "target", "targettarget", "focus", "pet" }) do
+		tinsert(gradientOptions, { "unitframe", "individualUnits", unit, "health", "colorOverride" })
+	end
+	for _, unit in ipairs({ "party", "raid1", "raid2", "raid3" }) do
+		tinsert(gradientOptions, { "unitframe", "groupUnits", unit, "health", "colorOverride" })
+	end
+
+	module:RegisterElvUIOverride({
+		id = "gradientMode",
+		name = L["Gradient Mode"],
+		icon = I.Media.Icons.Categories.theme,
+		isActive = function()
+			return E.private.unitframe.enable and E.db.mui.themes.gradientMode.enable
+		end,
+		reason = L["Replaced by the MerathilisUI Gradient Mode: change these colors in its settings or turn it off."],
+		summary = L["The Gradient Mode colors health, power and cast bars of the unit frames with its own colors and textures, backdrops included. Class Health stays on and the per unit Class Color Override stays at its default."],
+		page = { "modules", "theme", "gradientMode" },
+		turnOff = function()
+			E.db.mui.themes.gradientMode.enable = false
+			F.Event.TriggerEvent("MER_Theme.DatabaseUpdate")
+		end,
+		options = gradientOptions,
+		allIn = {
+			ColorPath("healthGroup", "healthBackdrop"),
+			ColorPath("classResourceGroup", "powerGroup"),
+		},
+		groups = {
+			ColorPath("healthGroup"),
+			ColorPath("powerGroup"),
+			ColorPath("castBars"),
+			ColorPath("classResourceGroup", "powerGroup"),
+		},
+	})
 end)

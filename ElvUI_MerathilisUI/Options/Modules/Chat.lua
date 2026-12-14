@@ -781,36 +781,23 @@ module:AddOptions(function()
 	}
 
 	-------------------------------------------------------------------------------
-	-- ElvUI options our chat extensions take over are grayed out while they do,
-	-- with a hint pointing here instead.
+	-- ElvUI options our chat extensions take over (Options/ElvUIOverrides.lua)
 	-------------------------------------------------------------------------------
-	local function VoiceButtonsReplaced()
-		local db = SidebarDB()
-		return MER:HasRequirements(I.Requirements.Chat) and db.enable and db.buttons.voice and db.hideVoiceButtons
-	end
+	module:RegisterElvUIOverride({
+		id = "chatCopyButton",
+		name = L["Chat Sidebar"] .. ": " .. L["Copy Chat"],
+		icon = I.Media.Icons.Categories.chat,
+		isActive = function()
+			local db = SidebarDB()
+			return MER:HasRequirements(I.Requirements.Chat) and db.enable and db.buttons.copy
+		end,
+		reason = L["Replaced by the copy button of the MerathilisUI Chat Sidebar."],
+		summary = L["The Chat Sidebar brings its own copy button, ElvUI's copy button setting does nothing while it shows."],
+		page = { "modules", "chat", "sidebar" },
+		options = { { "chat", "general", "hideCopyButton" } },
+	})
 
-	local function VoiceButtonsReason()
-		return L["Replaced by the voice button of the MerathilisUI Chat Sidebar."]
-	end
-
-	local REPLACED_ELVUI_OPTIONS = {
-		{
-			path = { "chat", "general", "hideCopyButton" },
-			isReplaced = function()
-				local db = SidebarDB()
-				return MER:HasRequirements(I.Requirements.Chat) and db.enable and db.buttons.copy
-			end,
-			reason = function()
-				return L["Replaced by the copy button of the MerathilisUI Chat Sidebar."]
-			end,
-			fallbackDisabled = function()
-				return not E.Chat.Initialized
-			end,
-		},
-	}
-
-	-- Every option in ElvUI's voice group brings its own disabled state, which
-	-- would win over one set on the group, so each one is taken over on its own.
+	local voiceOptions = {}
 	for _, key in ipairs({
 		"hideVoiceButtons",
 		"pinVoiceButtons",
@@ -818,62 +805,23 @@ module:AddOptions(function()
 		"mouseoverVoicePanel",
 		"voicePanelAlpha",
 	}) do
-		tinsert(REPLACED_ELVUI_OPTIONS, {
-			path = { "chat", "general", "voicechatGroup", key },
-			isReplaced = VoiceButtonsReplaced,
-			reason = VoiceButtonsReason,
-			fallbackDisabled = function()
-				return not E.Chat.Initialized
-			end,
-		})
+		tinsert(voiceOptions, { "chat", "general", "voicechatGroup", key })
 	end
 
-	-- AceConfigRegistry validates option tables against a fixed key list, so the
-	-- "already patched" flag lives here instead of on ElvUI's option.
-	local patchedOptions = {}
-
-	local function FindElvUIOption(path)
-		local option = E.Options.args[path[1]]
-		for i = 2, #path do
-			option = option and option.args and option.args[path[i]]
-		end
-		return option
-	end
-
-	local function ReplacedHint(entry)
-		return F.cOption(entry.reason(), "orange")
-	end
-
-	-- After the whole tree is assembled, the ElvUI options exist by then
-	module:AddOptionsPostBuild(function()
-		for _, entry in ipairs(REPLACED_ELVUI_OPTIONS) do
-			local option = FindElvUIOption(entry.path)
-			if option and not patchedOptions[option] then
-				patchedOptions[option] = true
-
-				local disabled, desc = option.disabled, option.desc
-				option.disabled = function(info)
-					if entry.isReplaced() then
-						return true
-					end
-					if type(disabled) == "function" then
-						return disabled(info)
-					elseif disabled ~= nil then
-						return disabled
-					end
-					return entry.fallbackDisabled and entry.fallbackDisabled() or false
-				end
-
-				option.desc = function(info)
-					local text = type(desc) == "function" and desc(info) or desc
-					if not entry.isReplaced() then
-						return text
-					end
-					return text and (text .. "\n\n" .. ReplacedHint(entry)) or ReplacedHint(entry)
-				end
-			end
-		end
-	end)
+	module:RegisterElvUIOverride({
+		id = "chatVoiceButtons",
+		name = L["Chat Sidebar"] .. ": " .. L["Voice / Channels"],
+		icon = I.Media.Icons.Categories.chat,
+		isActive = function()
+			local db = SidebarDB()
+			return MER:HasRequirements(I.Requirements.Chat) and db.enable and db.buttons.voice and db.hideVoiceButtons
+		end,
+		reason = L["Replaced by the voice button of the MerathilisUI Chat Sidebar."],
+		summary = L["The voice button of the Chat Sidebar replaces ElvUI's voice chat buttons."],
+		page = { "modules", "chat", "sidebar" },
+		options = voiceOptions,
+		groups = { { "chat", "general", "voicechatGroup" } },
+	})
 
 	local chatArgs = options.chat.args
 	module.ModuleCard("chatSidebar", chatArgs.sidebar, "enable")

@@ -13,4 +13,7 @@
 	<Script file='Skins.lua'/>
 
 	<Include file='Modules\Load_Modules.xml'/>
+
+	<!-- After every module: its builder lists what the modules registered -->
+	<Script file='ElvUIOverrides.lua'/>
 </Ui>
