@@ -195,7 +195,14 @@ L["Presses the main button of the open NPC window. Only taken over while such a 
 L["Number Keys"] = true
 L["The number keys 1-0, on the top row or the numpad, pick the numbered choices. The numbers show on the choices."] = true
 L["Confirm Popups"] = true
-L["The dialog key also presses Yes on the popup that asks before abandoning a quest."] = true
+L["The dialog key also presses Yes on popups that confirm something you just did: abandoning a quest, binding an item on loot, equip or use, and replacing an enchant."] = true
+L["Death Popups"] = true
+L["The dialog key also answers the death popups: it releases your spirit (or uses a soulstone or Reincarnation when one is ready), accepts a resurrection and recovers your corpse."] = true
+L["Group Popups"] = true
+L["The dialog key also accepts group invites, summons and the instance lock popup."] = true
+L["The dialog key is usually your jump key: a jump while such a popup is open accepts it."] = true
+L["Craft Key"] = true
+L["The dialog key presses Create while a profession window shows a recipe."] = true
 L["Immersion is loaded: in its window the number keys pick Immersion's choices and quest rewards, while Immersion's own accept key answers the window instead of the Dialog Key."] = true
 L["Teleport Prompt"] = true
 L["After joining a Group Finder group for a current season dungeon, a small window offers the dungeon's teleport with one click. It hides when you enter the dungeon, leave the group or enter combat."] = true

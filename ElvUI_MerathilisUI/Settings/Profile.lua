@@ -425,6 +425,9 @@ P.misc = {
 		key = "SPACE",
 		numbers = true,
 		popups = false,
+		deathPopups = false,
+		groupPopups = false,
+		craft = false,
 	},
 	teleportPrompt = {
 		enable = true,

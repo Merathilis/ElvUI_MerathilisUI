@@ -7,8 +7,10 @@ local module = MER:GetModule("MER_Misc") ---@class Misc
 	gossip window the top choice (a quest ready to turn in, else a new quest, else the
 	first open option). Number keys 1-9 and 0, top row or numpad, press the numbered
 	choices (gossip rows, greeting quests, quest rewards); each of those shows its number,
-	in gold on a quest ready to turn in. Confirm Popups (off by default) lets the dialog
-	key press Yes on the abandon quest popups.
+	in gold on a quest ready to turn in. Three popup groups (all off by default) let the
+	dialog key press Yes on popups: confirmations (abandon quest, bind, enchant replace),
+	death (release, resurrect, corpse) and group (invites, summons, instance lock). Craft
+	Key (off by default) presses Create in an open profession window.
 
 	Taint: every press is a real click on Blizzard's own button, made by the secure
 	"click" action of a SecureActionButtonTemplate proxy that a priority override binding
@@ -67,10 +69,48 @@ local NUMPAD_KEYS = {
 }
 local MAX_SLOT = #NUM_KEYS -- slot 0 is the dialog key
 
--- Popups the dialog key may press Yes on: only confirmations of something the player just
--- asked for. Never one another player or the game sends (summons, invites, duels): the
--- dialog key is usually the jump key, and a jump at the wrong moment would accept it.
-local POPUPS = { ABANDON_QUEST = true, ABANDON_QUEST_WITH_ITEMS = true }
+-- Popups the dialog key may press Yes on, one group per option (all off by default).
+-- Confirm Popups: only confirmations of something the player just asked for.
+local SAFE_POPUPS = {
+	ABANDON_QUEST = true,
+	ABANDON_QUEST_WITH_ITEMS = true,
+	LOOT_BIND = true,
+	CONFIRM_LOOT_ROLL = true,
+	EQUIP_BIND = true,
+	EQUIP_BIND_TRADEABLE = true,
+	END_BOUND_TRADEABLE = true,
+	USE_BIND = true,
+	BIND_ENCHANT = true,
+	REPLACE_ENCHANT = true,
+	TRADE_REPLACE_ENCHANT = true,
+	CONFIRM_MERCHANT_TRADE_TIMER_REMOVAL = true,
+}
+
+-- Death Popups: release, resurrection offers, corpse recovery, spirit healer
+local DEATH_POPUPS = {
+	DEATH = true,
+	RESURRECT = true,
+	RESURRECT_NO_SICKNESS = true,
+	RESURRECT_NO_TIMER = true,
+	RECOVER_CORPSE = true,
+	AREA_SPIRIT_HEAL = true,
+	XP_LOSS = true,
+}
+
+-- Group Popups: sent by other players or the game. The dialog key is usually the jump key,
+-- so a jump at the wrong moment accepts them: opt-in with a warning. Kick and abandon
+-- votes are left out on purpose, a stray jump must never cast a vote.
+local GROUP_POPUPS = {
+	PARTY_INVITE = true,
+	GROUP_INVITE_CONFIRMATION = true,
+	CONFIRM_SUMMON = true,
+	CONFIRM_SUMMON_SCENARIO = true,
+	CONFIRM_SUMMON_STARTING_AREA = true,
+	INSTANCE_LOCK = true,
+}
+
+-- Profession windows: the dialog key presses Create (Forever's old trade skill frame too)
+local CRAFT_EVENTS = { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_UPDATE" }
 
 local EVENTS = {
 	"GOSSIP_SHOW",
@@ -96,7 +136,7 @@ local ready = {} -- Sync scratch: [Blizzard button] = true on a quest ready to t
 local labels = setmetatable({}, { __mode = "k" }) -- [Blizzard button] = our number FontString on it
 local shown = {} -- [Blizzard button] = true while its number shows
 local pickable = {} -- [gossip row type] = "active" | "available" | "option"
-local popups = {} -- StaticPopup1-4, hooked once Confirm Popups is first on
+local popups = {} -- StaticPopup1-4, hooked once a popup group is first on
 local lockUntil = 0
 local syncQueued, expiry, combatQueued
 local Sync -- forward
@@ -241,14 +281,83 @@ end
 -------------------------------------------------------------------------------
 --  What each window's keys press (reads only)
 -------------------------------------------------------------------------------
--- A listed popup sits on top of everything, so it comes first
+local function AnyPopupsOn(db)
+	return db.popups or db.deathPopups or db.groupPopups
+end
+
+-- A popup the dialog key may answer: its group is on and it asks for no typed input
+local function PopupAllowed(db, popup)
+	local which = popup.which
+	if type(which) ~= "string" then
+		return false
+	end
+
+	if
+		not (
+			(db.popups and SAFE_POPUPS[which])
+			or (db.deathPopups and DEATH_POPUPS[which])
+			or (db.groupPopups and GROUP_POPUPS[which])
+		)
+	then
+		return false
+	end
+
+	local editBox = popup.GetEditBox and popup:GetEditBox() or popup.editBox
+	if editBox and editBox:IsVisible() then
+		return false
+	end
+
+	local info = _G.StaticPopupDialogs and _G.StaticPopupDialogs[which]
+	return not (info and (info.hasEditBox or info.hasConfirmationEditBox))
+end
+
+-- Yes. On the death popup a soulstone or Reincarnation (button 2) wins over Release while
+-- it is usable. Older popup code has no getters.
+local function PopupButton(popup)
+	if popup.which == "DEATH" then
+		local button2 = popup.GetButton2 and popup:GetButton2() or popup.button2
+		if button2 and button2:IsVisible() and button2:IsEnabled() then
+			return button2
+		end
+	end
+
+	return popup.GetButton1 and popup:GetButton1() or popup.button1
+end
+
+local function CraftButton()
+	local professions = _G.ProfessionsFrame
+	local page = professions and professions:IsVisible() and professions.CraftingPage
+	local create = page and page:IsVisible() and page.CreateButton
+	if create and create:IsVisible() then
+		return create
+	end
+
+	local tradeSkill = _G.TradeSkillFrame
+	if tradeSkill and tradeSkill:IsVisible() then
+		local button = _G.TradeSkillCreateButton
+		if button and button:IsVisible() then
+			return button
+		end
+	end
+end
+
+-- A listed popup sits on top of everything, so it comes first; with several the top one
 local function ActiveWindow()
-	if DB().popups then
+	local db = DB()
+	if AnyPopupsOn(db) then
+		local best, bestTop
 		for i = 1, #popups do
 			local popup = popups[i]
-			if popup:IsVisible() and POPUPS[popup.which] then
-				return "popup", popup
+			if popup:IsVisible() and PopupAllowed(db, popup) then
+				local top = popup:GetTop() or 0
+				if not best or top > bestTop then
+					best, bestTop = popup, top
+				end
 			end
+		end
+
+		if best then
+			return "popup", best
 		end
 	end
 
@@ -274,6 +383,13 @@ local function ActiveWindow()
 	local gossipFrame = _G.GossipFrame
 	if gossipFrame and gossipFrame:IsVisible() then
 		return "gossip"
+	end
+
+	if db.craft then
+		local create = CraftButton()
+		if create then
+			return "craft", create
+		end
 	end
 end
 
@@ -539,8 +655,10 @@ Sync = function()
 	if enabled then
 		local window, frame = ActiveWindow()
 		if window == "popup" then
-			-- Yes, the number keys stay the game's. Older popup code has no getter.
-			want[0] = (frame.GetButton1 and frame:GetButton1() or frame.button1) or false
+			-- The number keys stay the game's
+			want[0] = PopupButton(frame) or false
+		elseif window == "craft" then
+			want[0] = frame
 		elseif window == "immersion" then
 			ImmersionTargets(frame)
 		elseif window == "gossip" then
@@ -687,8 +805,63 @@ local function OnListRefresh()
 end
 
 local function OnPopupChange()
-	if enabled and DB().popups then
+	if enabled and AnyPopupsOn(DB()) then
 		Sync()
+	end
+end
+
+-- The professions window, or its crafting page (tab switch), shown or hidden
+local function OnCraftChange()
+	if enabled and DB().craft then
+		Sync()
+		QueueSync()
+	end
+end
+
+local function HookCraftFrame(frame)
+	if not frame then
+		return
+	end
+
+	frame:HookScript("OnShow", OnCraftChange)
+	frame:HookScript("OnHide", OnCraftChange)
+	if frame.CraftingPage then
+		frame.CraftingPage:HookScript("OnShow", OnCraftChange)
+		frame.CraftingPage:HookScript("OnHide", OnCraftChange)
+	end
+end
+
+-- Both profession UIs load on demand
+local craftHooked = false
+local function InstallCraftHooks()
+	if craftHooked then
+		return
+	end
+
+	craftHooked = true
+	F.Event.ContinueOnAddOnLoaded("Blizzard_Professions", function()
+		HookCraftFrame(_G.ProfessionsFrame)
+		OnCraftChange()
+	end)
+	F.Event.ContinueOnAddOnLoaded("Blizzard_TradeSkillUI", function()
+		HookCraftFrame(_G.TradeSkillFrame)
+		OnCraftChange()
+	end)
+end
+
+local craftEventsOn = false
+local function SetCraftEvents(on)
+	if on == craftEventsOn then
+		return
+	end
+
+	craftEventsOn = on
+	for i = 1, #CRAFT_EVENTS do
+		if on then
+			owner:RegisterEvent(CRAFT_EVENTS[i])
+		else
+			owner:UnregisterEvent(CRAFT_EVENTS[i])
+		end
 	end
 end
 
@@ -785,6 +958,7 @@ function module:DialogKeys()
 			-- Nothing is bound in combat, so turning off needs no protected call
 			enabled = false
 			SetEvents(false)
+			SetCraftEvents(false)
 			HideLabels()
 		end
 
@@ -797,8 +971,16 @@ function module:DialogKeys()
 		Build()
 	end
 
-	if on and db.popups then
+	if on and AnyPopupsOn(db) then
 		InstallPopupHooks()
+	end
+
+	if on and db.craft then
+		InstallCraftHooks()
+	end
+
+	if built then
+		SetCraftEvents(on and db.craft == true)
 	end
 
 	if on ~= enabled then

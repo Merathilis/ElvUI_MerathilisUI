@@ -268,7 +268,33 @@ module:AddOptions(function()
 						order = 4,
 						type = "toggle",
 						name = L["Confirm Popups"],
-						desc = L["The dialog key also presses Yes on the popup that asks before abandoning a quest."],
+						desc = L["The dialog key also presses Yes on popups that confirm something you just did: abandoning a quest, binding an item on loot, equip or use, and replacing an enchant."],
+						disabled = DialogKeysDisabled,
+					},
+					deathPopups = {
+						order = 5,
+						type = "toggle",
+						name = F.NewFeatureText(L["Death Popups"]),
+						desc = L["The dialog key also answers the death popups: it releases your spirit (or uses a soulstone or Reincarnation when one is ready), accepts a resurrection and recovers your corpse."],
+						disabled = DialogKeysDisabled,
+					},
+					groupPopups = {
+						order = 6,
+						type = "toggle",
+						name = F.NewFeatureText(L["Group Popups"]),
+						desc = L["The dialog key also accepts group invites, summons and the instance lock popup."]
+							.. "\n\n"
+							.. F.String.Color(
+								L["The dialog key is usually your jump key: a jump while such a popup is open accepts it."],
+								I.Enum.Colors.WARNING
+							),
+						disabled = DialogKeysDisabled,
+					},
+					craft = {
+						order = 7,
+						type = "toggle",
+						name = F.NewFeatureText(L["Craft Key"]),
+						desc = L["The dialog key presses Create while a profession window shows a recipe."],
 						disabled = DialogKeysDisabled,
 					},
 				},
