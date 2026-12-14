@@ -5,6 +5,7 @@ local WS = W:GetModule("Skins")
 local _G = _G
 local format = format
 local CreateFrame = CreateFrame
+local ipairs = ipairs
 local GetBuildInfo = GetBuildInfo
 
 local INFO_BAR_HEIGHT = 22
@@ -58,6 +59,37 @@ function module:BugSack_CreateInfoBar()
 	bugSackFrame.__MERInfoBar = infoBar
 end
 
+-- The "send bugs" popup is an unnamed child of UIParent, created on the first click of the send button,
+-- so look it up afterwards and hide the BugSack portrait in its top left corner
+function module:BugSack_HideSendPopupPortrait()
+	if self.bugSackSendPopup then
+		return
+	end
+
+	for _, child in ipairs({ _G.UIParent:GetChildren() }) do
+		-- Skip Blizzard's forbidden frames, touching them throws a taint error
+		local title = not child:IsForbidden() and child.PortraitContainer and child.GetTitleText and child:GetTitleText()
+		if title and not title:IsForbidden() and title:GetText() == "BugSack" then
+			child.PortraitContainer:SetAlpha(0)
+			self.bugSackSendPopup = child
+			return
+		end
+	end
+end
+
+function module:BugSack_HookSendButton()
+	local sendButton = _G.BugSackSendButton
+	if not sendButton or sendButton.__MERHooked then
+		return
+	end
+
+	sendButton:HookScript("OnClick", function()
+		module:BugSack_HideSendPopupPortrait()
+	end)
+
+	sendButton.__MERHooked = true
+end
+
 function module:BugSack()
 	if not E.private.mui.skins.addonSkins.enable or not E.private.mui.skins.addonSkins.bugSack then
 		return
@@ -69,12 +101,19 @@ function module:BugSack()
 	end
 
 	-- BugSack creates its frame lazily on the first open, the options tab opens it as well
-	module:SecureHook(bugSack, "OpenSack", "BugSack_CreateInfoBar")
+	module:SecureHook(bugSack, "OpenSack", function()
+		module:BugSack_CreateInfoBar()
+		module:BugSack_HookSendButton()
+	end)
 	if bugSack.OpenConfig then
-		module:SecureHook(bugSack, "OpenConfig", "BugSack_CreateInfoBar")
+		module:SecureHook(bugSack, "OpenConfig", function()
+			module:BugSack_CreateInfoBar()
+			module:BugSack_HookSendButton()
+		end)
 	end
 
 	module:BugSack_CreateInfoBar()
+	module:BugSack_HookSendButton()
 end
 
 module:AddCallbackForAddon("BugSack")
