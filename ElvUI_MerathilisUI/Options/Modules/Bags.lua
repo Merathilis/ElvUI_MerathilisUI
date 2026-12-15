@@ -20,6 +20,36 @@ module:AddOptions(function()
 		BC:RefreshBankCategoryFrame()
 	end
 
+	-- Fixed screen corner one window holds with Anchor to Nearest Corner
+	local CORNER_VALUES = {
+		NEAREST = L["Nearest"],
+		TOPLEFT = L["Top Left"],
+		TOPRIGHT = L["Top Right"],
+		BOTTOMLEFT = L["Bottom Left"],
+		BOTTOMRIGHT = L["Bottom Right"],
+	}
+	local CORNER_SORTING = { "NEAREST", "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
+
+	local function CornerOption(order, name)
+		return {
+			order = order,
+			type = "select",
+			name = F.NewFeatureText(name),
+			desc = L["The screen corner this window grows and shrinks toward, wherever it stands. Nearest picks the corner closest to the window."],
+			values = CORNER_VALUES,
+			sorting = CORNER_SORTING,
+			disabled = function()
+				return BagsDisabled() or not E.db.mui.bags.categorizedBags.anchorToCorner
+			end,
+			set = function(info, value)
+				E.db.mui.bags.categorizedBags[info[#info]] = value
+				if BC.UpdateCornerAnchors then
+					BC:UpdateCornerAnchors()
+				end
+			end,
+		}
+	end
+
 	options.bags = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Bags"], "bags"),
@@ -229,6 +259,8 @@ module:AddOptions(function()
 									end
 								end,
 							},
+							bagsCorner = CornerOption(6.6, L["Bags Corner"]),
+							bankCorner = CornerOption(6.7, L["Bank Corner"]),
 							nestByExpansion = {
 								order = 7,
 								type = "toggle",
@@ -1321,7 +1353,8 @@ module:AddOptions(function()
 								name = L["Tooltip Counts"],
 								disabled = function()
 									local offline = E.global.mui.bags.offline
-									return BagsDisabled() or not (offline.tooltip or (offline.currencies and not E.Forever))
+									return BagsDisabled()
+										or not (offline.tooltip or (offline.currencies and not E.Forever))
 								end,
 								args = {
 									tooltipScope = {

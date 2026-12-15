@@ -9,7 +9,9 @@ local module = MER:GetModule("MER_BagCategories") ---@class BagCategories
 -- mover. ElvUI resizes the mover along with the window, which keeps the corner
 -- in place. The corner is saved in ElvUI's own mover format and kept across
 -- reloads; it is picked again after a drag or nudge and when the option is
--- switched. A mover docked to another one in the unlock mode is left alone.
+-- switched. Bags Corner / Bank Corner can name a fixed corner instead, which
+-- the window then holds wherever it stands. A mover docked to another one in
+-- the unlock mode is left alone.
 
 local next, pairs = next, pairs
 local hooksecurefunc = hooksecurefunc
@@ -17,9 +19,10 @@ local CreateFrame = CreateFrame
 local InCombatLockdown = InCombatLockdown
 local UIParent = UIParent
 
+-- [mover name] = db key of the window's fixed corner ("NEAREST" = pick the nearest)
 local MOVERS = {
-	MER_BagCategoriesMover = true,
-	MER_BankCategoriesMover = true,
+	MER_BagCategoriesMover = "bagsCorner",
+	MER_BankCategoriesMover = "bankCorner",
 }
 
 local CORNERS = { TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
@@ -30,10 +33,21 @@ local saving = false
 local pending = {}
 local waitFrame
 
+-- Read from the live profile: ElvUI moves the movers before module.db follows a profile switch
+local function GetDB()
+	return E.db.mui and E.db.mui.bags and E.db.mui.bags.categorizedBags
+end
+
 local function IsEnabled()
-	-- Read from the live profile: ElvUI moves the movers before module.db follows a profile switch
-	local db = E.db.mui and E.db.mui.bags and E.db.mui.bags.categorizedBags
+	local db = GetDB()
 	return db and db.anchorToCorner
+end
+
+-- The corner named for this window, nil for the nearest
+local function GetFixedCorner(name)
+	local db = GetDB()
+	local corner = db and db[MOVERS[name]]
+	return CORNERS[corner] and corner or nil
 end
 
 local function IsDocked(name, relativeTo)
@@ -51,8 +65,9 @@ local function SaveMover(name)
 	saving = false
 end
 
--- Nearest screen corner of the window and its offset to that corner, in UIParent units
-local function GetNearestCorner(frame)
+-- Screen corner of the window (fixed, or the nearest one) and its offset to
+-- that corner, in UIParent units
+local function GetNearestCorner(frame, fixed)
 	local left, right, top, bottom = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
 	if not (left and right and top and bottom) then
 		return
@@ -63,8 +78,12 @@ local function GetNearestCorner(frame)
 	left, right, top, bottom = left * ratio, right * ratio, top * ratio, bottom * ratio
 
 	local screenWidth, screenHeight = UIParent:GetRight(), UIParent:GetTop()
-	local isRight = left + right > screenWidth
-	local isTop = top + bottom > screenHeight
+	local isRight, isTop
+	if fixed then
+		isRight, isTop = fixed:find("RIGHT", 1, true) ~= nil, fixed:find("TOP", 1, true) ~= nil
+	else
+		isRight, isTop = left + right > screenWidth, top + bottom > screenHeight
+	end
 
 	local point = (isTop and "TOP" or "BOTTOM") .. (isRight and "RIGHT" or "LEFT")
 	local x = isRight and (right - screenWidth) or left
@@ -124,13 +143,15 @@ function module:AnchorWindowToCorner(name, repick)
 		return
 	end
 
-	if not repick and CORNERS[point] and point == relativePoint then
+	-- A corner the mover holds is kept unless another one is named now
+	local fixed = GetFixedCorner(name)
+	if not repick and CORNERS[point] and point == relativePoint and (not fixed or point == fixed) then
 		frame:ClearAllPoints()
 		frame:SetPoint(point, mover, point, 0, 0)
 		return
 	end
 
-	local corner, x, y = GetNearestCorner(frame)
+	local corner, x, y = GetNearestCorner(frame, fixed)
 	if not corner then
 		Defer(name, frame, repick)
 		return
