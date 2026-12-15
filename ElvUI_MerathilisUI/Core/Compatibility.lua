@@ -89,6 +89,17 @@ local plugins = {
 				mine = ADDON_BUTTONS,
 				theirs = "private.WT.maps.minimapButtons.enable",
 			},
+			{
+				-- Both skin the whole sack, only one of them should
+				feature = "BugSack",
+				theirFeature = "BugSack",
+				mine = "private.mui.skins.addonSkins.bugSack",
+				theirs = "private.WT.skins.addons.bugSack",
+				addon = "BugSack",
+				active = function()
+					return E.private.mui.skins.addonSkins.enable and E.private.WT.skins.enable
+				end,
+			},
 		},
 	},
 	{
