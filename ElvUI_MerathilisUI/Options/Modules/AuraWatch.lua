@@ -124,18 +124,31 @@ module:AddOptions(function()
 			fontSize = "medium",
 			width = "full",
 			name = function()
-				return format(
-					"%s: %s",
-					F.String.MERATHILISUI(L["Watched"]),
-					SpellListText(AW.db and AW:GetGroupSpells({ key = key, preset = true, db = Tbl() }) or {})
-				)
+				local spells, dropped = {}, {}
+				if AW.db then
+					spells, dropped = AW:GetGroupSpells({ key = key, preset = true, db = Tbl() })
+				end
+
+				local text = format("%s: %s", F.String.MERATHILISUI(L["Watched"]), SpellListText(spells))
+				if #dropped > 0 then
+					text = format(
+						"%s\n\n%s: %s",
+						text,
+						F.String.Error(format(L["Left out, more than %d spells"], AW.MAX_SPELLS)),
+						SpellListText(dropped)
+					)
+				end
+				return text
 			end,
 		}
 		args.extra = {
 			order = 22,
 			type = "input",
 			name = L["Additional Spells"],
-			desc = L["Spell IDs to watch on top of the preset, separated by commas."],
+			desc = format(
+				L["Spell IDs to watch on top of the preset, separated by commas. They always get a spot: with more than %d spells in total the last preset spells are left out."],
+				AW.MAX_SPELLS
+			),
 			width = "full",
 		}
 		args.exclude = {

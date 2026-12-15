@@ -133,39 +133,52 @@ function module:GetPresetSpells(key)
 	return (key == "playerBuffs" and preset.buffs or preset.debuffs) or {}
 end
 
----Spells a group shows, in their order
+---Spells a group shows, in their order. Preset groups show the preset first
+---and your additional spells after it. Your own spells always get a spot:
+---when both together are more than MAX_SPELLS the last preset spells give way.
 ---@param group table
----@return number[]
+---@return number[] spells
+---@return number[] dropped preset spells left out for lack of room
 function module:GetGroupSpells(group)
-	local list, seen = {}, {}
-	local function Add(spellID)
-		if not seen[spellID] and #list < self.MAX_SPELLS then
-			seen[spellID] = true
+	local list, dropped = {}, {}
+
+	if not group.preset then
+		for _, spellID in ipairs(self:ParseSpellIDs(group.db.spells)) do
+			if #list >= self.MAX_SPELLS then
+				break
+			end
 			tinsert(list, spellID)
 		end
+		return list, dropped
 	end
 
-	if group.preset then
-		local excluded = {}
-		for _, spellID in ipairs(self:ParseSpellIDs(group.db.exclude)) do
-			excluded[spellID] = true
+	local excluded = {}
+	for _, spellID in ipairs(self:ParseSpellIDs(group.db.exclude)) do
+		excluded[spellID] = true
+	end
+
+	local extra, isExtra = {}, {}
+	for _, spellID in ipairs(self:ParseSpellIDs(group.db.extra)) do
+		if not excluded[spellID] and #extra < self.MAX_SPELLS then
+			isExtra[spellID] = true
+			tinsert(extra, spellID)
+		end
+	end
+
+	-- A spell that is in the preset and also added sits with the added ones
+	local room, seen = self.MAX_SPELLS - #extra, {}
+	for _, spellID in ipairs(self:GetPresetSpells(group.key)) do
+		if not excluded[spellID] and not isExtra[spellID] and not seen[spellID] then
 			seen[spellID] = true
-		end
-		for _, spellID in ipairs(self:GetPresetSpells(group.key)) do
-			if not excluded[spellID] then
-				Add(spellID)
-			end
-		end
-		for _, spellID in ipairs(self:ParseSpellIDs(group.db.extra)) do
-			Add(spellID)
-		end
-	else
-		for _, spellID in ipairs(self:ParseSpellIDs(group.db.spells)) do
-			Add(spellID)
+			tinsert(#list < room and list or dropped, spellID)
 		end
 	end
 
-	return list
+	for _, spellID in ipairs(extra) do
+		tinsert(list, spellID)
+	end
+
+	return list, dropped
 end
 
 ---Every group of the current profile with what it watches
