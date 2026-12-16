@@ -8,6 +8,8 @@ MER.Changelog[750] = {
 	NEW = {
 		"[Bags]: New Tooltip Currency Counts in the Offline Bank settings, off by default (Retail). Currency tooltips list how much of that currency each of your characters has, with a total. Warband-wide currencies are left out, the character filter of the item counts applies too.",
 		"[Tooltip]: New Pinned Link Tooltips, off by default. Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so several items, spells or achievements can be compared. Pinned tooltips can be dragged, closed with their X or all at once with Escape.",
+		"[Notification]: New Check your gear notification. Entering a dungeon, raid or other instance while still wearing a fishing pole, fishing hat, Kirin Tor ring or other fun or teleport gear shows a toast, clicking it opens the character window. Thanks to ViksUI for the idea.",
+		"[Misc]: New Auctions Total. The Auctions tab of the auction house shows the total value of your auctions next to your gold, sold auctions whose gold is still in the mail separately. Thanks to ViksUI for the idea.",
 		"[Options]: ElvUI settings that a MerathilisUI feature takes over are now marked in ElvUI's own options: they are grayed out, carry the MerathilisUI logo and their tooltip says what replaces them. Affected pages show a notice on top with buttons to the MerathilisUI settings and to turn the feature off. This covers the unit frame health, power and cast bar colors of the Gradient Mode, the Chat Sidebar copy and voice buttons and the character item level info the Armory needs. Information > ElvUI Overrides lists all of them.",
 	},
 	IMPROVEMENTS = {
