@@ -508,7 +508,7 @@ local function SkinDropDownLists()
 	end)
 end
 
---[[ Options window ]]
+--[[ WIM widgets ]]
 
 -- WIM's framed panels keep their border textures in a plain table named backdrop,
 -- so they never get ElvUI's CreateBackdrop, which would take that field for its frame.
@@ -516,20 +516,79 @@ local function IsFramedPanel(object)
 	return type(object.backdrop) == "table" and not object.backdrop.GetObjectType and object.backdrop.bg
 end
 
+-- Backdrops this skin adds sit inside the walked frames, so they get marked to be left alone
+local function CreatePanelBackdrop(frame)
+	local bg = module:CreateBDFrame(frame, 0.25)
+	bg.__MERSkinned = true
+
+	return bg
+end
+
 local function SkinFramedBackdrop(frame)
 	for _, region in pairs(frame.backdrop) do
 		region:SetAlpha(0)
 	end
 
-	return module:CreateBDFrame(frame, 0.25)
+	return CreatePanelBackdrop(frame)
+end
+
+-- The bordered panels of the settings pages use the nine-slice of the Graphics Quality block,
+-- its border line sits this far inside the frame and WIM lays out the content from there.
+local NINE_SLICE_PIECES = {
+	"TopLeftCorner",
+	"TopRightCorner",
+	"BottomLeftCorner",
+	"BottomRightCorner",
+	"TopEdge",
+	"BottomEdge",
+	"LeftEdge",
+	"RightEdge",
+	"Center",
+}
+local NINE_SLICE_INSET = 14
+
+-- Backdrop frames (BackdropTemplate, ElvUI's templates and so also the backdrops this skin
+-- creates) carry the same pieces, they have backdropInfo set and must never match here.
+local function IsNineSlicePanel(object)
+	return object.TopLeftCorner and object.TopEdge and object.BottomRightCorner and not object.backdropInfo
+end
+
+local function SkinNineSlicePanel(frame)
+	for _, key in ipairs(NINE_SLICE_PIECES) do
+		local piece = frame[key]
+		if piece then
+			piece:SetAlpha(0)
+		end
+	end
+
+	local bg = CreatePanelBackdrop(frame)
+	bg:ClearAllPoints()
+	bg:Point("TOPLEFT", frame, "TOPLEFT", NINE_SLICE_INSET, -NINE_SLICE_INSET)
+	bg:Point("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -NINE_SLICE_INSET, NINE_SLICE_INSET)
+end
+
+-- The preview and font list plates use the options_frame_child atlas
+local function SkinOptionsPlate(frame)
+	frame.wimPlate:SetAlpha(0)
+	CreatePanelBackdrop(frame)
 end
 
 local function IsPanelButton(object)
 	return object.Left and object.Middle and object.Right
 end
 
--- The option pages are built from WIM's own widget toolkit when a page is opened first,
--- so each page is walked once it shows and its widgets get skinned by type.
+-- The situation tabs of the pop up rules, the same tabs ElvUI skins in Blizzard's own pages
+local function SkinMinimalTab(tab)
+	tab:StripTextures(nil, true)
+	tab:CreateBackdrop("Transparent")
+	tab.backdrop:Point("TOPLEFT", 1, E.PixelMode and -10 or -12)
+	tab.backdrop:Point("BOTTOMRIGHT", -1, -2)
+
+	tab.__MERSkinned = true
+end
+
+-- The filter window, the history viewer and the custom rows of the settings pages are built
+-- from WIM's own widget toolkit, so they get walked and their widgets skinned by type.
 local function SkinOptionWidget(object)
 	local objectType = object:GetObjectType()
 
@@ -548,11 +607,8 @@ local function SkinOptionWidget(object)
 			S:HandleEditBox(object)
 		end
 	elseif objectType == "Button" then
-		local parent = object:GetParent()
 		if IsPanelButton(object) then
 			S:HandleButton(object)
-		elseif parent and parent.isCheckButton and parent.menu == object then
-			S:HandleNextPrevButton(object, "down")
 		end
 	elseif objectType == "ScrollFrame" then
 		local name = object:GetName()
@@ -569,6 +625,10 @@ local function SkinOptionWidget(object)
 			S:HandleDropDownBox(object, object:GetWidth(), nil, true)
 		elseif IsFramedPanel(object) then
 			SkinFramedBackdrop(object)
+		elseif IsNineSlicePanel(object) then
+			SkinNineSlicePanel(object)
+		elseif object.wimPlate then
+			SkinOptionsPlate(object)
 		end
 	end
 
@@ -583,33 +643,6 @@ local function WalkOptionWidgets(frame)
 	for _, child in ipairs({ frame:GetChildren() }) do
 		WalkOptionWidgets(child)
 	end
-end
-
-local function SkinOptionsListButton(button)
-	local highlight = button:GetHighlightTexture()
-	if highlight then
-		highlight:SetColorTexture(F.r, F.g, F.b, 0.25)
-	end
-
-	button.__MERSkinned = true
-end
-
-local function SkinOptionsCategory(button)
-	-- WIM paints the category gradient again on every update
-	button.bg:SetAlpha(0)
-
-	button:CreateBackdrop("Transparent")
-	button.backdrop:ClearAllPoints()
-	button.backdrop:Point("TOPLEFT", 0, -1)
-	button.backdrop:Point("BOTTOMRIGHT", 0, 1)
-
-	local selected = button:CreateTexture(nil, "BORDER")
-	selected:SetTexture(E.media.normTex)
-	selected:SetVertexColor(F.r, F.g, F.b, 0.4)
-	selected:SetInside(button.backdrop)
-	button.__MERSelected = selected
-
-	SkinOptionsListButton(button)
 end
 
 local function SkinDialogWindow(win)
@@ -628,61 +661,183 @@ local function SkinDialogWindow(win)
 	win.__MERSkinned = true
 end
 
-local function Options_UpdateCategories()
-	local win = _G.WIM.options.frame
-	if not win then
+--[[ Settings pages ]]
+
+-- Since 3.19 the options are pages in Blizzard's Settings panel. WIM shows them in a settings
+-- list of its own (WIM3SettingsLayoutFrame) with its own search box, which ElvUI's skin of the
+-- panel never reaches, so the rows get skinned here the way ElvUI does it for Blizzard's list.
+local function IsSettingsSkinEnabled()
+	local blizzard = E.private.skins.blizzard
+	return blizzard.enable and blizzard.blizzardOptions
+end
+
+local function HandleSettingsCheckbox(checkbox)
+	checkbox:CreateBackdrop()
+	checkbox.backdrop:SetInside(nil, 4, 4)
+
+	for _, region in ipairs({ checkbox:GetRegions() }) do
+		if region:IsObjectType("Texture") then
+			if region:GetAtlas() == "checkmark-minimal" then
+				if E.private.skins.checkBoxSkin then
+					region:SetTexture(E.Media.Textures.Melli)
+
+					local checkedTexture = checkbox:GetCheckedTexture()
+					checkedTexture:SetVertexColor(1, 0.82, 0, 0.8)
+					checkedTexture:SetInside(checkbox.backdrop)
+				end
+			else
+				region:SetTexture()
+			end
+		end
+	end
+end
+
+local function HandleSettingsDropdown(control)
+	S:HandleButton(control.Dropdown)
+	S:HandleButton(control.DecrementButton)
+	S:HandleButton(control.IncrementButton)
+end
+
+local function UpdateSectionExpand(row, expanded)
+	if row.__MERCollapseTex then
+		row.__MERCollapseTex:SetAtlas(
+			expanded and "Soulbinds_Collection_CategoryHeader_Collapse" or "Soulbinds_Collection_CategoryHeader_Expand",
+			true
+		)
+	end
+end
+
+local function SkinSectionHeader(row, button)
+	button:StripTextures()
+	for _, key in ipairs({ "Left", "Middle", "Right" }) do
+		if button[key] then
+			button[key]:SetAlpha(0)
+		end
+	end
+
+	button:CreateBackdrop()
+	button.backdrop:Point("TOPLEFT", 2, -1)
+	button.backdrop:Point("BOTTOMRIGHT", -2, 3)
+
+	local highlight = button:CreateTexture(nil, "HIGHLIGHT")
+	highlight:SetColorTexture(F.r, F.g, F.b, 0.25)
+	highlight:SetInside(button.backdrop)
+
+	row.__MERCollapseTex = button.backdrop:CreateTexture(nil, "OVERLAY")
+	row.__MERCollapseTex:Point("RIGHT", -10, 0)
+	UpdateSectionExpand(row, false)
+
+	if row.EvaluateVisibility then
+		hooksecurefunc(row, "EvaluateVisibility", UpdateSectionExpand)
+	end
+end
+
+local function SkinSettingsRow(row)
+	if row.__MERSkinned then
+		return
+	end
+	row.__MERSkinned = true
+
+	if row.Checkbox then
+		HandleSettingsCheckbox(row.Checkbox)
+	end
+
+	-- Dropdown rows, the sound rows of WIM included (checkbox plus dropdown)
+	if row.Control and row.Control.Dropdown then
+		HandleSettingsDropdown(row.Control)
+	end
+
+	local button = row.Button
+	if button then
+		-- Only the expandable sections have a header button, the others are plain panel buttons
+		if row.OnExpandedChanged then
+			SkinSectionHeader(row, button)
+		else
+			S:HandleButton(button)
+		end
+	end
+
+	if row.SliderWithSteppers then
+		S:HandleStepSlider(row.SliderWithSteppers)
+	end
+
+	if row.Button1 then
+		S:HandleButton(row.Button1)
+	end
+
+	if row.Button2 then
+		S:HandleButton(row.Button2)
+	end
+end
+
+local function SettingsList_Update(scrollBox)
+	scrollBox:ForEachFrame(SkinSettingsRow)
+end
+
+local function SkinSettingsLayout()
+	local list = _G.WIM3SettingsLayoutFrame
+	if list and not list.__MERSkinned then
+		S:HandleButton(list.Header.DefaultsButton)
+		S:HandleTrimScrollBar(list.ScrollBar)
+		hooksecurefunc(list.ScrollBox, "Update", SettingsList_Update)
+		SettingsList_Update(list.ScrollBox)
+		list.__MERSkinned = true
+	end
+
+	-- Created the first time a WIM page shows, in place of the panel's own search box
+	local searchBox = _G.WIM3SettingsSearchBox
+	if searchBox and not searchBox.__MERSkinned then
+		S:HandleEditBox(searchBox)
+		searchBox.__MERSkinned = true
+	end
+end
+
+-- WIM's own rows (pop up rules, filters, channel lists, colors, preview, font list) seat a
+-- persistent holder frame into a pooled row, which gets walked once it is in place.
+local function HolderRefresh(holder)
+	WalkOptionWidgets(holder)
+end
+
+local function SkinRowHolder(_, holder)
+	if not holder then
 		return
 	end
 
-	if not win.__MERSkinned then
-		SkinDialogWindow(win)
-	end
-
-	for _, button in ipairs(win.nav.category) do
-		if not button.__MERSkinned then
-			SkinOptionsCategory(button)
-		end
-		-- The open category is the disabled one
-		button.__MERSelected:SetShown(not button:IsEnabled())
-	end
-end
-
-local function WalkOptionsPage()
-	local page = _G.WIM.options.frame.container.frame
-	if page then
-		WalkOptionWidgets(page)
-	end
-end
-
-local function Options_UpdateSubCategories()
-	local win = _G.WIM.options.frame
-	if not win then
-		return
-	end
-
-	for _, button in ipairs(win.nav.sub.buttons) do
-		if not button.__MERSkinned then
-			SkinOptionsListButton(button)
-			-- A click builds the page first, refreshes the list and only then puts the page into
-			-- the container, so the refresh below still sees the previous page.
-			button:HookScript("OnClick", WalkOptionsPage)
+	if holder.tabs and holder.native then
+		for _, tab in ipairs(holder.tabs) do
+			if not tab.__MERSkinned then
+				SkinMinimalTab(tab)
+			end
 		end
 	end
 
-	WalkOptionsPage()
+	WalkOptionWidgets(holder)
 
-	-- The scrolling dropdown of the check button menus, created with the first of them
-	local dropDown = _G.WIM_DropDownFrame
-	if dropDown and not dropDown.__MERSkinned then
-		SkinDropDownBackdrop(dropDown)
-		for _, button in ipairs(dropDown.buttons) do
-			SkinDropDownButton(button)
-		end
-		dropDown.__MERSkinned = true
+	-- List rows are created on demand whenever a list refreshes
+	if not holder.__MERRefreshHooked and type(holder.RefreshList) == "function" then
+		hooksecurefunc(holder, "RefreshList", HolderRefresh)
+		holder.__MERRefreshHooked = true
 	end
 end
 
--- Add / Edit Filter opens its own window, built like the options window
+--[[ Dialogs ]]
+
+-- WIM shows its confirm and copy dialogs in its own pool of static popups
+local function SkinDialogs()
+	local index = 1
+	local popup = _G["WIMStaticPopup" .. index]
+	while popup do
+		if not popup.__MERSkinned then
+			S:HandleStaticPopup(popup)
+			WS:CreateShadow(popup)
+			popup.__MERSkinned = true
+		end
+		index = index + 1
+		popup = _G["WIMStaticPopup" .. index]
+	end
+end
+
+-- Add / Edit Filter opens its own window
 local function SkinFilterWindow()
 	local win = _G.WIM3_FilterFrame
 	if not win then
@@ -874,14 +1029,20 @@ function module:WIM()
 
 	SkinDropDownLists()
 
-	-- The options window is created on its first open, these run whenever a category or page shows.
-	-- WIM 3.19 dropped that window for a page in Blizzard's Settings panel, so only older versions have them.
+	-- WIM calls these through its own tables, so the hooks catch every holder and dialog
 	local options = WIM.options
-	if options and options.UpdateCategories then
-		hooksecurefunc(options, "UpdateCategories", Options_UpdateCategories)
+	if options and options.AttachRowHolder then
+		hooksecurefunc(options, "AttachRowHolder", SkinRowHolder)
 	end
-	if options and options.UpdateSubCategories then
-		hooksecurefunc(options, "UpdateSubCategories", Options_UpdateSubCategories)
+	local dialog = WIM.utils and WIM.utils.dialog
+	if dialog and dialog.create then
+		hooksecurefunc(dialog, "create", SkinDialogs)
+	end
+	SkinDialogs()
+
+	if _G.SettingsPanel and IsSettingsSkinEnabled() then
+		hooksecurefunc(_G.SettingsPanel, "DisplayLayout", SkinSettingsLayout)
+		SkinSettingsLayout()
 	end
 	if WIM.ShowFilterFrame then
 		hooksecurefunc(WIM, "ShowFilterFrame", SkinFilterWindow)
