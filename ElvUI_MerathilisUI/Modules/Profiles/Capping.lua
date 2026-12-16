@@ -11,23 +11,16 @@ function module:LoadCappingProfile()
 	local name = I.ProfileNames.Default
 	local data = {
 		["outline"] = "OUTLINE",
-		["font"] = "MER_Expressway",
+		["font"] = "Expressway",
 		["lock"] = true,
-		["spacing"] = 2,
+		["spacing"] = 4,
 		["barTexture"] = "ElvUI Norm1",
 		["autoTurnIn"] = false,
-		["position"] = {
-			"RIGHT",
-			"RIGHT",
-			-335,
-			215,
-		},
-		["colorBarBackground"] = {
-			nil,
-			nil,
-			nil,
-			0.35,
-		},
+		["position"] = { "RIGHT", "RIGHT", -335, 215, "UIParent" },
+		["detachedIcon"] = true,
+		["iconOffset"] = 4,
+		["backgroundName"] = "Solid",
+		["backgroundColor"] = { 0, 0, 0, 0.35 },
 	}
 
 	-- Capping calls ReloadUI() on every profile change, which is blocked here (no click
