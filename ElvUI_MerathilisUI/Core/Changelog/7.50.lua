@@ -13,6 +13,7 @@ MER.Changelog[750] = {
 		"[Options]: ElvUI settings that a MerathilisUI feature takes over are now marked in ElvUI's own options: they are grayed out, carry the MerathilisUI logo and their tooltip says what replaces them. Affected pages show a notice on top with buttons to the MerathilisUI settings and to turn the feature off. This covers the unit frame health, power and cast bar colors of the Gradient Mode, the Chat Sidebar copy and voice buttons and the character item level info the Armory needs. Information > ElvUI Overrides lists all of them.",
 	},
 	IMPROVEMENTS = {
+		"[Skins]: Removed the Clique skin. MerathilisUI's own HoverCast replaces Clique, which cannot run together with it anyway.",
 		"[Skins]: The Permoks Account Manager skin now also covers the account picker on the title bar (shown with more than one account), which newer versions build as a game dropdown.",
 		"[Skins]: Updated the KeystoneLoot skin for 2.19: the raid picker of the Raids tab uses the ElvUI arrow and the grip of the now resizable window matches the ElvUI colors.",
 		"[Skins]: The Pawn skin now also covers the option radio buttons, the Ignore Stat and No Upgrades checkboxes, the item shortcuts of the Compare tab and the Pawn buttons on the inspect and socketing windows.",
