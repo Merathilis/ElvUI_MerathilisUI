@@ -40,6 +40,23 @@ local function AddHoverBorder(frame)
 	frame:HookScript("OnLeave", HoverBorder_OnLeave)
 end
 
+-- The raid picker of the Raids tab is a plain text dropdown with Blizzard's small arrow
+local function ReskinRaidDropdown(button)
+	if not button or button.__MERSkin then
+		return
+	end
+
+	for _, texture in ipairs({ button:GetNormalTexture(), button:GetHighlightTexture() }) do
+		texture:SetTexture(E.Media.Textures.ArrowUp)
+		texture:SetRotation(S.ArrowRotation.down)
+		texture:SetSize(12, 12)
+	end
+	button:GetNormalTexture():SetVertexColor(1, 1, 1)
+	button:GetHighlightTexture():SetVertexColor(F.r, F.g, F.b)
+
+	button.__MERSkin = true
+end
+
 local function ReskinTabSystem(self)
 	local tabSystem = self.TabSystem
 	for _, tab in ipairs(tabSystem.tabs) do
@@ -51,6 +68,22 @@ local function ReskinTabSystem(self)
 	end
 
 	tabSystem:MarkDirty()
+
+	if self.RaidsFrame then
+		ReskinRaidDropdown(self.RaidsFrame.DropdownButton)
+	end
+end
+
+-- The grip of the resizable window (2.19), kept but in the ElvUI colors
+local function ReskinResizeButton(button)
+	if not button then
+		return
+	end
+
+	for _, texture in ipairs({ button:GetNormalTexture(), button:GetPushedTexture(), button:GetHighlightTexture() }) do
+		texture:SetDesaturated(true)
+	end
+	button:GetHighlightTexture():SetVertexColor(F.r, F.g, F.b)
 end
 
 local function ReskinSidePanel(panel, point, relativePoint, x)
@@ -239,6 +272,8 @@ function module:KeystoneLoot()
 		SettingsDropdown:ClearAllPoints()
 		SettingsDropdown:SetPoint("TOPRIGHT", -28, -6)
 	end
+
+	ReskinResizeButton(frame.ResizeButton)
 
 	ReskinSidePanel(frame.CatalystFrame, "TOPLEFT", "TOPRIGHT", 3)
 	ReskinSidePanel(frame.CustomItemFrame, "TOPRIGHT", "TOPLEFT", -3)
