@@ -1972,7 +1972,6 @@ L["Check the setting of ElvUI Private database in ElvUI Options -> Profiles -> P
 L["Classification"] = "Klassifikation"
 L["Clear Initialized Characters"] = "Eingerichtete Charaktere zurücksetzen"
 L["Clear the record of initialized characters, allowing the profile to be copied again on next login."] = "Löscht die Liste der bereits eingerichteten Charaktere, damit das Profil beim nächsten Einloggen erneut kopiert werden kann."
-L["Clique"] = true
 L["Collections"] = "Sammlungen"
 L["Color Modifier Keys"] = "Modifikatortasten einfärben"
 L["Color Settings"] = "Farbeinstellungen"

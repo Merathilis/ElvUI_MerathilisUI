@@ -1033,7 +1033,6 @@ L["Classification"] = "분류"
 L["Clear Initialized Characters"] = "초기화된 캐릭터 기록 삭제"
 L["Clear the record of initialized characters, allowing the profile to be copied again on next login."] =
 	"초기화된 캐릭터 기록을 삭제하여 다음 로그인 시 프로필이 다시 복사되도록 합니다."
-L["Clique"] = "Clique"
 L["Collections"] = "수집품"
 L["Color"] = "색상"
 L["Color Modifier Keys"] = "보조키 색상 지정"

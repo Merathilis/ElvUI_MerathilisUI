@@ -12,7 +12,6 @@ V.skins = {
 		bSync = true,
 		bugSack = true,
 		ls = true,
-		cl = true,
 		gil = true,
 		pawn = true,
 		cap = true,

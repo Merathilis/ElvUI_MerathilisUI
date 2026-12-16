@@ -901,7 +901,6 @@ L["Classification"] = "Classificação"
 L["Clear Initialized Characters"] = "Clear Initialized Characters"
 L["Clear the record of initialized characters, allowing the profile to be copied again on next login."] =
 	"Clear the record of initialized characters, allowing the profile to be copied again on next login."
-L["Clique"] = "Clique"
 L["Collections"] = "Collections"
 L["Color"] = "Color"
 L["Color Modifier Keys"] = "Color Modifier Keys"

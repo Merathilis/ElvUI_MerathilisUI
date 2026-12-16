@@ -295,12 +295,6 @@ local plugins = {
 				mine = "private.mui.skins.addonSkins.bugSack",
 				theirs = "db.ElvUI_EltreumUI.skins.bugsack",
 			},
-			{
-				feature = L["Clique"],
-				theirFeature = L["Clique"],
-				mine = "private.mui.skins.addonSkins.cl",
-				theirs = "db.ElvUI_EltreumUI.skins.clique",
-			},
 		},
 	},
 	{
