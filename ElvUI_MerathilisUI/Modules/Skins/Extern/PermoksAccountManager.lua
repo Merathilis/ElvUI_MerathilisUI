@@ -127,6 +127,19 @@ local function SkinCloseButton(PAM)
 	S:HandleCloseButton(closeButton)
 end
 
+-- With more than one account PAM shows an account picker on the drag bar. Since 1.23.10 it is
+-- Blizzard's dropdown button where the menu API exists (before an AceGUI dropdown, which
+-- ElvUI's AceGUI skin already covers), created the first time the account list updates.
+local function SkinAccountDropdown(PAM)
+	local dropdown = PAM.managerFrame and PAM.managerFrame.accountDropdown
+	if not dropdown or dropdown.frame or dropdown.MERSkinned then
+		return
+	end
+	dropdown.MERSkinned = true
+
+	S:HandleDropDownBox(dropdown, dropdown:GetWidth())
+end
+
 function module:PermoksAccountManager()
 	if not E.private.mui.skins.addonSkins.enable or not E.private.mui.skins.addonSkins.pam then
 		return
@@ -154,6 +167,9 @@ function module:PermoksAccountManager()
 	hooksecurefunc(PAM, "UpdateCategoryButtonsBackground", LayoutCategoryBackground)
 	hooksecurefunc(PAM, "UpdateOrCreateCategoryButtons", SkinManagerButtons)
 	hooksecurefunc(PAM, "UpdatePageButtons", SkinManagerButtons)
+	if PAM.UpdateAccountButtons then
+		hooksecurefunc(PAM, "UpdateAccountButtons", SkinAccountDropdown)
+	end
 
 	-- PAM builds its main frames on its own ADDON_LOADED, which may have run before this
 	local managerFrame = PAM.managerFrame
@@ -166,6 +182,7 @@ function module:PermoksAccountManager()
 		LayoutCategoryBackground(PAM)
 		SkinCloseButton(PAM)
 		SkinManagerButtons(PAM)
+		SkinAccountDropdown(PAM)
 	end
 end
 
