@@ -1,6 +1,7 @@
 ﻿<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Core.lua"/>
 
+	<Script file="BadGear.lua"/>
 	<Script file="Bags.lua"/>
 	<Script file="Banner.lua"/>
 	<Script file="CallToArms.lua"/>

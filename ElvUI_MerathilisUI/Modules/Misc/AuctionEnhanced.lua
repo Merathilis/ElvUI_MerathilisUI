@@ -7,6 +7,10 @@ local tconcat = table.concat
 
 local hooksecurefunc = hooksecurefunc
 local C_Item_GetItemStats = C_Item.GetItemStats
+local CreateFrame = CreateFrame
+local C_AuctionHouse = C_AuctionHouse
+
+local AUCTION_SOLD = Enum.AuctionStatus and Enum.AuctionStatus.Sold or 1
 
 local function CreateStatsText(self)
 	local fs = F.CreateFS(self, 12)
@@ -57,7 +61,65 @@ function module:Auction_ItemStats()
 	end)
 end
 
+-- Value of all own auctions on the Auctions tab: still listed, and sold ones whose gold waits in the mailbox
+local function UpdateAuctionTotal(text)
+	local active, sold = 0, 0
+	for i = 1, C_AuctionHouse.GetNumOwnedAuctions() do
+		local info = C_AuctionHouse.GetOwnedAuctionInfo(i)
+		if info then
+			-- The buyout is per unit, auctions without one count with their current bid
+			local value = info.buyoutAmount and info.buyoutAmount * (info.quantity or 1) or info.bidAmount or 0
+			if info.status == AUCTION_SOLD then
+				sold = sold + value
+			else
+				active = active + value
+			end
+		end
+	end
+
+	if active == 0 and sold == 0 then
+		text:SetText("")
+	elseif sold == 0 then
+		text:SetFormattedText("%s: %s", L["Auctions Total"], E:FormatMoney(active, "SMART"))
+	else
+		text:SetFormattedText(
+			"%s: %s   %s: %s",
+			L["Auctions Total"],
+			E:FormatMoney(active, "SMART"),
+			L["Sold"],
+			E:FormatMoney(sold, "SMART")
+		)
+	end
+end
+
+function module:Auction_Total()
+	local auctionHouse = _G.AuctionHouseFrame
+	local auctionsFrame = auctionHouse and auctionHouse.AuctionsFrame
+	local anchor = auctionHouse and auctionHouse.MoneyFrameBorder
+	if not (auctionsFrame and anchor and C_AuctionHouse and C_AuctionHouse.GetNumOwnedAuctions) then
+		return
+	end
+
+	-- Parented to the Auctions tab, so it is only shown there
+	local holder = CreateFrame("Frame", nil, auctionsFrame)
+	holder:SetSize(1, 1)
+	holder:SetPoint("LEFT", anchor, "RIGHT", 20, 0)
+
+	local text = F.CreateFS(holder, 12)
+	text:ClearAllPoints()
+	text:SetPoint("LEFT", holder, "LEFT")
+
+	holder:RegisterEvent("OWNED_AUCTIONS_UPDATED")
+	holder:SetScript("OnEvent", function()
+		UpdateAuctionTotal(text)
+	end)
+end
+
 function module:AuctionEnhanced()
+	if E.db.mui.misc.auctionTotal then
+		module:Auction_Total()
+	end
+
 	if not E.db.mui.misc.auctionEnhanced then
 		return
 	end

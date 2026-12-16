@@ -128,6 +128,13 @@ module:AddOptions(function()
 				hidden = E.Forever,
 				disabled = Disabled,
 			},
+			badGear = {
+				order = 14,
+				type = "toggle",
+				name = F.NewFeatureText(L["Check your gear"]),
+				desc = L["Warns when you enter a dungeon, raid or other instance while still wearing fishing, fun or teleport gear."],
+				disabled = Disabled,
+			},
 			currencyWarning = {
 				order = 15,
 				type = "group",

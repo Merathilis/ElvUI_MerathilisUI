@@ -483,6 +483,7 @@ P.misc = {
 		ShowIllusion = true,
 	},
 	auctionEnhanced = true,
+	auctionTotal = true,
 }
 
 P.armory = {
@@ -934,6 +935,7 @@ P.notification = {
 	callToArms = false,
 	bags = true,
 	greatVault = true,
+	badGear = true,
 	banner = {
 		levelUp = true,
 		zone = true,

@@ -549,6 +549,9 @@ local EVENT_TOGGLES = {
 	BAG_UPDATE_DELAYED = function(db)
 		return db.bags
 	end,
+	ZONE_CHANGED_NEW_AREA = function(db)
+		return db.badGear
+	end,
 }
 
 -- Quick Join, Call to Arms and the Great Vault are Retail-only systems

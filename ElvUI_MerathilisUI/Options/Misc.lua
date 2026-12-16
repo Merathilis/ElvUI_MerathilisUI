@@ -80,6 +80,15 @@ module:AddOptions(function()
 				name = L["Auction Enhanced"],
 				desc = L["Show the tertiary stats of equipments in auction house."],
 			}, 0.5),
+			auctionTotal = module.ToggleCard({
+				order = 10.5,
+				name = F.NewFeatureText(L["Auctions Total"]),
+				desc = L["Shows the total value of your auctions on the Auctions tab of the auction house, sold auctions whose gold is still in the mail separately."],
+				set = function(_, value)
+					E.db.mui.misc.auctionTotal = value
+					E:StaticPopup_Show("CONFIG_RL")
+				end,
+			}, 0.5),
 			queueTimer = module.ToggleCard({
 				order = 11,
 				name = L["Queue Timer"],
