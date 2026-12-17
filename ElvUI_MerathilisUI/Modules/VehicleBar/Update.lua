@@ -6,12 +6,15 @@ local LAB = LibStub("LibActionButton-1.0-ElvUI")
 
 local format = string.format
 local ipairs, pairs = ipairs, pairs
+local max = math.max
 local strsplit = strsplit
 local Round = Round
 
 local C_ActionBar_GetOverrideBarIndex = C_ActionBar.GetOverrideBarIndex
 local C_ActionBar_GetVehicleBarIndex = C_ActionBar.GetVehicleBarIndex
 local C_PlayerInfo_GetGlidingInfo = C_PlayerInfo.GetGlidingInfo
+local GetBonusBarIndex = GetBonusBarIndex
+local GetTempShapeshiftBarIndex = GetTempShapeshiftBarIndex
 local GetUnitSpeed = GetUnitSpeed
 
 function module:UpdateVigorSegments()
@@ -164,30 +167,29 @@ function module:UpdateBar()
 
 	-- Page Handling
 	-- Runs in the restricted environment: it has GetVehicleBarIndex/GetOverrideBarIndex,
-	-- not this file's locals
+	-- not this file's locals. Same order as Blizzard's ActionBarController: a vehicle UI
+	-- can come with an override bar (and an empty vehicle page), a possess bar without
+	-- either uses the bonus bar, otherwise the buttons stay empty.
 	bar:SetAttribute(
 		"_onstate-page",
 		[[
-		newstate = ((HasTempShapeshiftActionBar() and self:GetAttribute("hasTempBar")) and GetTempShapeshiftBarIndex())
-		or (UnitHasVehicleUI("player") and GetVehicleBarIndex())
-		or (HasOverrideActionBar() and GetOverrideBarIndex())
-		or newstate
+		if HasVehicleActionBar() then
+			newstate = GetVehicleBarIndex()
+		elseif HasOverrideActionBar() then
+			newstate = GetOverrideBarIndex()
+		elseif HasTempShapeshiftActionBar() then
+			newstate = GetTempShapeshiftBarIndex()
+		elseif HasBonusActionBar() and (newstate == "possess" or tonumber(newstate) == GetVehicleBarIndex() or tonumber(newstate) == 11) then
+			newstate = GetBonusBarIndex()
+		end
 
-		if not newstate then
+		newstate = tonumber(newstate)
+		if not newstate or newstate == 0 then
 			return
 		end
 
-		if newstate ~= 0 then
-			self:SetAttribute("state", newstate)
-			control:ChildUpdate("state", newstate)
-		else
-			local newCondition = self:GetAttribute("newCondition")
-			if newCondition then
-				newstate = SecureCmdOptionParse(newCondition)
-				self:SetAttribute("state", newstate)
-				control:ChildUpdate("state", newstate)
-			end
-		end
+		self:SetAttribute("state", newstate)
+		control:ChildUpdate("state", newstate)
 	]]
 	)
 
@@ -198,14 +200,7 @@ function module:UpdateBar()
 			local buttonIndex = (i == 8) and 12 or i
 
 			local button = LAB:CreateButton(buttonIndex, "MER_VehicleBarButton" .. buttonIndex, bar, nil)
-			button:SetState(0, "action", buttonIndex)
-
-			for k = 1, 18 do
-				button:SetState(k, "action", (k - 1) * 12 + buttonIndex)
-			end
-			if buttonIndex == 12 then
-				button:SetState(12, "custom", self.ab.customExitButton)
-			end
+			button.buttonIndex = buttonIndex
 
 			self.ab:StyleButton(button, nil, nil)
 			button:SetTemplate("Transparent")
@@ -220,6 +215,26 @@ function module:UpdateBar()
 			button.Count:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", self.spacing, self.spacing)
 
 			bar.buttons[i] = button
+		end
+	end
+
+	-- Action pages: Midnight moved the override bar past page 18 (33 in Founder's Point),
+	-- so the pages go up to the highest special bar index, like ElvUI's own bars do
+	local vehicleBarIndex = C_ActionBar_GetVehicleBarIndex()
+	local overrideBarIndex = C_ActionBar_GetOverrideBarIndex()
+	local tempShapeshiftBarIndex = GetTempShapeshiftBarIndex()
+	local maxPages = max(18, vehicleBarIndex, overrideBarIndex, tempShapeshiftBarIndex, GetBonusBarIndex())
+
+	for _, button in ipairs(bar.buttons) do
+		local buttonIndex = button.buttonIndex
+		button:SetState(0, "action", buttonIndex)
+
+		for k = 1, maxPages do
+			button:SetState(k, "action", (k - 1) * 12 + buttonIndex)
+		end
+
+		if buttonIndex == 12 and vehicleBarIndex ~= 0 then
+			button:SetState(vehicleBarIndex, "custom", self.ab.customExitButton)
 		end
 	end
 
@@ -241,12 +256,12 @@ function module:UpdateBar()
 	end
 
 	-- Update Paging
-	local vehicleBarIndex = C_ActionBar_GetVehicleBarIndex()
 	local pageState = format(
-		"[overridebar] %d; [vehicleui] %d; [possessbar] %d; [shapeshift] 13; %s",
-		C_ActionBar_GetOverrideBarIndex(),
+		"[overridebar] %d; [vehicleui] %d; [possessbar] %d; [shapeshift] %d; %s",
+		overrideBarIndex,
 		vehicleBarIndex,
 		vehicleBarIndex,
+		tempShapeshiftBarIndex,
 		"[bonusbar:5] 11;"
 	)
 	local pageAttribute = self.ab:GetPage("bar1", 1, pageState)
