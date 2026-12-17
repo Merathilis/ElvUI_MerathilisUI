@@ -4,6 +4,8 @@ local module = MER:GetModule("MER_BagCategories") ---@class BagCategories
 local _G = _G
 local ipairs = ipairs
 local format = format
+local gsub, gmatch = gsub, gmatch
+local tonumber, type = tonumber, type
 local tinsert, tremove = tinsert, tremove
 local tsort = table.sort
 
@@ -15,6 +17,7 @@ local C_Container_GetContainerItemPurchaseInfo = C_Container.GetContainerItemPur
 local C_Container_UseContainerItem = C_Container.UseContainerItem
 local C_Item_GetItemInfo = C_Item.GetItemInfo
 local C_Item_GetItemQualityByID = C_Item.GetItemQualityByID
+local C_Item_GetItemInfoInstant = C_Item.GetItemInfoInstant
 
 local ITEMQUALITY_POOR = Enum.ItemQuality.Poor
 
@@ -48,14 +51,20 @@ function module:IsJunkItem(itemID, quality)
 		return false
 	end
 
+	local db = module.db
 	if module:IsJunkMarkerEnabled() then
-		local db = module.db
 		local assigned = db.itemAssignments and db.itemAssignments[itemID]
 		if assigned == module.JUNK_KEY then
 			return true
-		elseif assigned or (db.junkExcluded and db.junkExcluded[itemID]) then
+		elseif assigned then
 			return false
 		end
+	end
+
+	-- The Never Junk list also holds while the Junk Marker is off, so Vendor
+	-- Grays never sells those grey items either
+	if db and db.junkExcluded and db.junkExcluded[itemID] then
+		return false
 	end
 
 	if quality == nil then
@@ -86,6 +95,53 @@ function module:ToggleJunkMark(itemID, quality)
 	else
 		db.junkExcluded[itemID] = nil
 		module:AssignItemToCategory(itemID, module.JUNK_KEY)
+	end
+end
+
+-------------------------------------------------------------------------------
+--  Never Junk list (db.junkExcluded, managed from the options as well)
+-------------------------------------------------------------------------------
+-- Item IDs from typed numbers and pasted item links (a link's color code
+-- carries digits too, so links are reduced to their ID first). Only IDs the
+-- client knows as items are kept.
+function module.ParseItemIDs(text)
+	local ids, seen = {}, {}
+	if type(text) ~= "string" then
+		return ids
+	end
+
+	text = gsub(text, "|H[^|]-item:(%d+)[^|]*|h.-|h", " %1 ")
+	text = gsub(gsub(text, "|c%x%x%x%x%x%x%x%x", ""), "|r", "")
+	for number in gmatch(text, "%d+") do
+		local itemID = tonumber(number)
+		if itemID and not seen[itemID] and C_Item_GetItemInfoInstant(itemID) then
+			seen[itemID] = true
+			tinsert(ids, itemID)
+		end
+	end
+
+	return ids
+end
+
+-- Puts an item on the Never Junk list. A junk mark on it is dropped, it
+-- would win over the list otherwise.
+function module:AddJunkExclusion(itemID)
+	local db = module.db
+	if not (db and itemID) then
+		return
+	end
+
+	db.junkExcluded = db.junkExcluded or {}
+	db.junkExcluded[itemID] = true
+	if db.itemAssignments and db.itemAssignments[itemID] == module.JUNK_KEY then
+		module:ClearItemAssignment(itemID)
+	end
+end
+
+function module:RemoveJunkExclusion(itemID)
+	local db = module.db
+	if db and db.junkExcluded and itemID then
+		db.junkExcluded[itemID] = nil
 	end
 end
 

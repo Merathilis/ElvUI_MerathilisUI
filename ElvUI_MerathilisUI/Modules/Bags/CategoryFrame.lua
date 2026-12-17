@@ -3159,7 +3159,8 @@ function module:VendorGrays()
 		return
 	end
 
-	if module:IsJunkMarkerEnabled() then
+	-- Blizzard's bulk sell knows nothing about the Never Junk list either
+	if module:IsJunkMarkerEnabled() or next(module.db.junkExcluded or {}) then
 		module:SellJunk()
 		return
 	end

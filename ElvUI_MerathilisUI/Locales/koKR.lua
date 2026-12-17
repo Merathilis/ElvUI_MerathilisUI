@@ -2564,6 +2564,12 @@ L["Corner of the coin icon on junk items."] = "잡템 아이템에서 동전 아
 L["Reset Junk Marks"] = "잡템 표시 초기화"
 L["Unmarks every item you marked as junk and makes all grey items junk again."] =
 	"잡템으로 표시한 모든 아이템의 표시를 해제하고 모든 회색 아이템을 다시 잡템으로 지정합니다."
+L["Never Junk"] = true
+L["Never Junk Items"] = true
+L["Add Items"] = true
+L["No valid item IDs."] = true
+L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."] = true
+L["Item IDs or item links, separated by spaces or commas. Shift-click an item to paste its link."] = true
 
 -- Loadout Manager
 L["Open World"] = "야외 월드"

@@ -2278,6 +2278,12 @@ L["Coin Icon Position"] = true
 L["Corner of the coin icon on junk items."] = true
 L["Reset Junk Marks"] = true
 L["Unmarks every item you marked as junk and makes all grey items junk again."] = true
+L["Never Junk"] = true
+L["Never Junk Items"] = true
+L["Add Items"] = true
+L["No valid item IDs."] = true
+L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."] = true
+L["Item IDs or item links, separated by spaces or commas. Shift-click an item to paste its link."] = true
 
 -- Loadout Manager
 L["Open World"] = true

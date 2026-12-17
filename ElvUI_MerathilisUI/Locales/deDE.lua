@@ -2335,6 +2335,12 @@ L["Coin Icon Position"] = "Position des Münzsymbols"
 L["Corner of the coin icon on junk items."] = "Ecke des Münzsymbols auf Plunder."
 L["Reset Junk Marks"] = "Plunder-Markierungen zurücksetzen"
 L["Unmarks every item you marked as junk and makes all grey items junk again."] = "Hebt alle Plunder-Markierungen auf und macht alle grauen Gegenstände wieder zu Plunder."
+L["Never Junk"] = "Nie Plunder"
+L["Never Junk Items"] = "Nie-Plunder-Gegenstände"
+L["Add Items"] = "Gegenstände hinzufügen"
+L["No valid item IDs."] = "Keine gültigen Gegenstands-IDs."
+L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."] = "Gegenstände auf dieser Liste sind nie Plunder, auch graue nicht, und Plunder verkaufen / Graue Gegenstände verkaufen verkauft sie nie. Ein graues Item im Markiermodus abzuwählen setzt es ebenfalls hierher."
+L["Item IDs or item links, separated by spaces or commas. Shift-click an item to paste its link."] = "Gegenstands-IDs oder Gegenstandslinks, getrennt durch Leerzeichen oder Kommas. Shift-Klick auf einen Gegenstand fügt seinen Link ein."
 
 -- Loadout Manager
 L["Open World"] = "Offene Welt"

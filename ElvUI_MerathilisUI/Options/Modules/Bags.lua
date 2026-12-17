@@ -30,6 +30,45 @@ module:AddOptions(function()
 	}
 	local CORNER_SORTING = { "NEAREST", "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
 
+	-- Never Junk list (db.junkExcluded). Item names the client hasn't loaded
+	-- yet show as their ID and fill in once the item data arrives.
+	local selectedNeverJunk
+	local requestedItems = {}
+
+	local function NeverJunkLabel(itemID)
+		local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(itemID)
+		if not name then
+			if not requestedItems[itemID] then
+				requestedItems[itemID] = true
+				Item:CreateFromItemID(itemID):ContinueOnItemLoad(function()
+					E.Libs.AceConfigRegistry:NotifyChange("ElvUI")
+				end)
+			end
+			return format("%s %d", L["Item"], itemID)
+		end
+
+		local color = ITEM_QUALITY_COLORS[quality]
+		local text = color and color.hex .. name .. "|r" or name
+		return format("|T%s:0|t %s |cff808080(%d)|r", icon or 134400, text, itemID)
+	end
+
+	local function NeverJunkValues()
+		local values = {}
+		for itemID in pairs(E.db.mui.bags.categorizedBags.junkExcluded or {}) do
+			values[itemID] = NeverJunkLabel(itemID)
+		end
+		return values
+	end
+
+	local function NeverJunkSorting()
+		local sorting = {}
+		for itemID in pairs(E.db.mui.bags.categorizedBags.junkExcluded or {}) do
+			tinsert(sorting, itemID)
+		end
+		table.sort(sorting)
+		return sorting
+	end
+
 	local function CornerOption(order, name)
 		return {
 			order = order,
@@ -1312,6 +1351,77 @@ module:AddOptions(function()
 									RefreshCategoryFrames()
 								end,
 							}),
+							neverJunk = {
+								order = 10,
+								type = "group",
+								inline = true,
+								name = F.NewFeatureText(L["Never Junk"]),
+								args = {
+									desc = {
+										order = 1,
+										type = "description",
+										name = L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."],
+									},
+									add = {
+										order = 2,
+										type = "input",
+										name = L["Add Items"],
+										desc = L["Item IDs or item links, separated by spaces or commas. Shift-click an item to paste its link."],
+										width = 1.5,
+										get = function()
+											return ""
+										end,
+										validate = function(_, value)
+											if #BC.ParseItemIDs(value) == 0 then
+												return L["No valid item IDs."]
+											end
+											return true
+										end,
+										set = function(_, value)
+											for _, itemID in ipairs(BC.ParseItemIDs(value)) do
+												BC:AddJunkExclusion(itemID)
+											end
+											BC:InvalidateCategoryCache()
+											RefreshCategoryFrames()
+										end,
+									},
+									spacer = {
+										order = 3,
+										type = "description",
+										name = "",
+									},
+									list = {
+										order = 4,
+										type = "select",
+										name = L["Never Junk Items"],
+										width = 1.5,
+										values = NeverJunkValues,
+										sorting = NeverJunkSorting,
+										get = function()
+											local excluded = E.db.mui.bags.categorizedBags.junkExcluded
+											return excluded and excluded[selectedNeverJunk] and selectedNeverJunk or nil
+										end,
+										set = function(_, value)
+											selectedNeverJunk = value
+										end,
+									},
+									remove = {
+										order = 5,
+										type = "execute",
+										name = L["Remove"],
+										disabled = function()
+											local excluded = E.db.mui.bags.categorizedBags.junkExcluded
+											return BagsDisabled() or not (excluded and excluded[selectedNeverJunk])
+										end,
+										func = function()
+											BC:RemoveJunkExclusion(selectedNeverJunk)
+											selectedNeverJunk = nil
+											BC:InvalidateCategoryCache()
+											RefreshCategoryFrames()
+										end,
+									},
+								},
+							},
 						},
 					},
 					offlineBank = {
