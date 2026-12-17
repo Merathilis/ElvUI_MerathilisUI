@@ -14,6 +14,7 @@ V.skins = {
 		ls = true,
 		gil = true,
 		handyNotes = true,
+		mapNotes = true,
 		pawn = true,
 		cap = true,
 		qim = true,

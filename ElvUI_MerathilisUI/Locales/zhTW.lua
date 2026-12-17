@@ -2887,3 +2887,4 @@ L["Maximum Item Level"] = true
 L["Name Contains"] = true
 L["Clear Rules"] = true
 L["HandyNotes"] = true
+L["MapNotes"] = true

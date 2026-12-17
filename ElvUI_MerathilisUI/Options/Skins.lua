@@ -29,6 +29,7 @@ module:AddOptions(function()
 		{ "QIM", "QIM", "qim" },
 		{ "RXPGuides", L["RestedXP Guides"], "rxp" },
 		{ "ls_Toasts", L["ls_Toasts"], "ls" },
+		{ "HandyNotes_MapNotes", F.NewFeatureText(L["MapNotes"]), "mapNotes" },
 		{ "WIM", L["WIM"], "wim" },
 		{ "WowLua", L["WowLua"], "wowLua" },
 	}
