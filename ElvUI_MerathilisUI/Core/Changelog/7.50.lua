@@ -7,6 +7,7 @@ MER.Changelog[750] = {
 	},
 	NEW = {
 		"[Bags]: New Tooltip Currency Counts in the Offline Bank settings, off by default (Retail). Currency tooltips list how much of that currency each of your characters has, with a total. Warband-wide currencies are left out, the character filter of the item counts applies too.",
+		"[Bags]: Custom categories can now fill themselves: right-click a custom category in the sidebar and open Rules. Quality, Item Type (with subtype), Bind Type (Bind on Equip or Warbound), Expansion, Minimum and Maximum Item Level and Name Contains can be set, an item goes into the category when it matches every rule set. Items you put into a category yourself stay there, with several matching categories the first one in the sidebar wins.",
 		"[Tooltip]: New Pinned Link Tooltips, off by default. Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so several items, spells or achievements can be compared. Pinned tooltips can be dragged, closed with their X or all at once with Escape.",
 		"[Notification]: New Check your gear notification. Entering a dungeon, raid or other instance while still wearing a fishing pole, fishing hat, Kirin Tor ring or other fun or teleport gear shows a toast, clicking it opens the character window. Thanks to ViksUI for the idea.",
 		"[Misc]: New Auctions Total. The Auctions tab of the auction house shows the total value of your auctions next to your gold, sold auctions whose gold is still in the mail separately. Thanks to ViksUI for the idea.",
