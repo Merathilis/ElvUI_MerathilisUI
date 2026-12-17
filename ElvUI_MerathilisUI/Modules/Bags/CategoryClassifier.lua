@@ -611,6 +611,7 @@ function module:GetCategories()
 	end
 
 	local userCats = db and db.userCategories
+	module._hasRuleCategories = false
 	if userCats then
 		local catchAllIndex = #cats
 		for i, cat in ipairs(cats) do
@@ -621,12 +622,18 @@ function module:GetCategories()
 		end
 
 		for _, uc in ipairs(userCats) do
+			-- Category rules (CategoryRules.lua): only a set with something in it
+			local rules = uc.rules and next(uc.rules) and uc.rules or nil
+			if rules then
+				module._hasRuleCategories = true
+			end
 			tinsert(cats, catchAllIndex, {
 				key = uc.key,
 				name = uc.name,
 				isUser = true,
 				icon = uc.icon or 134400,
 				isAtlas = module.IsAtlasIcon(uc.icon),
+				rules = rules,
 			})
 			catchAllIndex = catchAllIndex + 1
 		end
@@ -787,6 +794,17 @@ function module:ClassifyItem(bagID, slotID, itemID, itemLink, quality)
 	local assignedKey = itemID and db and db.itemAssignments and db.itemAssignments[itemID]
 	if assignedKey and module:FindCategory(assignedKey) then
 		return assignedKey
+	end
+
+	-- Custom categories' rules, in sidebar order. GetCategories (cached)
+	-- sets the flag, so no rules cost no walk.
+	local categories = module:GetCategories()
+	if module._hasRuleCategories and module.MatchCategoryRules then
+		for _, cat in ipairs(categories) do
+			if cat.rules and module.MatchCategoryRules(cat.rules, itemLink, bagID, slotID, quality) then
+				return cat.key
+			end
+		end
 	end
 
 	if bagID and slotID and C_Container_GetContainerItemQuestInfo then

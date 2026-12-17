@@ -3216,3 +3216,15 @@ L["Warns when you enter a dungeon, raid or other instance while still wearing fi
 L["Auctions Total"] = true
 L["Sold"] = true
 L["Shows the total value of your auctions on the Auctions tab of the auction house, sold auctions whose gold is still in the mail separately."] = true
+L["Rules"] = true
+L["Items that match every rule set here go into this category. Items you put into a category yourself stay there."] = true
+L["Quality"] = true
+L["Item Type"] = true
+L["Any"] = true
+L["Bind on Equip"] = true
+L["Warbound"] = true
+L["Expansion"] = true
+L["Minimum Item Level"] = true
+L["Maximum Item Level"] = true
+L["Name Contains"] = true
+L["Clear Rules"] = true

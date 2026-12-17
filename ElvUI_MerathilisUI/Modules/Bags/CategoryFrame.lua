@@ -5845,6 +5845,11 @@ function module.AddCategoryEditEntries(rootDescription, key)
 		StaticPopup_Show("MER_BAGCATEGORIES_ICON", nil, nil, { key = key })
 	end)
 
+	-- Custom categories can fill themselves by rules (CategoryRules.lua)
+	if isUser and module.AddCategoryRuleEntries then
+		module.AddCategoryRuleEntries(rootDescription, key)
+	end
+
 	if not isUser and module:HasCategoryOverrides(key) then
 		rootDescription:CreateButton(L["Reset"], function()
 			module:ResetCategory(key)
