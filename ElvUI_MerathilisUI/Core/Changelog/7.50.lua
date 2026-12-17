@@ -14,6 +14,7 @@ MER.Changelog[750] = {
 		"[Options]: ElvUI settings that a MerathilisUI feature takes over are now marked in ElvUI's own options: they are grayed out, carry the MerathilisUI logo and their tooltip says what replaces them. Affected pages show a notice on top with buttons to the MerathilisUI settings and to turn the feature off. This covers the unit frame health, power and cast bar colors of the Gradient Mode, the Chat Sidebar copy and voice buttons and the character item level info the Armory needs. Information > ElvUI Overrides lists all of them.",
 	},
 	IMPROVEMENTS = {
+		"[Bags]: The Junk Marker settings have a new Never Junk list. Items on it are never junk, not even grey ones, and are never sold by Sell Junk or Vendor Grays, even with the Junk Marker off. Add items by ID or by shift-clicking them, and remove them again from the list. Grey items you unmark in mark mode show up there too.",
 		"[Skins]: Removed the Clique skin. MerathilisUI's own HoverCast replaces Clique, which cannot run together with it anyway.",
 		"[Skins]: The Permoks Account Manager skin now also covers the account picker on the title bar (shown with more than one account), which newer versions build as a game dropdown.",
 		"[Skins]: Updated the KeystoneLoot skin for 2.19: the raid picker of the Raids tab uses the ElvUI arrow and the grip of the now resizable window matches the ElvUI colors.",
