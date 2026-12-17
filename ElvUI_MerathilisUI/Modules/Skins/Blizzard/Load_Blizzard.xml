@@ -3,7 +3,9 @@
 	<Script file="Blizzard_DamageMeter.lua"/>
 	<Script file="Blizzard_DamageMeterSlide.lua"/>
 	<Script file="Blizzard_EncounterJournal.lua"/>
+	<Script file="Blizzard_PhotoSharing.lua"/>
 	<Script file="Blizzard_WeeklyRewards.lua"/>
+	<Script file="PingSystemTutorial.lua"/>
 	<Script file="TalkingHeadFrame.lua"/>
 	<Script file="WorldMapFrame.lua"/>
 </Ui>
