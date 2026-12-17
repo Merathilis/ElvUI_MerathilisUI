@@ -7,6 +7,8 @@ MER.Changelog[750] = {
 		"[Vehicle Bar]: The bar no longer shows up without buttons on override bars past the old page limit, such as the one in Founder's Point. It now also picks the action page in the same order as the default UI: vehicle, override, temporary shapeshift, then bonus bar.",
 	},
 	NEW = {
+		"[Skins]: New HandyNotes skin for its add and edit note window (title and note boxes, icon picker, continent checkbox and buttons). Thanks to Skinner for the idea.",
+		"[Skins]: The screenshot sharing window and its sign in browser as well as the Ping System tutorial (opened from the game's settings) are skinned now, ElvUI leaves them unskinned. Thanks to Skinner for the idea.",
 		"[Bags]: New Tooltip Currency Counts in the Offline Bank settings, off by default (Retail). Currency tooltips list how much of that currency each of your characters has, with a total. Warband-wide currencies are left out, the character filter of the item counts applies too.",
 		"[Bags]: Custom categories can now fill themselves: right-click a custom category in the sidebar and open Rules. Quality, Item Type (with subtype), Bind Type (Bind on Equip or Warbound), Expansion, Minimum and Maximum Item Level and Name Contains can be set, an item goes into the category when it matches every rule set. Items you put into a category yourself stay there, with several matching categories the first one in the sidebar wins.",
 		"[Tooltip]: New Pinned Link Tooltips, off by default. Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so several items, spells or achievements can be compared. Pinned tooltips can be dragged, closed with their X or all at once with Escape.",
