@@ -13,6 +13,7 @@ V.skins = {
 		bugSack = true,
 		ls = true,
 		gil = true,
+		handyNotes = true,
 		pawn = true,
 		cap = true,
 		qim = true,

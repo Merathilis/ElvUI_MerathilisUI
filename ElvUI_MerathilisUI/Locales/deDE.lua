@@ -2947,3 +2947,4 @@ L["Minimum Item Level"] = "Minimale Gegenstandsstufe"
 L["Maximum Item Level"] = "Maximale Gegenstandsstufe"
 L["Name Contains"] = "Name enthält"
 L["Clear Rules"] = "Regeln entfernen"
+L["HandyNotes"] = true

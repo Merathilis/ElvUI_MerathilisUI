@@ -22,6 +22,7 @@ module:AddOptions(function()
 		{ "Capping", L["Capping"], "cap" },
 		{ "ClassCodex", L["Class Codex"], "classCodex" },
 		{ "GlobalIgnoreList", L["GlobalIgnoreList"], "gil" },
+		{ "HandyNotes", F.NewFeatureText(L["HandyNotes"]), "handyNotes" },
 		{ "KeystoneLoot", L["KeystoneLoot"], "klf" },
 		{ "Pawn", L["Pawn"], "pawn" },
 		{ "PermoksAccountManager", L["Permoks Account Manager"], "pam" },
