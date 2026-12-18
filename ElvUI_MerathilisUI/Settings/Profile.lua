@@ -966,6 +966,18 @@ P.notification = {
 		enable = true,
 		print = true,
 		timeOut = 20,
+		inGroup = false,
+		flash = true,
+		types = {
+			rare = true,
+			treasure = true,
+			event = true,
+		},
+		sounds = {
+			rare = "game:12197",
+			treasure = "game:38326",
+			event = "game:278769",
+		},
 		blacklist = {
 			[5485] = true,
 			[6149] = true,

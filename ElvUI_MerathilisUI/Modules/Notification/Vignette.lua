@@ -1,10 +1,12 @@
 local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_Notification")
+local LSM = E.Libs.LSM
 
 local _G = _G
 local format = format
 local GetTime = GetTime
-local strfind = strfind
+local strfind, strlower, strmatch = strfind, strlower, strmatch
+local tonumber = tonumber
 local floor = math.floor
 local utf8sub = string.utf8sub or utf8sub
 
@@ -15,7 +17,9 @@ local GetVignettePosition = C_VignetteInfo.GetVignettePosition
 local InCombatLockdown = InCombatLockdown
 local IsInGroup, IsInRaid, IsPartyLFG = IsInGroup, IsInRaid, IsPartyLFG
 local IsPartyWalkIn = C_PartyInfo.IsPartyWalkIn
+local FlashClientIcon = FlashClientIcon
 local PlaySound = PlaySound
+local PlaySoundFile = PlaySoundFile
 
 local function isUsefulAtlas(info)
 	local atlas = info.atlasName
@@ -25,11 +29,80 @@ local function isUsefulAtlas(info)
 	return strfind(atlas, "[Vv]ignette") or atlas == "nazjatar-nagaevent"
 end
 
+-- Rare, treasure or event by the vignette's atlas, nil for anything else
+local function GetVignetteType(atlas)
+	atlas = strlower(atlas)
+	if strfind(atlas, "kill") then
+		return "rare"
+	elseif strfind(atlas, "loot") or strfind(atlas, "treasure") or strfind(atlas, "chest") then
+		return "treasure"
+	elseif strfind(atlas, "event") then
+		return "event"
+	end
+end
+
 local VignetteExclusionMapIDs = {
 	[579] = true, -- Lunarfall: Alliance garrison
 	[585] = true, -- Frostwall: Horde garrison
 	[646] = true, -- Scenario: The Broken Shore
 }
+
+-- Game sounds offered next to the LibSharedMedia ones, stored as "game:<sound kit ID>"
+module.VignetteGameSounds = {
+	{ id = 12197, name = L["Boss Emote Warning"] },
+	{ id = 37666, name = L["Boss Whisper Warning"] },
+	{ id = 8959, name = L["Raid Warning"] },
+	{ id = 44292, name = L["Invasion Alert"] },
+	{ id = 38326, name = L["Dig Site Complete"] },
+	{ id = 120, name = L["Loot Coins"] },
+	{ id = 218228, name = L["Collecting Coins"] },
+	{ id = 187607, name = L["Item Upgraded"] },
+	{ id = 278769, name = L["Event Chime"] },
+	{ id = 45142, name = L["Bonus Event"] },
+	{ id = 73275, name = L["World Quest Start"] },
+	{ id = 73280, name = L["Order Hall Toast"] },
+}
+
+---Plays a sound setting of the vignette types: a game sound, a LibSharedMedia sound or nothing
+---@param sound string?
+function module:PlayVignetteSound(sound)
+	if not sound or sound == "None" then
+		return
+	end
+
+	local kitID = tonumber(strmatch(sound, "^game:(%d+)$"))
+	if kitID then
+		PlaySound(kitID, "Master")
+		return
+	end
+
+	local file = LSM:Fetch("sound", sound, true)
+	if file then
+		PlaySoundFile(file, "Master")
+	else
+		PlaySound(_G.SOUNDKIT.UI_EVENT_SCHEDULER_CHIME or _G.SOUNDKIT.RAID_WARNING, "Master")
+	end
+end
+
+-- Pins the vignette on the world map and tracks it, like a shift click on the map does
+local function SetWaypoint(mapID, x, y)
+	if not (mapID and x and y and _G.UiMapPoint and C_Map.CanSetUserWaypointOnMap(mapID)) then
+		_G.UIErrorsFrame:AddMessage(_G.MAP_PIN_INVALID_MAP, _G.RED_FONT_COLOR:GetRGBA())
+		return
+	end
+
+	C_Map.SetUserWaypoint(_G.UiMapPoint.CreateFromCoordinates(mapID, x, y))
+	if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+		C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+	end
+end
+
+local function AddToBlacklist(vignetteID, name)
+	local db = E.db.mui.notification.vignette
+	-- The name is kept as the value, so the options can list it
+	db.blacklist[vignetteID] = name or true
+	F.Print(format(L["%s will no longer be announced."], name or vignetteID))
+end
 
 function module:VIGNETTE_MINIMAP_UPDATED(_, vignetteGUID, onMinimap)
 	if not onMinimap then
@@ -46,7 +119,7 @@ function module:VIGNETTE_MINIMAP_UPDATED(_, vignetteGUID, onMinimap)
 		return
 	end
 
-	if IsInGroup() or IsInRaid() or IsPartyLFG() or IsPartyWalkIn() then
+	if not db.vignette.inGroup and (IsInGroup() or IsInRaid() or IsPartyLFG() or IsPartyWalkIn()) then
 		return
 	end
 
@@ -56,6 +129,11 @@ function module:VIGNETTE_MINIMAP_UPDATED(_, vignetteGUID, onMinimap)
 	end
 
 	if db.vignette.blacklist[vignetteInfo.vignetteID] or not isUsefulAtlas(vignetteInfo) then
+		return
+	end
+
+	local vignetteType = GetVignetteType(vignetteInfo.atlasName)
+	if vignetteType and db.vignette.types and db.vignette.types[vignetteType] == false then
 		return
 	end
 
@@ -79,31 +157,55 @@ function module:VIGNETTE_MINIMAP_UPDATED(_, vignetteGUID, onMinimap)
 		return
 	end
 
-	local displayName = format("|cff00c0fa%s|r", utf8sub(vignetteInfo.name, 1, 28))
-	self:DisplayToast(displayName, L["has appeared on the MiniMap!"], nil, vignetteInfo.atlasName)
+	local x, y
+	local position = mapID and GetVignettePosition(vignetteInfo.vignetteGUID, mapID)
+	if position then
+		x, y = position:GetXY()
+	end
 
-	self:Debug("Vignette-ID:", vignetteInfo.vignetteID, "Vignette-Name:", vignetteInfo.name)
+	local vignetteID, vignetteName = vignetteInfo.vignetteID, vignetteInfo.name
+	local displayName = format("|cff00c0fa%s|r", utf8sub(vignetteName, 1, 28))
+	local message = L["has appeared on the MiniMap!"]
+		.. "\n|cff9d9d9d"
+		.. L["Click: set a waypoint. Right click: never announce again."]
+		.. "|r"
+
+	local toast = self:DisplayToast(displayName, message, function()
+		SetWaypoint(mapID, x, y)
+	end, vignetteInfo.atlasName)
+
+	if toast then
+		toast.rightClickFunc = function(clicked)
+			AddToBlacklist(vignetteID, vignetteName)
+			self:HideToast(clicked)
+		end
+	end
+
+	self:Debug("Vignette-ID:", vignetteID, "Vignette-Name:", vignetteName, "Atlas:", vignetteInfo.atlasName)
 
 	if db.vignette.print then
 		local nameString
-		local position = mapID and GetVignettePosition(vignetteInfo.vignetteGUID, mapID)
-		if position then
-			local x, y = position:GetXY()
+		if x and y then
 			nameString = format(
 				"|Hworldmap:%d:%d:%d|h[%s (%.1f, %.1f)]|h",
 				mapID,
 				floor(x * 10000),
 				floor(y * 10000),
-				vignetteInfo.name,
+				vignetteName,
 				x * 100,
 				y * 100
 			)
 		end
-		F.Print(tex .. " " .. F.String.MERATHILISUI(nameString or vignetteInfo.name))
+		F.Print(tex .. " " .. F.String.MERATHILISUI(nameString or vignetteName))
 	end
 
 	if not db.noSound then
-		PlaySound(_G.SOUNDKIT.UI_EVENT_SCHEDULER_CHIME or _G.SOUNDKIT.RAID_WARNING)
+		local sounds = db.vignette.sounds
+		self:PlayVignetteSound(vignetteType and sounds and sounds[vignetteType] or "game:278769")
+	end
+
+	if db.vignette.flash and FlashClientIcon then
+		FlashClientIcon()
 	end
 
 	self.lastMinimapRare.time = time

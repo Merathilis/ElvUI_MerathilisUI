@@ -386,6 +386,8 @@ function module:CreateToast()
 	toast:SetScript("OnMouseUp", function(self, button)
 		if button == "LeftButton" and self.clickFunc then
 			self.clickFunc()
+		elseif button == "RightButton" and self.rightClickFunc then
+			self.rightClickFunc(self)
 		end
 	end)
 
@@ -406,6 +408,8 @@ function module:DisplayToast(name, message, clickFunc, texture, ...)
 	F.SetFontFamilyWithDB(toast.text, db.textFont)
 
 	toast.clickFunc = type(clickFunc) == "function" and clickFunc or nil
+	-- Set by the caller on the returned toast, a pooled toast must not keep the last one
+	toast.rightClickFunc = nil
 
 	local safeTexture = texture and not E:IsSecretValue(texture) and texture or nil
 
@@ -441,6 +445,8 @@ function module:DisplayToast(name, message, clickFunc, texture, ...)
 	if not ok then
 		F.Developer.ThrowError("DisplayToast:", err)
 	end
+
+	return toast
 end
 
 function module:PLAYER_FLAGS_CHANGED(event)

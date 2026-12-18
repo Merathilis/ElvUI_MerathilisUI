@@ -382,6 +382,37 @@ module:AddOptions(function()
 						max = 120,
 						step = 1,
 					},
+					inGroup = {
+						order = 4,
+						type = "toggle",
+						name = F.NewFeatureText(L["Also in Groups"]),
+						desc = L["Announce vignettes in a party or raid as well. Otherwise they are only announced while you play alone."],
+						disabled = SectionDisabled("vignette"),
+					},
+					flash = {
+						order = 5,
+						type = "toggle",
+						name = F.NewFeatureText(L["Flash Taskbar"]),
+						desc = L["Flash the game's taskbar icon when a vignette is announced while the game is in the background."],
+						disabled = SectionDisabled("vignette"),
+					},
+					hint = {
+						order = 6,
+						type = "description",
+						name = F.NewFeatureTrailingText(
+							L["Click a vignette toast to set a waypoint to it, right click it to never announce that vignette again."]
+						),
+						dialogControl = "MERNewFeatureLabel",
+						width = "full",
+					},
+					types = {
+						order = 7,
+						type = "group",
+						inline = true,
+						name = L["Vignette Types"],
+						disabled = SectionDisabled("vignette"),
+						args = {},
+					},
 				},
 			},
 			fontSettings = {
@@ -466,11 +497,86 @@ module:AddOptions(function()
 	}
 
 	do
+		local LSM = E.Libs.LSM
+
+		local notification = MER:GetModule("MER_Notification")
+
+		-- Game sounds first, then the LibSharedMedia sounds by name
+		local function SoundValues()
+			local values = {}
+			for _, sound in ipairs(notification.VignetteGameSounds) do
+				values["game:" .. sound.id] = format("|cff00c0fa%s|r", sound.name)
+			end
+			for name in pairs(LSM:HashTable("sound")) do
+				values[name] = name
+			end
+			return values
+		end
+
+		local function SoundSorting()
+			local sorting = {}
+			for _, sound in ipairs(notification.VignetteGameSounds) do
+				tinsert(sorting, "game:" .. sound.id)
+			end
+			local names = {}
+			for name in pairs(LSM:HashTable("sound")) do
+				tinsert(names, name)
+			end
+			sort(names)
+			for _, name in ipairs(names) do
+				tinsert(sorting, name)
+			end
+			return sorting
+		end
+
+		local typeNames = {
+			{ key = "rare", name = L["Rares"] },
+			{ key = "treasure", name = L["Treasures"] },
+			{ key = "event", name = L["Events"] },
+		}
+
+		local typeArgs = options.Notification.args.vignette.args.types.args
+		for index, entry in ipairs(typeNames) do
+			local key = entry.key
+
+			typeArgs[key] = {
+				order = index * 2 - 1,
+				type = "toggle",
+				name = F.NewFeatureText(entry.name),
+				get = function()
+					return E.db.mui.notification.vignette.types[key]
+				end,
+				set = function(_, value)
+					E.db.mui.notification.vignette.types[key] = value
+				end,
+			}
+
+			typeArgs[key .. "Sound"] = {
+				order = index * 2,
+				type = "select",
+				name = L["Sound"],
+				values = SoundValues,
+				sorting = SoundSorting,
+				disabled = function()
+					return SectionDisabled("vignette")() or not E.db.mui.notification.vignette.types[key]
+				end,
+				get = function()
+					return E.db.mui.notification.vignette.sounds[key]
+				end,
+				set = function(_, value)
+					E.db.mui.notification.vignette.sounds[key] = value
+					notification:PlayVignetteSound(value)
+				end,
+			}
+		end
+	end
+
+	do
 		local selectedKey
 		local tempID
 
 		options.Notification.args.vignette.args.blacklist = {
-			order = 5,
+			order = 10,
 			type = "group",
 			inline = true,
 			name = L["Blacklist"],
@@ -509,7 +615,7 @@ module:AddOptions(function()
 				listTable = {
 					order = 5,
 					type = "select",
-					name = L["Spell List"],
+					name = L["Ignored Vignettes"],
 					get = function()
 						return selectedKey
 					end,
@@ -520,7 +626,8 @@ module:AddOptions(function()
 						local result = {}
 						for id, blocked in pairs(E.db.mui.notification.vignette.blacklist) do
 							if blocked then
-								result[id] = id
+								-- Vignettes ignored from a toast keep their name
+								result[id] = type(blocked) == "string" and format("%s (%d)", blocked, id) or tostring(id)
 							end
 						end
 						return result
