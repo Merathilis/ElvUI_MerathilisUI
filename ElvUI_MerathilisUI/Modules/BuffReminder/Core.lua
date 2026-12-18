@@ -23,6 +23,7 @@ local IsMounted = IsMounted
 local IsFlying = IsFlying
 local IsResting = IsResting
 local UnitInVehicle = UnitInVehicle
+local UnitOnTaxi = UnitOnTaxi
 local IsInInstance = IsInInstance
 local GetInstanceInfo = GetInstanceInfo
 local GetRealZoneText = GetRealZoneText
@@ -1886,8 +1887,15 @@ function module:Refresh()
 		return
 	end
 
+	-- UnitOnTaxi also covers a login mid-flight, marking it lets landing's
+	-- PLAYER_CONTROL_GAINED repaint either way
+	if UnitOnTaxi("player") then
+		self.onTaxi = true
+	end
+
 	if
 		UnitInVehicle("player")
+		or self.onTaxi
 		or (IsMounted() and IsFlying() and db.hideWhileMounted)
 		or UnitIsDeadOrGhost("player")
 		or IsResting()
@@ -1988,6 +1996,9 @@ local EVENTS = {
 	"SPELLS_CHANGED",
 	-- Refresh hides the icons while resting, so entering or leaving a rested area must repaint
 	"PLAYER_UPDATE_RESTING",
+	-- Taxi flights hide the icons, takeoff and landing
+	"PLAYER_CONTROL_LOST",
+	"PLAYER_CONTROL_GAINED",
 }
 -- A started key hides the talent reminders
 if not E.Forever then
@@ -2031,7 +2042,31 @@ function module:GROUP_ROSTER_UPDATE()
 	self:RequestRefresh()
 end
 
+-- UnitOnTaxi is still false at takeoff's PLAYER_CONTROL_LOST, so a flight map
+-- click less than 5 s old marks the flight
+function module:PLAYER_CONTROL_LOST()
+	local clicked = self.taxiClickedAt
+	self.taxiClickedAt = nil
+	if not clicked or GetTime() - clicked >= 5 then
+		return
+	end
+	self.onTaxi = true
+	self:RequestRefresh()
+end
+
+function module:PLAYER_CONTROL_GAINED()
+	if not self.onTaxi then
+		return
+	end
+	self.onTaxi = nil
+	self:RequestRefresh()
+end
+
 function module:PLAYER_ENTERING_WORLD()
+	-- A flight ended by a loading screen may never send PLAYER_CONTROL_GAINED
+	if self.onTaxi and not UnitOnTaxi("player") then
+		self.onTaxi = nil
+	end
 	wipe(self._dismissedUntilLoad)
 	InvalidateBagCounts()
 	self:RequestRefresh()
@@ -2068,6 +2103,15 @@ function module:SetEventsRegistered(registered)
 		return
 	end
 	self.eventsRegistered = registered
+
+	if registered and not self.taxiHooked then
+		self.taxiHooked = true
+		hooksecurefunc("TakeTaxiNode", function()
+			if module.eventsRegistered then
+				module.taxiClickedAt = GetTime()
+			end
+		end)
+	end
 
 	for _, event in ipairs(EVENTS) do
 		if registered then
