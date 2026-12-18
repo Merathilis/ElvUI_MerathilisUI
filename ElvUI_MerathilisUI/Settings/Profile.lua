@@ -968,6 +968,7 @@ P.notification = {
 		timeOut = 20,
 		inGroup = false,
 		flash = true,
+		model = true,
 		types = {
 			rare = true,
 			treasure = true,

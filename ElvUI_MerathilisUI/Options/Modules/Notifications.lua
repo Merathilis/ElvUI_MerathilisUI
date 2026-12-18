@@ -396,6 +396,13 @@ module:AddOptions(function()
 						desc = L["Flash the game's taskbar icon when a vignette is announced while the game is in the background."],
 						disabled = SectionDisabled("vignette"),
 					},
+					model = {
+						order = 5.5,
+						type = "toggle",
+						name = F.NewFeatureText(L["Rare Portrait"]),
+						desc = L["Show a 3D portrait of the rare in its toast, with the vignette icon in the corner. The icon stays when the game has not loaded the rare yet."],
+						disabled = SectionDisabled("vignette"),
+					},
 					hint = {
 						order = 6,
 						type = "description",

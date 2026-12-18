@@ -2928,3 +2928,5 @@ L["Event Chime"] = true
 L["Bonus Event"] = true
 L["World Quest Start"] = true
 L["Order Hall Toast"] = true
+L["Rare Portrait"] = true
+L["Show a 3D portrait of the rare in its toast, with the vignette icon in the corner. The icon stays when the game has not loaded the rare yet."] = true

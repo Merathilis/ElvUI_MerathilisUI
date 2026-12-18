@@ -5,7 +5,7 @@ local LSM = E.Libs.LSM
 local _G = _G
 local format = format
 local GetTime = GetTime
-local strfind, strlower, strmatch = strfind, strlower, strmatch
+local strfind, strlower, strmatch, strsplit = strfind, strlower, strmatch, strsplit
 local tonumber = tonumber
 local floor = math.floor
 local utf8sub = string.utf8sub or utf8sub
@@ -38,6 +38,18 @@ local function GetVignetteType(atlas)
 		return "treasure"
 	elseif strfind(atlas, "event") then
 		return "event"
+	end
+end
+
+-- NPC ID of a rare's creature, nil for objects and secret GUIDs
+local function GetCreatureID(guid)
+	if not guid or E:IsSecretValue(guid) then
+		return
+	end
+
+	local unitType, _, _, _, _, npcID = strsplit("-", guid)
+	if unitType == "Creature" or unitType == "Vehicle" then
+		return tonumber(npcID)
 	end
 end
 
@@ -171,6 +183,12 @@ function module:VIGNETTE_MINIMAP_UPDATED(_, vignetteGUID, onMinimap)
 
 	if toast then
 		self:SetToastHint(toast, L["Click: waypoint, right click: ignore"])
+
+		local npcID = db.vignette.model and vignetteType == "rare" and GetCreatureID(vignetteInfo.objectGUID)
+		if npcID then
+			self:SetToastModel(toast, npcID, vignetteInfo.atlasName)
+		end
+
 		toast.rightClickFunc = function(clicked)
 			AddToBlacklist(vignetteID, vignetteName)
 			self:HideToast(clicked)

@@ -265,6 +265,21 @@ function module:BuildToastFrame(parent)
 	S:CreateBG(icon)
 	toast.icon = icon
 
+	-- 3D portrait in the icon's place, see module:SetToastModel
+	local model = CreateFrame("PlayerModel", nil, toast)
+	model:SetAllPoints(icon)
+	model:SetScript("OnModelLoaded", function(self)
+		self:SetPortraitZoom(1)
+	end)
+	model:Hide()
+	toast.model = model
+
+	-- The icon would be covered by the model, a small copy sits in its corner
+	local badge = model:CreateTexture(nil, "OVERLAY")
+	badge:SetSize(16, 16)
+	badge:SetPoint("BOTTOMRIGHT", model, "BOTTOMRIGHT", 4, -4)
+	model.badge = badge
+
 	-- Fixed widths instead of a right anchor, so the heights are known before
 	-- the toast has its place on the screen
 	local textWidth = TOAST_WIDTH - (PADDING + ACCENT_WIDTH + ICON_SIZE + PADDING) - TEXT_RIGHT_INSET
@@ -463,6 +478,11 @@ function module:DisplayToast(name, message, clickFunc, texture, ...)
 	toast.title:SetText(name)
 	toast.text:SetText(message)
 	toast.hint:SetText("")
+
+	toast.modelID = nil
+	toast.model:ClearModel()
+	toast.model:Hide()
+	toast.icon:SetAlpha(1)
 	self:LayoutToast(toast)
 
 	toast.isHovered = nil
@@ -489,6 +509,48 @@ function module:SetToastHint(toast, hint)
 
 	toast.hint:SetText(hint or "")
 	self:LayoutToast(toast)
+end
+
+---Shows a creature's 3D portrait in place of the toast icon. A creature the game
+---has not cached yet may not load, the icon stays then.
+---@param toast Frame the toast returned by DisplayToast
+---@param npcID number
+---@param badgeAtlas string? small atlas in the portrait's corner
+function module:SetToastModel(toast, npcID, badgeAtlas)
+	if not toast or not toast.model or not npcID then
+		return
+	end
+
+	local model = toast.model
+	model:ClearModel()
+	model:SetCreature(npcID)
+	model:SetPortraitZoom(1)
+	model:SetCamDistanceScale(1)
+	model:SetPosition(0, 0, 0)
+
+	if badgeAtlas then
+		model.badge:SetAtlas(badgeAtlas)
+		model.badge:Show()
+	else
+		model.badge:Hide()
+	end
+
+	toast.modelID = npcID
+	model:Show()
+	toast.icon:SetAlpha(0)
+
+	After(1, function()
+		if toast.modelID ~= npcID or not model.GetModelFileID then
+			return
+		end
+
+		local fileID = model:GetModelFileID()
+		if not fileID or (E:NotSecretValue(fileID) and fileID == 0) then
+			toast.modelID = nil
+			model:Hide()
+			toast.icon:SetAlpha(1)
+		end
+	end)
 end
 
 function module:PLAYER_FLAGS_CHANGED(event)
