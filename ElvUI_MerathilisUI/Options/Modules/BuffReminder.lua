@@ -41,6 +41,10 @@ module:AddOptions(function()
 		return not E.db.mui.buffReminder.enable
 	end
 
+	local function OverviewDisabled()
+		return not E.db.mui.buffReminder.raidOverview.enable
+	end
+
 	---Enable toggle of one section (raidBuffs, auras, consumables) plus a toggle per tracked buff
 	local function BuildSectionArgs(section, list)
 		local db = function()
@@ -689,6 +693,180 @@ module:AddOptions(function()
 						func = function()
 							BR:ToggleRaidCheck()
 						end,
+					},
+				},
+			},
+			-- Independent of the reminder icons, so not disabled with the module
+			raidOverview = {
+				order = 11,
+				type = "group",
+				name = F.NewFeatureText(L["Raid Buff Overview"]),
+				guiInline = true,
+				hidden = E.Forever,
+				get = function(info)
+					return E.db.mui.buffReminder.raidOverview[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.buffReminder.raidOverview[info[#info]] = value
+					BR:UpdateRaidOverview()
+				end,
+				args = {
+					desc = {
+						order = 1,
+						type = "description",
+						dialogControl = "MERTextCard",
+						name = L["Shows each raid buff with how many group members have it. Hover an icon for the members missing it, click your own buff to cast it. Counts update out of combat, move it with the ElvUI movers."],
+						fontSize = "medium",
+					},
+					enable = {
+						order = 2,
+						type = "toggle",
+						name = L["Enable"],
+					},
+					showIn = {
+						order = 3,
+						type = "select",
+						name = L["Show In"],
+						disabled = OverviewDisabled,
+						values = {
+							RAID = L["Raid Only"],
+							GROUP = L["Party and Raid"],
+							ALWAYS = L["Always"],
+						},
+						sorting = { "RAID", "GROUP", "ALWAYS" },
+					},
+					iconSize = {
+						order = 4,
+						type = "range",
+						name = L["Icon Size"],
+						disabled = OverviewDisabled,
+						min = 16,
+						max = 64,
+						step = 1,
+					},
+					hideInCombat = {
+						order = 5,
+						type = "toggle",
+						name = L["Hide in Combat"],
+						desc = L["Off keeps the last counts on screen, dimmed."],
+						disabled = OverviewDisabled,
+					},
+					hideComplete = {
+						order = 6,
+						type = "toggle",
+						name = L["Hide Complete Buffs"],
+						desc = L["Hides a buff once everyone has it."],
+						disabled = OverviewDisabled,
+					},
+					showUnavailable = {
+						order = 7,
+						type = "toggle",
+						name = L["Show Unavailable Buffs"],
+						desc = L["Also shows buffs no one in the group can cast, dimmed."],
+						disabled = OverviewDisabled,
+					},
+					count = {
+						order = 8,
+						type = "group",
+						name = L["Count Text"],
+						guiInline = true,
+						disabled = OverviewDisabled,
+						args = {
+							countPosition = {
+								order = 1,
+								type = "select",
+								name = L["Position"],
+								values = {
+									BELOW = L["Below Icon"],
+									CENTER = L["Center"],
+								},
+							},
+							countXOffset = {
+								order = 2,
+								type = "range",
+								name = L["X-Offset"],
+								min = -50,
+								max = 50,
+								step = 1,
+							},
+							countYOffset = {
+								order = 3,
+								type = "range",
+								name = L["Y-Offset"],
+								min = -50,
+								max = 50,
+								step = 1,
+							},
+							font = {
+								order = 4,
+								type = "group",
+								name = L["Font"],
+								guiInline = true,
+								get = function(info)
+									return E.db.mui.buffReminder.raidOverview.countFont[info[#info]]
+								end,
+								set = function(info, value)
+									E.db.mui.buffReminder.raidOverview.countFont[info[#info]] = value
+									BR:UpdateRaidOverview()
+								end,
+								args = {
+									name = {
+										order = 1,
+										type = "select",
+										dialogControl = "LSM30_Font",
+										name = L["Font"],
+										values = E.LSM:HashTable("font"),
+									},
+									style = {
+										order = 2,
+										type = "select",
+										name = L["Outline"],
+										values = MER.Values.FontFlags,
+									},
+									size = {
+										order = 3,
+										type = "range",
+										name = L["Size"],
+										min = 6,
+										max = 30,
+										step = 1,
+									},
+								},
+							},
+							colors = {
+								order = 5,
+								type = "group",
+								name = L["Colors"],
+								guiInline = true,
+								get = function(info)
+									local c = E.db.mui.buffReminder.raidOverview[info[#info]]
+									local d = P.buffReminder.raidOverview[info[#info]]
+									return c.r, c.g, c.b, nil, d.r, d.g, d.b
+								end,
+								set = function(info, r, g, b)
+									local c = E.db.mui.buffReminder.raidOverview[info[#info]]
+									c.r, c.g, c.b = r, g, b
+									BR:UpdateRaidOverview()
+								end,
+								args = {
+									colorFull = {
+										order = 1,
+										type = "color",
+										name = L["Complete"],
+									},
+									colorPart = {
+										order = 2,
+										type = "color",
+										name = L["Partial"],
+									},
+									colorNone = {
+										order = 3,
+										type = "color",
+										name = L["Missing"],
+									},
+								},
+							},
+						},
 					},
 				},
 			},

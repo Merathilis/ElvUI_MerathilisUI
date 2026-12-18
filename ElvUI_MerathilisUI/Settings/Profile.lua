@@ -1702,6 +1702,25 @@ P.buffReminder = {
 		runeRequired = true,
 		vantusRequired = false, -- a missing vantus rune makes a player not fully buffed
 	},
+	raidOverview = {
+		enable = false,
+		showIn = "GROUP", -- RAID, GROUP, ALWAYS
+		iconSize = 32,
+		hideInCombat = false,
+		hideComplete = false,
+		showUnavailable = false,
+		countPosition = "BELOW", -- BELOW, CENTER
+		countFont = {
+			name = I.Fonts.Primary,
+			size = 12,
+			style = "SHADOWOUTLINE",
+		},
+		countXOffset = 0,
+		countYOffset = 0,
+		colorFull = { r = 0.3, g = 1, b = 0.4 },
+		colorPart = { r = 1, g = 0.82, b = 0.2 },
+		colorNone = { r = 1, g = 0.3, b = 0.3 },
+	},
 }
 
 P.tracker = {

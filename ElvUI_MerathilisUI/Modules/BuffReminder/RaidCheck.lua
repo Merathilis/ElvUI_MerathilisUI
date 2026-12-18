@@ -207,6 +207,10 @@ local function AllReadable(ids)
 	return true
 end
 
+-- Shared with the Raid Buff Overview (RaidOverview.lua)
+module.AurasRestricted = Restricted
+module.AllAurasReadable = AllReadable
+
 -- A present aura reads as its expiration time, or true when that is secret or
 -- the aura never expires
 local function Present(aura)

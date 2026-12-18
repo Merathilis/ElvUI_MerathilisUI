@@ -797,6 +797,13 @@ end
 
 -- Also returns the first unit without the buff (the click's target on WoW
 -- Forever, where the buffs are single target)
+-- Shared with the Raid Buff Overview (RaidOverview.lua)
+module.Known = Known
+module.Tex = Tex
+module.SpellName = SpellName
+module.UnitBenefits = UnitBenefits
+module.SafeUnitInRange = SafeUnitInRange
+
 local function CountGroupBuffCoverage(buffIDs, benefit)
 	local have, total, first = 0, 0, nil
 	if IsInRaid() then
@@ -2134,12 +2141,14 @@ function module:Initialize()
 
 	self:RequestRefresh()
 	self:UpdateRaidCheck()
+	self:UpdateRaidOverview()
 end
 
 function module:ProfileUpdate()
 	module.db = F.GetDBFromPath("mui.buffReminder") or E.db.mui.buffReminder
 	self:RequestRefresh()
 	self:UpdateRaidCheck()
+	self:UpdateRaidOverview()
 end
 
 MER:RegisterModule(module:GetName())
