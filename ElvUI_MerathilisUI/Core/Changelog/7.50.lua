@@ -31,5 +31,6 @@ MER.Changelog[750] = {
 		"[Bags]: The offline viewer now follows the Compact display of its window, so saved bags and banks are packed into blocks side by side like the live ones.",
 		"[Bags]: Anchor to Nearest Corner has a Bags Corner and a Bank Corner option. Each can name a fixed screen corner the window grows and shrinks toward wherever it stands, instead of the nearest one.",
 		"[Misc]: Dialog Keys can now answer more popups, each group off by default: Confirm Popups also covers binding an item on loot, equip or use and replacing an enchant, Death Popups releases your spirit (a ready soulstone or Reincarnation first), accepts resurrections and recovers your corpse, Group Popups accepts invites, summons and the instance lock. With several popups open the top one is answered. The new Craft Key presses Create in an open profession window.",
+		"[Buff Reminder]: Reminders are hidden during flight master flights and come back on landing.",
 	},
 }
