@@ -20,6 +20,7 @@ MER.Changelog[750] = {
 	},
 	IMPROVEMENTS = {
 		"[Notification]: Vignette toasts can be clicked to set a waypoint to the vignette and right clicked to never announce it again. Rares, treasures and events can be turned on and off one by one, each with its own sound: a boss emote warning for rares, the dig site fanfare for treasures and the event chime for events by default, other game sounds and LibSharedMedia sounds can be picked. New options announce vignettes in groups as well and flash the taskbar icon while the game is in the background. The blacklist shows the names of vignettes ignored from a toast. Thanks to RareScanner for the ideas.",
+		"[Notification]: Rare vignette toasts show a 3D portrait of the rare with the vignette icon in its corner, the new Rare Portrait option turns it off.",
 		"[Bags]: The Junk Marker settings have a new Never Junk list. Items on it are never junk, not even grey ones, and are never sold by Sell Junk or Vendor Grays, even with the Junk Marker off. Add items by ID or by shift-clicking them, and remove them again from the list. Grey items you unmark in mark mode show up there too.",
 		"[Skins]: Removed the Clique skin. MerathilisUI's own HoverCast replaces Clique, which cannot run together with it anyway.",
 		"[Skins]: The Permoks Account Manager skin now also covers the account picker on the title bar (shown with more than one account), which newer versions build as a game dropdown.",
