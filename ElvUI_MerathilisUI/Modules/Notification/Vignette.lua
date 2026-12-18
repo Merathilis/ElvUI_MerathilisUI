@@ -165,16 +165,12 @@ function module:VIGNETTE_MINIMAP_UPDATED(_, vignetteGUID, onMinimap)
 
 	local vignetteID, vignetteName = vignetteInfo.vignetteID, vignetteInfo.name
 	local displayName = format("|cff00c0fa%s|r", utf8sub(vignetteName, 1, 28))
-	local message = L["has appeared on the MiniMap!"]
-		.. "\n|cff9d9d9d"
-		.. L["Click: set a waypoint. Right click: never announce again."]
-		.. "|r"
-
-	local toast = self:DisplayToast(displayName, message, function()
+	local toast = self:DisplayToast(displayName, L["has appeared on the MiniMap!"], function()
 		SetWaypoint(mapID, x, y)
 	end, vignetteInfo.atlasName)
 
 	if toast then
+		self:SetToastHint(toast, L["Click: waypoint, right click: ignore"])
 		toast.rightClickFunc = function(clicked)
 			AddToBlacklist(vignetteID, vignetteName)
 			self:HideToast(clicked)

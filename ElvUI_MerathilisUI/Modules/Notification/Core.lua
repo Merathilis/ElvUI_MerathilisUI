@@ -30,6 +30,7 @@ local MAX_TEXT_LINES = 3
 local CLOSE_SIZE = 10
 local ARROW_SIZE = 12
 local TIMER_HEIGHT = 2
+local HINT_GAP = 6
 local MIN_HEIGHT = ICON_SIZE + PADDING * 2
 -- Title and text keep clear of the close button and the click arrow
 local TEXT_RIGHT_INSET = PADDING + CLOSE_SIZE + 4
@@ -217,7 +218,22 @@ function module:LayoutToast(toast)
 	title:ClearAllPoints()
 	title:SetPoint("TOPLEFT", toast.icon, "TOPRIGHT", PADDING, -max(0, (ICON_SIZE - contentHeight) / 2))
 
-	toast:SetHeight(max(MIN_HEIGHT, contentHeight + PADDING * 2))
+	local height = max(MIN_HEIGHT, contentHeight + PADDING * 2)
+
+	-- Optional muted line under icon and text over the full width, see module:SetToastHint
+	local hint = toast.hint
+	local hintText = hint and hint:GetText()
+	local hasHint = hintText ~= nil and not E:IsSecretValue(hintText) and hintText ~= ""
+	if hint then
+		hint:SetShown(hasHint)
+	end
+	if hasHint then
+		hint:ClearAllPoints()
+		hint:SetPoint("TOPLEFT", toast, "TOPLEFT", PADDING + ACCENT_WIDTH, -(height - PADDING + HINT_GAP))
+		height = height + HINT_GAP + GetTextHeight(hint, 1)
+	end
+
+	toast:SetHeight(height)
 	toast.timerWidth = TOAST_WIDTH - ACCENT_WIDTH - E.mult * 2
 end
 
@@ -276,6 +292,18 @@ function module:BuildToastFrame(parent)
 	text:SetMaxLines(MAX_TEXT_LINES)
 	text:SetTextColor(unpack(COLOR_TEXT))
 	toast.text = text
+
+	-- Keeps clear of the click arrow in the bottom right corner
+	local hint = toast:CreateFontString(nil, "OVERLAY")
+	F.SetFontFamilyWithDB(hint, fonts.textFont)
+	hint:SetWidth(TOAST_WIDTH - ACCENT_WIDTH - PADDING * 2 - ARROW_SIZE - 6)
+	hint:SetJustifyH("LEFT")
+	hint:SetJustifyV("TOP")
+	hint:SetWordWrap(true)
+	hint:SetMaxLines(2)
+	hint:SetTextColor(unpack(COLOR_MUTED))
+	hint:Hide()
+	toast.hint = hint
 
 	local arrow = toast:CreateTexture(nil, "OVERLAY")
 	arrow:SetSize(ARROW_SIZE, ARROW_SIZE)
@@ -406,6 +434,7 @@ function module:DisplayToast(name, message, clickFunc, texture, ...)
 	local db = E.db.mui.notification
 	F.SetFontFamilyWithDB(toast.title, db.titleFont)
 	F.SetFontFamilyWithDB(toast.text, db.textFont)
+	F.SetFontFamilyWithDB(toast.hint, db.textFont)
 
 	toast.clickFunc = type(clickFunc) == "function" and clickFunc or nil
 	-- Set by the caller on the returned toast, a pooled toast must not keep the last one
@@ -433,6 +462,7 @@ function module:DisplayToast(name, message, clickFunc, texture, ...)
 
 	toast.title:SetText(name)
 	toast.text:SetText(message)
+	toast.hint:SetText("")
 	self:LayoutToast(toast)
 
 	toast.isHovered = nil
@@ -447,6 +477,18 @@ function module:DisplayToast(name, message, clickFunc, texture, ...)
 	end
 
 	return toast
+end
+
+---Adds a muted line below icon and text, for example what clicking the toast does
+---@param toast Frame the toast returned by DisplayToast
+---@param hint string?
+function module:SetToastHint(toast, hint)
+	if not toast or not toast.hint then
+		return
+	end
+
+	toast.hint:SetText(hint or "")
+	self:LayoutToast(toast)
 end
 
 function module:PLAYER_FLAGS_CHANGED(event)
