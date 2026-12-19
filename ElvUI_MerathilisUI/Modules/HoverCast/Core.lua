@@ -2273,6 +2273,7 @@ local function DoRegisterFrame(frame)
 			-- being set. The per-frame keyboard setup goes last so a frame binding
 			-- wins a key it shares with a hover one on the frame, as clicks do.
 			mer_hoverframe = self
+			mer_iconhold = nil
 			if not mer_hoveractive then
 				control:RunAttribute("mer_hover_set")
 				mer_hoveractive = true
@@ -2288,6 +2289,15 @@ local function DoRegisterFrame(frame)
 			-- the per-frame keyboard teardown. The hover binding itself is left to
 			-- the guarded state driver so moving onto another frame keeps it;
 			-- a hover key the teardown just cleared (shared key) is set again.
+			-- Still inside the frame = the cursor moved onto a mouse-enabled child
+			-- (an aura icon): keep the frame keys and let the state driver tear
+			-- them down once the cursor really leaves ("hold" forces a re-check).
+			-- An empty leave script means no frame keys and no driver to resolve it.
+			if self:IsUnderMouse() and control:GetAttribute("mer_setup_onleave") ~= "" then
+				mer_iconhold = self
+				control:SetAttribute("state-mer_cc", "hold")
+				return
+			end
 			if mer_hoverframe == self then mer_hoverframe = nil end
 			control:RunFor(self, control:GetAttribute("mer_setup_onleave"))
 			if mer_hoveractive then control:RunAttribute("mer_hover_shared") end
@@ -2693,11 +2703,26 @@ function module:ApplyBindings()
 	-- header owns in one shot (they re-establish on next hover). A per-key list
 	-- is fragile: when the LAST binding is unbound the state driver isn't
 	-- re-registered, so it could miss an override still active from a hover.
-	header.ccClearScript = "self:ClearBindings()\nmer_hoveractive = false"
+	header.ccClearScript = "self:ClearBindings()\nmer_hoveractive = false\nmer_iconhold = nil"
 
 	if #hoverSetLines > 0 or #kbClearLines > 0 then
 		local fbFailsafe = tconcat(kbClearLines, "\n")
 		header:SetAttribute("_onstate-mer_cc", [[
+			if newstate == "hold" then return end
+			-- A frame kept while the cursor sits on one of its aura icons (the
+			-- mouseover stays its unit): re-check on every driver pass, run its
+			-- keyboard teardown once the cursor is off it or on another unit.
+			if mer_iconhold then
+				local f = mer_iconhold
+				if newstate == "on" and f:IsUnderMouse() then
+					self:SetAttribute("state-mer_cc", "hold")
+				else
+					mer_iconhold = nil
+					if mer_hoverframe == f then mer_hoverframe = nil end
+					self:RunFor(f, self:GetAttribute("mer_setup_onleave"))
+					if mer_hoveractive then self:RunAttribute("mer_hover_shared") end
+				end
+			end
 			if newstate == "on" then
 				if not mer_hoveractive then
 					self:RunAttribute("mer_hover_set")

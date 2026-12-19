@@ -3,6 +3,7 @@ local MER = unpack(ElvUI_MerathilisUI)
 MER.Changelog[750] = {
 	RELEASE_DATE = "TBD",
 	FIXES = {
+		"[HoverCast]: Keyboard bindings on a unit frame no longer stop working while the cursor is over one of the frame's buff or debuff icons.",
 		"[Skins]: BugSack's send bugs popup no longer shows the BugSack icon in its top left corner.",
 		"[Vehicle Bar]: The bar no longer shows up without buttons on override bars past the old page limit, such as the one in Founder's Point. It now also picks the action page in the same order as the default UI: vehicle, override, temporary shapeshift, then bonus bar.",
 	},
