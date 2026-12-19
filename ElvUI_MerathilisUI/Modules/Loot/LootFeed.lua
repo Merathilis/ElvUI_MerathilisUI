@@ -575,8 +575,11 @@ local function IsTrackerCurrency(info)
 	end
 
 	local name = info.name
-	-- Internal tags: "[DNT]" (do not translate) or a leading all caps word like "EVERGREEN "
-	return strfind(name, "[DNT]", 1, true) ~= nil or strfind(name, "^%u%u%u+ ") ~= nil
+	-- Internal tags: "[DNT]" (do not translate), a leading all caps word like "EVERGREEN "
+	-- or a leading patch version like "11.0 Delves - System - Season ..." (these carry a real icon)
+	return strfind(name, "[DNT]", 1, true) ~= nil
+		or strfind(name, "^%u%u%u+ ") ~= nil
+		or strfind(name, "^%d+%.%d+ ") ~= nil
 end
 
 function module:AddCurrency(currencyID, amount)
