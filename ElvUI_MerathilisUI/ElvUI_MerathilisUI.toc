@@ -11,7 +11,7 @@
 ## Group: ElvUI
 ## OptionalDeps: SharedMedia, Details, BigWigs, WorldQuestTab
 ## SavedVariables: MER_BagsInventoryDB, MER_SettingsHistoryDB
-## X-Version: 7.49
+## X-Version: 7.50
 ## X-Credits: Simpy, fang2hou, Benik, Azilroka, Darth Predator, fgprodigal, Blinkii, Siweia, Solor, Elv, Toxi, Blazeflack & all AddOn Authors who inspired me.
 ## X-ElvUIVersion: 16.04
 ## X-Curse-Project-Name: MerathilisUI

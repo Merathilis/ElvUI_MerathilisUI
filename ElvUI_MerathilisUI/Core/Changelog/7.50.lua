@@ -1,7 +1,7 @@
 local MER = unpack(ElvUI_MerathilisUI)
 
 MER.Changelog[750] = {
-	RELEASE_DATE = "TBD",
+	RELEASE_DATE = "19.12.2026",
 	FIXES = {
 		"[HoverCast]: Keyboard bindings on a unit frame no longer stop working while the cursor is over one of the frame's buff or debuff icons.",
 		"[Skins]: BugSack's send bugs popup no longer shows the BugSack icon in its top left corner.",
