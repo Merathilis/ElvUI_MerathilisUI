@@ -700,7 +700,7 @@ module:AddOptions(function()
 			raidOverview = {
 				order = 11,
 				type = "group",
-				name = F.NewFeatureText(L["Raid Buff Overview"]),
+				name = L["Raid Buff Overview"],
 				guiInline = true,
 				hidden = E.Forever,
 				get = function(info)
@@ -721,7 +721,7 @@ module:AddOptions(function()
 					enable = {
 						order = 2,
 						type = "toggle",
-						name = L["Enable"],
+						name = F.NewFeatureText(L["Enable"]),
 					},
 					showIn = {
 						order = 3,

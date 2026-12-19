@@ -73,7 +73,7 @@ module:AddOptions(function()
 		return {
 			order = order,
 			type = "select",
-			name = F.NewFeatureText(name),
+			name = F.NewSign .. name,
 			desc = L["The screen corner this window grows and shrinks toward, wherever it stands. Nearest picks the corner closest to the window."],
 			values = CORNER_VALUES,
 			sorting = CORNER_SORTING,
@@ -1355,12 +1355,15 @@ module:AddOptions(function()
 								order = 10,
 								type = "group",
 								inline = true,
-								name = F.NewFeatureText(L["Never Junk"]),
+								name = L["Never Junk"],
 								args = {
 									desc = {
 										order = 1,
 										type = "description",
-										name = L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."],
+										name = F.NewFeatureTrailingText(
+											L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."]
+										),
+										dialogControl = "MERNewFeatureLabel",
 									},
 									add = {
 										order = 2,

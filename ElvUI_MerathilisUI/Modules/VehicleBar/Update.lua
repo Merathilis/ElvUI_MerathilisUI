@@ -13,8 +13,8 @@ local Round = Round
 local C_ActionBar_GetOverrideBarIndex = C_ActionBar.GetOverrideBarIndex
 local C_ActionBar_GetVehicleBarIndex = C_ActionBar.GetVehicleBarIndex
 local C_PlayerInfo_GetGlidingInfo = C_PlayerInfo.GetGlidingInfo
-local GetBonusBarIndex = GetBonusBarIndex
-local GetTempShapeshiftBarIndex = GetTempShapeshiftBarIndex
+local GetBonusBarIndex = C_ActionBar.GetBonusBarIndex or _G.GetBonusBarIndex
+local GetTempShapeshiftBarIndex = C_ActionBar.GetTempShapeshiftBarIndex or _G.GetTempShapeshiftBarIndex
 local GetUnitSpeed = GetUnitSpeed
 
 function module:UpdateVigorSegments()
