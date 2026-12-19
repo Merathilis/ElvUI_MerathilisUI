@@ -73,7 +73,7 @@ module:AddOptions(function()
 		return {
 			order = order,
 			type = "select",
-			name = F.NewSign .. name,
+			name = name,
 			desc = L["The screen corner this window grows and shrinks toward, wherever it stands. Nearest picks the corner closest to the window."],
 			values = CORNER_VALUES,
 			sorting = CORNER_SORTING,
@@ -1360,10 +1360,7 @@ module:AddOptions(function()
 									desc = {
 										order = 1,
 										type = "description",
-										name = F.NewFeatureTrailingText(
-											L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."]
-										),
-										dialogControl = "MERNewFeatureLabel",
+										name = L["Items on this list are never junk, not even grey ones, and Sell Junk / Vendor Grays never sells them. Unmarking a grey item in mark mode puts it here too."],
 									},
 									add = {
 										order = 2,
@@ -1453,7 +1450,7 @@ module:AddOptions(function()
 							}),
 							currencies = module.ToggleCard({
 								order = 3,
-								name = F.NewFeatureText(L["Tooltip Currency Counts"]),
+								name = L["Tooltip Currency Counts"],
 								desc = L["Currency tooltips list how much of that currency each of your characters has, for example in the Currency tab or the bag footer. Warband-wide currencies are left out. A character shows up after logging in with it once."],
 								hidden = function()
 									return E.Forever

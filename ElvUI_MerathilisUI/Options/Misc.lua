@@ -82,7 +82,7 @@ module:AddOptions(function()
 			}, 0.5),
 			auctionTotal = module.ToggleCard({
 				order = 10.5,
-				name = F.NewFeatureText(L["Auctions Total"]),
+				name = L["Auctions Total"],
 				desc = L["Shows the total value of your auctions on the Auctions tab of the auction house, sold auctions whose gold is still in the mail separately."],
 				set = function(_, value)
 					E.db.mui.misc.auctionTotal = value
@@ -283,14 +283,14 @@ module:AddOptions(function()
 					deathPopups = {
 						order = 5,
 						type = "toggle",
-						name = F.NewFeatureText(L["Death Popups"]),
+						name = L["Death Popups"],
 						desc = L["The dialog key also answers the death popups: it releases your spirit (or uses a soulstone or Reincarnation when one is ready), accepts a resurrection and recovers your corpse."],
 						disabled = DialogKeysDisabled,
 					},
 					groupPopups = {
 						order = 6,
 						type = "toggle",
-						name = F.NewFeatureText(L["Group Popups"]),
+						name = L["Group Popups"],
 						desc = L["The dialog key also accepts group invites, summons and the instance lock popup."]
 							.. "\n\n"
 							.. F.String.Color(
@@ -302,7 +302,7 @@ module:AddOptions(function()
 					craft = {
 						order = 7,
 						type = "toggle",
-						name = F.NewFeatureText(L["Craft Key"]),
+						name = L["Craft Key"],
 						desc = L["The dialog key presses Create while a profession window shows a recipe."],
 						disabled = DialogKeysDisabled,
 					},

@@ -404,7 +404,6 @@ end
 module:AddOptions(function()
 	local args = {}
 
-	F.MarkTabAsNew("elvuiOverrides")
 	module.options.information.args.elvuiOverrides = {
 		order = 1.5,
 		type = "group",

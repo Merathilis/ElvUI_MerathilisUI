@@ -131,7 +131,7 @@ module:AddOptions(function()
 			badGear = {
 				order = 14,
 				type = "toggle",
-				name = F.NewFeatureText(L["Check your gear"]),
+				name = L["Check your gear"],
 				desc = L["Warns when you enter a dungeon, raid or other instance while still wearing fishing, fun or teleport gear."],
 				disabled = Disabled,
 			},
@@ -385,31 +385,28 @@ module:AddOptions(function()
 					inGroup = {
 						order = 4,
 						type = "toggle",
-						name = F.NewFeatureText(L["Also in Groups"]),
+						name = L["Also in Groups"],
 						desc = L["Announce vignettes in a party or raid as well. Otherwise they are only announced while you play alone."],
 						disabled = SectionDisabled("vignette"),
 					},
 					flash = {
 						order = 5,
 						type = "toggle",
-						name = F.NewFeatureText(L["Flash Taskbar"]),
+						name = L["Flash Taskbar"],
 						desc = L["Flash the game's taskbar icon when a vignette is announced while the game is in the background."],
 						disabled = SectionDisabled("vignette"),
 					},
 					model = {
 						order = 5.5,
 						type = "toggle",
-						name = F.NewFeatureText(L["Rare Portrait"]),
+						name = L["Rare Portrait"],
 						desc = L["Show a 3D portrait of the rare in its toast, with the vignette icon in the corner. The icon stays when the game has not loaded the rare yet."],
 						disabled = SectionDisabled("vignette"),
 					},
 					hint = {
 						order = 6,
 						type = "description",
-						name = F.NewFeatureTrailingText(
-							L["Click a vignette toast to set a waypoint to it, right click it to never announce that vignette again."]
-						),
-						dialogControl = "MERNewFeatureLabel",
+						name = L["Click a vignette toast to set a waypoint to it, right click it to never announce that vignette again."],
 						width = "full",
 					},
 					types = {
@@ -549,7 +546,7 @@ module:AddOptions(function()
 			typeArgs[key] = {
 				order = index * 2 - 1,
 				type = "toggle",
-				name = F.NewFeatureText(entry.name),
+				name = entry.name,
 				get = function()
 					return E.db.mui.notification.vignette.types[key]
 				end,

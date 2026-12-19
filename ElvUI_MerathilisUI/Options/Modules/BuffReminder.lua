@@ -721,7 +721,7 @@ module:AddOptions(function()
 					enable = {
 						order = 2,
 						type = "toggle",
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 					},
 					showIn = {
 						order = 3,

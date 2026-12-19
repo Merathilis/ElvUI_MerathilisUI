@@ -91,7 +91,7 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Clicking a chat link while another one is open keeps the previous link in its own tooltip next to it, so you can compare several items, spells or achievements. Drag a pinned tooltip to move it, close it with its X or all of them with Escape."],
 					}),
 					maxPins = {
