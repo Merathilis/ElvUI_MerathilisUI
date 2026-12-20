@@ -18,7 +18,7 @@ local S = MER:GetModule("MER_Skins")
 -------------------------------------------------------------------------------
 
 local _G = _G
-local ipairs, pairs, pcall, unpack = ipairs, pairs, pcall, unpack
+local ipairs, next, pairs, pcall, unpack = ipairs, next, pairs, pcall, unpack
 local max, format, wipe = math.max, format, wipe
 
 local C_Timer = C_Timer
@@ -30,6 +30,7 @@ local InCombatLockdown = InCombatLockdown
 local IsInGroup = IsInGroup
 local IsInRaid = IsInRaid
 local RegisterStateDriver = RegisterStateDriver
+local UnregisterStateDriver = UnregisterStateDriver
 local UnitClass = UnitClass
 local UnitExists = UnitExists
 local UnitIsConnected = UnitIsConnected
@@ -49,12 +50,14 @@ local COLOR_PART = { r = 1, g = 0.82, b = 0.2 }
 local COLOR_NONE = { r = 1, g = 0.3, b = 0.3 }
 
 local events = CreateFrame("Frame")
-local frame, castBtn
+local frame, castBtn, castHolder
 local icons = {}
 local stats = {} -- [buffIndex] = { have, total, caster, missing = { unit, ... } }
 local unread = {} -- [buffIndex] = true while the buff's IDs read secret
 local states = {} -- [unit] = { [buffIndex] = true / false }, nil = not counted
 local classes = {} -- [unit] = class token of a connected member
+local found = {} -- [unit] = { [auraInstanceID] = true } for the raid buffs a counted member has
+local buffIDs -- [spellID] = true for every raid buff ID, built on first use
 local dirty, members = {}, {}
 local enabled, active, watching = false, false, false
 local flushPending, rosterDirty, frozen, combat, blocked = false, false, false, false, false
@@ -87,11 +90,80 @@ local function ReadSecrecy()
 	end
 end
 
-local function HasAny(unit, ids)
+-- Notes the aura instance it found in `seen`, so the UNIT_AURA filter knows
+-- its removal; an instance that reads secret marks the unit as opaque, then
+-- any removal counts
+local function HasAny(unit, ids, seen)
 	for i = 1, #ids do
 		local ok, aura = pcall(C_UnitAuras_GetUnitAuraBySpellID, unit, ids[i])
 		if ok and aura ~= nil then
+			local iid = not E:IsSecretValue(aura) and aura.auraInstanceID
+			if iid and not E:IsSecretValue(iid) then
+				seen[iid] = true
+			else
+				seen.opaque = true
+			end
 			return true
+		end
+	end
+	return false
+end
+
+-- [spellID] = true for every raid buff ID
+local function GetBuffIDs()
+	if not buffIDs then
+		buffIDs = {}
+		for _, buff in ipairs(module.RAID_BUFFS) do
+			for _, id in ipairs(buff.buffIDs) do
+				buffIDs[id] = true
+			end
+		end
+	end
+	return buffIDs
+end
+
+-- True when a UNIT_AURA payload can change a count: a raid buff added, or the
+-- removal of an instance ReadUnit found. A payload that can't be read counts
+-- as a change.
+local function AuraRelevant(unit, info)
+	if info == nil or E:IsSecretValue(info) then
+		return true
+	end
+	local full = info.isFullUpdate
+	if full ~= nil and (E:IsSecretValue(full) or full) then
+		return true
+	end
+
+	local added = info.addedAuras
+	if added ~= nil then
+		if E:IsSecretValue(added) then
+			return true
+		end
+		local ids = GetBuffIDs()
+		for i = 1, #added do
+			local aura = added[i]
+			if aura ~= nil and not E:IsSecretValue(aura) then
+				local id = aura.spellId
+				if id ~= nil and not E:IsSecretValue(id) and ids[id] then
+					return true
+				end
+			end
+		end
+	end
+
+	local removed = info.removedAuraInstanceIDs
+	local seen = found[unit]
+	if removed ~= nil and seen and next(seen) then
+		if E:IsSecretValue(removed) then
+			return true
+		elseif seen.opaque and #removed > 0 then
+			return true
+		end
+		for i = 1, #removed do
+			local iid = removed[i]
+			if iid ~= nil and not E:IsSecretValue(iid) and seen[iid] then
+				return true
+			end
 		end
 	end
 	return false
@@ -114,7 +186,10 @@ local function Counted(unit)
 end
 
 local function ReadUnit(unit)
-	local state = states[unit]
+	local state, seen = states[unit], found[unit]
+	if seen then
+		wipe(seen)
+	end
 	local online = UnitIsConnected(unit)
 	if E:IsSecretValue(online) then
 		online = true
@@ -136,9 +211,13 @@ local function ReadUnit(unit)
 	if not Counted(unit) then
 		return
 	end
+	if not seen then
+		seen = {}
+		found[unit] = seen
+	end
 	for k, buff in ipairs(module.RAID_BUFFS) do
 		if not unread[k] and module.UnitBenefits(unit, buff.benefit) then
-			state[k] = HasAny(unit, buff.buffIDs)
+			state[k] = HasAny(unit, buff.buffIDs, seen)
 		end
 	end
 end
@@ -161,6 +240,9 @@ local function CollectUnits()
 		if not members[unit] then
 			wipe(state)
 			classes[unit] = nil
+			if found[unit] then
+				wipe(found[unit])
+			end
 		end
 	end
 end
@@ -237,9 +319,12 @@ local function ShowTooltip(self)
 	GameTooltip:Show()
 end
 
+-- The holder's visibility driver is registered only while the button shows:
+-- a registered driver is evaluated every 0.2 s
 local function HideCast()
 	if castBtn and castBtn:IsShown() and not InCombatLockdown() then
 		castBtn:Hide()
+		UnregisterStateDriver(castHolder, "visibility")
 	end
 end
 
@@ -254,13 +339,12 @@ local function CastIndex()
 end
 
 local function BuildCast()
-	-- Its own holder: hidden in combat by the state driver, the row never
-	-- carries a protected child
-	local holder = CreateFrame("Frame", nil, E.UIParent)
-	holder:SetFrameStrata("MEDIUM")
-	RegisterStateDriver(holder, "visibility", "[combat] hide; show")
+	-- Its own holder: hidden in combat by the state driver (registered in
+	-- PlaceCast), the row never carries a protected child
+	castHolder = CreateFrame("Frame", nil, E.UIParent)
+	castHolder:SetFrameStrata("MEDIUM")
 
-	castBtn = CreateFrame("Button", "MER_RaidBuffOverviewCast", holder, "SecureActionButtonTemplate")
+	castBtn = CreateFrame("Button", "MER_RaidBuffOverviewCast", castHolder, "SecureActionButtonTemplate")
 	castBtn:SetFrameStrata("MEDIUM")
 	castBtn:SetFrameLevel(20)
 	castBtn:RegisterForClicks("LeftButtonDown", "LeftButtonUp")
@@ -298,7 +382,11 @@ local function PlaceCast(b)
 	castBtn:SetSize(b.icon:GetWidth() * scale, b.icon:GetHeight() * scale)
 	castBtn:ClearAllPoints()
 	castBtn:SetPoint("CENTER", _G.UIParent, "BOTTOMLEFT", x * scale, y * scale)
-	castBtn:Show()
+	if not castBtn:IsShown() then
+		-- Resolved at once, so the holder shows again after a combat hid it
+		RegisterStateDriver(castHolder, "visibility", "[combat] hide; show")
+		castBtn:Show()
+	end
 end
 
 -------------------------------------------------------------------------------
@@ -548,15 +636,16 @@ local function SetActive(on)
 	end
 end
 
-events:SetScript("OnEvent", function(_, event, unit)
-	if event == "UNIT_AURA" or event == "UNIT_IN_RANGE_UPDATE" then
-		if members[unit] then
+events:SetScript("OnEvent", function(_, event, unit, info)
+	if event == "UNIT_AURA" then
+		if members[unit] and AuraRelevant(unit, info) then
 			dirty[unit] = true
 			Schedule()
 		end
-	elseif event == "UNIT_CONNECTION" then
+	elseif event == "UNIT_IN_RANGE_UPDATE" or event == "UNIT_CONNECTION" or event == "UNIT_PHASE" then
+		-- ReadUnit re-reads class, connection and range of the one member
 		if members[unit] then
-			rosterDirty = true
+			dirty[unit] = true
 			Schedule()
 		end
 	elseif event == "GROUP_ROSTER_UPDATE" then
@@ -577,7 +666,7 @@ events:SetScript("OnEvent", function(_, event, unit)
 		Watch(true)
 		HideCast()
 		Schedule()
-	else -- UNIT_PHASE, READY_CHECK, CHALLENGE_MODE_START
+	else -- READY_CHECK, CHALLENGE_MODE_START
 		rosterDirty = true
 		Schedule()
 	end
