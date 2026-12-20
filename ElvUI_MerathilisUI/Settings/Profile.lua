@@ -449,6 +449,15 @@ P.misc = {
 		greed = true,
 		transmog = true,
 	},
+	errorFilter = {
+		enable = false,
+		combatOnly = false, -- filter only in combat, out of combat every error shows
+		resources = true,
+		cooldown = true,
+		target = false,
+		range = false,
+		state = false,
+	},
 	singingSockets = {
 		enable = true,
 	},

@@ -10,6 +10,7 @@
 	<Script file="ColorModifiers.lua"/>
 	<Script file="CopyMog.lua"/>
 	<Script file="DialogKeys.lua"/>
+	<Script file="ErrorFilter.lua"/>
 	<Script file="Fishing.lua"/>
 	<Script file="GameMenu.lua"/>
 	<Script file="Gmotd.lua"/>
@@ -22,6 +23,7 @@
 	<Script file="ParagonBar.lua"/>
 	<Script file="ParagonRewards.lua"/>
 	<Script file="PetFilterTab.lua"/>
+	<Script file="PlayerAliases.lua"/>
 	<Script file="QueueTimer.lua"/>
 	<Script file="RaidInfoFrame.lua"/>
 	<Script file="StatusReport.lua"/>

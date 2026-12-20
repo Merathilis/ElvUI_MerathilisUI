@@ -10,7 +10,8 @@ module:AddOptions(function()
 
 	local options = module.options.misc.args
 
-	local format, gsub, pairs, sort, tconcat, tinsert = format, gsub, pairs, sort, table.concat, tinsert
+	local format, gsub, pairs, sort, strtrim, tconcat, tinsert =
+		format, gsub, pairs, sort, strtrim, table.concat, tinsert
 
 	local function AutoCombatLogDisabled()
 		return not E.db.mui.misc.autoCombatLog.enable
@@ -18,6 +19,10 @@ module:AddOptions(function()
 
 	local function DialogKeysDisabled()
 		return not E.db.mui.misc.dialogKeys.enable
+	end
+
+	local function ErrorFilterDisabled()
+		return not E.db.mui.misc.errorFilter.enable
 	end
 
 	options.general = {
@@ -441,6 +446,66 @@ module:AddOptions(function()
 						disabled = function()
 							return not E.db.mui.misc.lootConfirm.enable
 						end,
+					},
+				},
+			}, "enable"),
+			errorFilter = module.ModuleCard("miscErrorFilter", {
+				order = 49.6,
+				name = L["Error Filter"],
+				get = function(info)
+					return E.db.mui.misc.errorFilter[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.errorFilter[info[#info]] = value
+					MI:ErrorFilter()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["Hides the red error messages you pick below, together with their voice line, e.g. 'Not enough rage' or 'Spell is not ready yet'. All other errors still show."],
+					}),
+					combatOnly = {
+						order = 2,
+						type = "toggle",
+						name = L["Only in Combat"],
+						desc = L["Out of combat every error shows."],
+						disabled = ErrorFilterDisabled,
+					},
+					resources = {
+						order = 3,
+						type = "toggle",
+						name = L["Not Enough Resources"],
+						desc = L["Not enough rage, energy, mana, runes, combo points and so on."],
+						disabled = ErrorFilterDisabled,
+					},
+					cooldown = {
+						order = 4,
+						type = "toggle",
+						name = L["Not Ready Yet"],
+						desc = L["Spell, ability or item is not ready yet, another action is in progress."],
+						disabled = ErrorFilterDisabled,
+					},
+					target = {
+						order = 5,
+						type = "toggle",
+						name = L["No or Invalid Target"],
+						desc = L["You have no target, invalid target, target is dead."],
+						disabled = ErrorFilterDisabled,
+					},
+					range = {
+						order = 6,
+						type = "toggle",
+						name = L["Range and Facing"],
+						desc = L["Out of range, too close, not in line of sight, target needs to be in front of you."],
+						disabled = ErrorFilterDisabled,
+					},
+					state = {
+						order = 7,
+						type = "toggle",
+						name = L["Your State"],
+						desc = L["Can't do that while moving, stunned, silenced, mounted and so on."],
+						disabled = ErrorFilterDisabled,
 					},
 				},
 			}, "enable"),
@@ -1322,6 +1387,108 @@ module:AddOptions(function()
 					MI:AuctionFavorites_Reset()
 				end,
 			}),
+		},
+	}
+
+	-- Player Aliases: Modules/Misc/PlayerAliases.lua, shown by the [name:MER:alias] tags
+	local selectedAlias
+
+	local function PlayerAliasesDisabled()
+		return not E.global.mui.playerAliases.enable
+	end
+
+	F.MarkTabAsNew("playerAliases")
+	options.playerAliases = {
+		order = 12,
+		type = "group",
+		name = L["Player Aliases"],
+		args = {
+			enable = module.ToggleCard({
+				order = 1,
+				name = F.NewFeatureText(L["Enable"]),
+				desc = L["Adds 'Set Alias' to the right-click menu of players. The alias shows on your unit frames with the tags [name:MER:alias] or [name:MER:alias:gradient], put one of them into a name text of the frames. Aliases are shared by all your characters."],
+				get = function()
+					return E.global.mui.playerAliases.enable
+				end,
+				set = function(_, value)
+					E.global.mui.playerAliases.enable = value
+					MI:PlayerAliases()
+					MI:RefreshPlayerAliasTags()
+				end,
+			}),
+			list = {
+				order = 2,
+				type = "group",
+				name = L["Aliases"],
+				guiInline = true,
+				disabled = PlayerAliasesDisabled,
+				args = {
+					add = {
+						order = 1,
+						type = "input",
+						name = L["Add Player"],
+						desc = L["Name of the player, with '-Realm' for another realm."],
+						get = function()
+							return ""
+						end,
+						set = function(_, value)
+							local key = MI:GetPlayerAliasKey(strtrim(value or ""))
+							if key then
+								selectedAlias = key
+							end
+						end,
+					},
+					player = {
+						order = 2,
+						type = "select",
+						name = L["Player"],
+						values = function()
+							local values = {}
+							for key, alias in pairs(E.global.mui.playerAliases.list) do
+								values[key] = format("%s (%s)", key, alias)
+							end
+							if selectedAlias and not values[selectedAlias] then
+								values[selectedAlias] = selectedAlias
+							end
+							return values
+						end,
+						get = function()
+							return selectedAlias
+						end,
+						set = function(_, value)
+							selectedAlias = value
+						end,
+					},
+					alias = {
+						order = 3,
+						type = "input",
+						name = L["Alias"],
+						desc = L["Leave it empty to remove the alias."],
+						disabled = function()
+							return PlayerAliasesDisabled() or not selectedAlias
+						end,
+						get = function()
+							return selectedAlias and E.global.mui.playerAliases.list[selectedAlias] or ""
+						end,
+						set = function(_, value)
+							MI:SetPlayerAlias(selectedAlias, value)
+						end,
+					},
+					delete = {
+						order = 4,
+						type = "execute",
+						name = L["Delete"],
+						disabled = function()
+							return PlayerAliasesDisabled()
+								or not (selectedAlias and E.global.mui.playerAliases.list[selectedAlias])
+						end,
+						func = function()
+							MI:SetPlayerAlias(selectedAlias, nil)
+							selectedAlias = nil
+						end,
+					},
+				},
+			},
 		},
 	}
 

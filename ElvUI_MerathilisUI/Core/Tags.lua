@@ -96,3 +96,30 @@ E:AddTagInfo(
 	MER.Title,
 	"Displays the full name with surname (WoW Forever) in a class or reaction color gradient"
 )
+
+-- Player Aliases (Modules/Misc/PlayerAliases.lua): the alias set from the unit menu, else the name.
+-- Changing an alias refreshes these tags, see MER_Misc:RefreshPlayerAliasTags.
+local misc
+local function UnitAlias(unit)
+	misc = misc or MER:GetModule("MER_Misc", true)
+	return misc and misc.GetUnitAlias and misc:GetUnitAlias(unit)
+end
+
+E:AddTag("name:MER:alias", NAME_EVENTS, function(unit)
+	return UnitAlias(unit) or UnitName(unit)
+end)
+E:AddTagInfo("name:MER:alias", MER.Title, "Displays the player alias set from the unit menu, else the name")
+
+E:AddTag("name:MER:alias:gradient", NAME_EVENTS, function(unit)
+	local name = UnitAlias(unit) or UnitName(unit)
+	if not name then
+		return
+	end
+
+	return GradientName(unit, name)
+end)
+E:AddTagInfo(
+	"name:MER:alias:gradient",
+	MER.Title,
+	"Displays the player alias set from the unit menu, else the name, in a class or reaction color gradient"
+)

@@ -110,6 +110,11 @@ G.hearthstones = {
 	chars = {}, -- [GUID] = { name, realm, class, bind, readyAt }
 }
 
+G.playerAliases = {
+	enable = false,
+	list = {}, -- ["Name-Realm"] = alias, realm without spaces and dashes
+}
+
 G.chat = {
 	communityHidden = {}, -- [clubId] = true: left out of the chat sidebar's Communities count
 }

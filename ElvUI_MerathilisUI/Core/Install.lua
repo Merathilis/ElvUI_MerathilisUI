@@ -2274,6 +2274,7 @@ function MER:DeveloperSettings()
 	E.db["mui"]["misc"]["dialogKeys"]["enable"] = true
 	E.db["mui"]["misc"]["fishing"]["enable"] = true
 	E.db["mui"]["misc"]["lootConfirm"]["enable"] = true
+	E.db["mui"]["misc"]["errorFilter"]["enable"] = true
 	E.db["mui"]["tooltip"]["buffs"]["enable"] = true
 	E.db["mui"]["tooltip"]["pinnedLinks"]["enable"] = true
 	E.db["mui"]["nameplates"]["targetEmphasis"]["enable"] = true
@@ -2313,6 +2314,7 @@ function MER:DeveloperSettings()
 	E.global["mui"]["actionBarLayouts"]["enable"] = true
 	E.global["mui"]["auctionFavorites"]["presets"]["enable"] = true
 	E.global["mui"]["hearthstones"]["enable"] = true
+	E.global["mui"]["playerAliases"]["enable"] = true
 
 	-- Unitframe Tags
 	E.db["unitframe"]["units"]["raid1"]["customTexts"]["Elv"] = {
