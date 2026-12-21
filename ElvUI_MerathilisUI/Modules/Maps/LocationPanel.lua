@@ -9,7 +9,6 @@ local CreateFrame = CreateFrame
 local GetMinimapZoneText = GetMinimapZoneText
 local GetSubZoneText = GetSubZoneText
 local GetZoneText = GetZoneText
-local HideUIPanel = HideUIPanel
 local InCombatLockdown = InCombatLockdown
 local PlaySound = PlaySound
 local C_Map = C_Map
@@ -230,9 +229,41 @@ function module:LinkLocation()
 	PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_CHAT_SHARE)
 end
 
--- Goes through the C API instead of ToggleWorldMap(), so the map is not opened
--- from addon code. Closing is only safe out of combat, Escape or M still work.
-local function Panel_OnMouseUp(_, button)
+-- Opening goes through the C API instead of ToggleWorldMap(): Blizzard opens the
+-- map from its own WORLD_MAP_OPEN handler, so the map is not shown from addon code.
+-- Closing must not come from addon code either. HideUIPanel() from here ran the
+-- map's OnHide tainted, the released map pins kept that taint and Blizzard's quest
+-- hub tooltips (QuestOfferDataProvider) then failed on secret numbers. The panel's
+-- click button closes the map with a secure click on the map's own close button
+-- instead (see CreateClickButton).
+local function GetMapCloseButton()
+	local worldMap = _G.WorldMapFrame
+	local border = worldMap and worldMap.BorderFrame
+	return border and border.CloseButton
+end
+
+-- Points the secure left click at the map's close button. Attributes can't change
+-- in combat, so this runs at creation and again on clicks until the map exists.
+local function SetCloseTarget(button)
+	if button:GetAttribute("clickbutton1") or InCombatLockdown() then
+		return
+	end
+
+	local closeButton = GetMapCloseButton()
+	if closeButton then
+		button:SetAttribute("type1", "click")
+		button:SetAttribute("clickbutton1", closeButton)
+	end
+end
+
+local function ClickButton_PreClick(self)
+	SetCloseTarget(self)
+
+	local worldMap = _G.WorldMapFrame
+	self.mapWasShown = worldMap and worldMap:IsShown()
+end
+
+local function ClickButton_PostClick(self, button)
 	if button == "RightButton" then
 		module:LinkLocation()
 		return
@@ -240,12 +271,8 @@ local function Panel_OnMouseUp(_, button)
 		return
 	end
 
-	local worldMap = _G.WorldMapFrame
-	if worldMap and worldMap:IsShown() then
-		if not InCombatLockdown() then
-			HideUIPanel(worldMap)
-		end
-	elseif C_Map.OpenWorldMap then
+	-- Shown: the secure click on the close button has already hidden the map
+	if not self.mapWasShown and C_Map.OpenWorldMap then
 		C_Map.OpenWorldMap(C_Map.GetBestMapForUnit("player"))
 	end
 end
@@ -302,6 +329,30 @@ function module:UpdateCoordsStyle()
 	self:UpdateCoords(true)
 end
 
+-- A secure action button over the panel: its left click is a secure click on the
+-- world map's close button, so closing the map runs untainted (in combat too).
+-- When the map is hidden that click does nothing and PostClick opens the map.
+-- It is a child of the panel, not of the Minimap, so minimap button collectors
+-- leave it alone.
+function module:CreateClickButton(panel)
+	local button = CreateFrame("Button", nil, panel, "SecureActionButtonTemplate")
+	button:SetAllPoints()
+	button:RegisterForClicks("AnyUp")
+
+	SetCloseTarget(button)
+
+	button:SetScript("PreClick", ClickButton_PreClick)
+	button:SetScript("PostClick", ClickButton_PostClick)
+	button:SetScript("OnEnter", function()
+		self:ShowTooltip()
+	end)
+	button:SetScript("OnLeave", function()
+		_G.GameTooltip:Hide()
+	end)
+
+	panel.clickButton = button
+end
+
 function module:CreatePanel()
 	-- A plain Frame on purpose: minimap button collectors (WindTools' Minimap Buttons)
 	-- grab every Button parented to the Minimap and shrink it into their bar.
@@ -328,13 +379,7 @@ function module:CreatePanel()
 	coordY:SetWordWrap(false)
 	panel.coordY = coordY
 
-	panel:SetScript("OnMouseUp", Panel_OnMouseUp)
-	panel:SetScript("OnEnter", function()
-		self:ShowTooltip()
-	end)
-	panel:SetScript("OnLeave", function()
-		_G.GameTooltip:Hide()
-	end)
+	self:CreateClickButton(panel)
 
 	panel:SetScript("OnEvent", function()
 		self:UpdateText()
@@ -345,6 +390,12 @@ end
 
 function module:SettingsUpdate()
 	if not self.Initialized or not self.active then
+		return
+	end
+
+	-- The panel holds a secure button, so it can't be moved or resized in combat
+	if InCombatLockdown() then
+		F.Event.ContinueOutOfCombat(F.Event.GenerateClosure(self.SettingsUpdate, self))
 		return
 	end
 
@@ -394,11 +445,12 @@ function module:Enable()
 end
 
 function module:DatabaseUpdate()
-	self:Disable()
-
-	self.db = E.db.mui.locationPanel
-
+	-- The panel holds a secure button, so it can't be hidden or shown in combat
 	F.Event.ContinueOutOfCombat(function()
+		self:Disable()
+
+		self.db = E.db.mui.locationPanel
+
 		if self.db and self.db.enable and E.private.general.minimap.enable then
 			self:Enable()
 		end
