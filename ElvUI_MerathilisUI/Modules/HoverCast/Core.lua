@@ -1033,6 +1033,13 @@ local function HasSelfFallback(b)
 	return CanSelfCast(b)
 end
 
+-- The macro builders' test. Off for one rebuild in BuildMacroText when Smart
+-- Rez and the self fallback do not fit the macro cap together.
+local selfFallbackOff = false
+local function WantSelfFallback(b)
+	return not selfFallbackOff and HasSelfFallback(b)
+end
+
 -- Appended after a binding's mouseover lines: /stopmacro ends the press when one
 -- of those lines had a unit to take it, so only one cast ever goes out
 local function SelfFallbackText(spellBinding, stopConds, oocOnly, guard)
@@ -1108,7 +1115,7 @@ local function BuildReactionMacroText(binding, guard)
 	if #lines == 0 then
 		return nil
 	end
-	if HasSelfFallback(binding) then
+	if WantSelfFallback(binding) then
 		lines[#lines + 1] =
 			SelfFallbackText(binding.friendlyAction, "[@mouseover,help][@mouseover,harm]", binding.oocOnly, guard)
 	end
@@ -1227,7 +1234,7 @@ local function BuildBaseMacroText(binding)
 				if #lines == 0 then
 					return nil
 				end
-				if HasSelfFallback(binding) then
+				if WantSelfFallback(binding) then
 					lines[#lines + 1] =
 						SelfFallbackText(binding, "[@mouseover,help][@mouseover,harm]", binding.oocOnly, guard)
 				end
@@ -1256,7 +1263,7 @@ local function BuildBaseMacroText(binding)
 			return nil
 		end
 		local line = SpellCastLine(binding, "[" .. tconcat(conds, ",") .. guard .. "]")
-		if line and HasSelfFallback(binding) then
+		if line and WantSelfFallback(binding) then
 			local fallback = SelfFallbackText(binding, "[@mouseover,help]", binding.oocOnly, guard)
 			if fallback then
 				line = line .. "\n" .. fallback
@@ -1416,8 +1423,8 @@ end
 -- Wraps base macrotext with Smart Rez: when binding.smartRez is set, dynamic-rez
 -- /cast lines are prepended (they fail their [dead] condition on a living unit,
 -- so the macro falls through to the normal action). Every result fits the
--- macro cap: the clears go first, then Smart Rez itself, never the binding's
--- own action.
+-- macro cap: the clears go first, then the Self Cast Without Target fallback,
+-- then Smart Rez itself, never the binding's own action.
 local function BuildMacroText(binding)
 	local hover = binding.hovercast and true or false
 	local plain = BuildBaseMacroText(binding)
@@ -1459,9 +1466,28 @@ local function BuildMacroText(binding)
 	-- The richest form that fits: clears on every line, then on the action
 	-- only, then none
 	local rezText = tconcat(rez, "\n")
-	local text = FitMacro(Join(AddTargetingClears(rezText), cleared), hover)
-		or FitMacro(Join(rezText, cleared), hover)
-		or FitMacro(Join(rezText, plain), hover)
+	local function RezFit(p, c)
+		return FitMacro(Join(AddTargetingClears(rezText), c), hover)
+			or FitMacro(Join(rezText, c), hover)
+			or FitMacro(Join(rezText, p), hover)
+	end
+	local text = RezFit(plain, cleared)
+	-- Self Cast Without Target and Smart Rez over the cap together: the rez
+	-- lines stay and the self fallback goes (the press then casts nothing on
+	-- you), as Smart Rez kept its lines on this key before the option.
+	if not text and HasSelfFallback(binding) then
+		selfFallbackOff = true
+		local ok, p = pcall(BuildBaseMacroText, binding)
+		selfFallbackOff = false
+		if ok then
+			if not p and binding.type == "spell" then
+				p = SpellCastLine(binding, "[@mouseover,exists,nodead" .. guard .. "]")
+			end
+			if p then
+				text = RezFit(p, binding.type ~= "macro" and AddTargetingClears(p) or p)
+			end
+		end
+	end
 	return text or base
 end
 
@@ -2782,6 +2808,14 @@ function module:ApplyBindings()
 	-- re-registered, so it could miss an override still active from a hover.
 	header.ccClearScript = "self:ClearBindings()\nmer_hoveractive = false\nmer_iconhold = nil"
 
+	-- The teardown wiped every override, the self-cast keys included. Bind them
+	-- before the driver registers: registering resolves it at once, and its
+	-- "on" pass then hands a key that a frame binding shares back to the frame
+	-- under the cursor.
+	if hoverAlways ~= "" then
+		header:Execute(hoverAlways)
+	end
+
 	if #hoverSetLines > 0 or #kbClearLines > 0 then
 		local fbFailsafe = tconcat(kbClearLines, "\n")
 		header:SetAttribute("_onstate-mer_cc", [[
@@ -2826,10 +2860,6 @@ function module:ApplyBindings()
 		-- is moused over still delivers "on".
 		header:SetAttribute("state-mer_cc", nil)
 		RegisterStateDriver(header, "mer_cc", "[@mouseover,exists] on; off")
-	end
-	-- The teardown above wiped every override, the self-cast keys included
-	if hoverAlways ~= "" then
-		header:Execute(hoverAlways)
 	end
 
 	lastBindingCount = #bindings
