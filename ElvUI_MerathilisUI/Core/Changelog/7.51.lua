@@ -4,6 +4,7 @@ MER.Changelog[751] = {
 	RELEASE_DATE = "TBD",
 	FIXES = {
 		'[Loot Feed]: Internal Blizzard tracking currencies such as "11.0 Delves - System - Season ..." no longer show up.',
+		"[Location Panel]: Closing the world map with a click on the panel no longer taints the map, which caused 'secret number' errors on quest hub tooltips. The map can now also be closed this way in combat.",
 	},
 	NEW = {
 		"[Player Aliases]: Give players your own name for them via 'Set Alias' in their right-click menu. The new tags [name:MER:alias] and [name:MER:alias:gradient] show it on your unit frames, aliases are shared by all your characters. Idea from bdUI.",
