@@ -2276,6 +2276,8 @@ L["Unit Types"] = "유닛 유형"
 L["Enemy"] = "적군"
 L["Friendly"] = "아군"
 L["Disabling both disables this binding."] = "둘 다 끄면 이 지정이 비활성화됩니다."
+L["Self Cast Without Target"] = true
+L["When the mouse is over an enemy or no unit at all, this key casts the spell on yourself. Whatever else the key is bound to no longer fires."] = true
 L["Select a binding from either sidebar to edit its options"] = "옵션을 편집하려면 양쪽 사이드바 중 하나에서 지정을 선택하세요"
 
 -- Presets

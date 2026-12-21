@@ -954,9 +954,11 @@ end
 -- The proxy's global name is deterministic, so a macro can name it before the
 -- button exists. Built out of combat only; every caller writes secure
 -- attributes, which are out-of-combat writes themselves.
-local function RankProxyName(id)
-	local name = "MER_HoverCastRank" .. id
-	if not rankProxies[id] and not InCombatLockdown() then
+-- onSelf builds a second proxy per rank that casts on the player (the Self Cast
+-- Without Target fallback line)
+local function RankProxyName(id, onSelf)
+	local name = (onSelf and "MER_HoverCastRankSelf" or "MER_HoverCastRank") .. id
+	if not rankProxies[name] and not InCombatLockdown() then
 		local p = CreateFrame("Button", name, UIParent, "SecureActionButtonTemplate")
 		p:SetSize(1, 1)
 		p:SetAlpha(0)
@@ -967,10 +969,10 @@ local function RankProxyName(id)
 			p:SetAttribute("type" .. i, "spell")
 		end
 		p:SetAttribute("spell", id)
-		p:SetAttribute("unit", "mouseover")
+		p:SetAttribute("unit", onSelf and "player" or "mouseover")
 		-- Act on the up-click the /click delivers, whatever the cast-on-key-down setting
 		p:SetAttribute("useOnKeyDown", false)
-		rankProxies[id] = p
+		rankProxies[name] = p
 	end
 	return name
 end
@@ -978,10 +980,10 @@ end
 -- One cast line for a spell binding (harmful = its merged harmful half) under
 -- the bracketed condition string condStr: /cast by name, or /click to the
 -- rank proxy while that half is pinned to a rank. Nil when there is no spell.
-local function SpellCastLine(binding, condStr, harmful)
+local function SpellCastLine(binding, condStr, harmful, onSelf)
 	local id = PinnedRankID(binding, harmful)
 	if id then
-		return "/click " .. condStr .. " " .. RankProxyName(id)
+		return "/click " .. condStr .. " " .. RankProxyName(id, onSelf)
 	end
 	local name
 	if harmful then
@@ -993,6 +995,53 @@ local function SpellCastLine(binding, condStr, harmful)
 		return nil
 	end
 	return "/cast " .. condStr .. " " .. name
+end
+
+-- Self Cast Without Target: a helpful, non-rez HoverCast spell binding whose
+-- press casts on the player when no fitting unit is under the mouse
+local function IsSelfCastSpell(b)
+	if not (b and b.type == "spell" and IsHoverBinding(b)) or IsRezSpellBinding(b) then
+		return false
+	end
+	local id = b.spellID
+	return type(id) == "number" and C_Spell.IsSpellHelpful and C_Spell.IsSpellHelpful(id) == true or false
+end
+
+-- Friendly only: with Enemy on, the mouseover line would already take an enemy
+local function CanSelfCast(b)
+	return IsSelfCastSpell(b) and GetBindingUnitType(b) == "friendly"
+end
+
+function module:CanSelfCast(b)
+	return CanSelfCast(b)
+end
+
+local function HasSelfFallback(b)
+	if not b then
+		return false
+	end
+	if b.type == "reaction" then
+		return b.friendlyAction.selfCast and IsSelfCastSpell(b.friendlyAction) or false
+	end
+	if not b.selfCast then
+		return false
+	end
+	-- A merged friendly/harmful pair keeps the friendly half's selfCast
+	if b.harmfulSpell then
+		return IsSelfCastSpell(b)
+	end
+	return CanSelfCast(b)
+end
+
+-- Appended after a binding's mouseover lines: /stopmacro ends the press when one
+-- of those lines had a unit to take it, so only one cast ever goes out
+local function SelfFallbackText(spellBinding, stopConds, oocOnly, guard)
+	local tail = (oocOnly and ",nocombat" or "") .. guard
+	local line = SpellCastLine(spellBinding, "[@player" .. tail .. "]", false, true)
+	if not line then
+		return nil
+	end
+	return "/stopmacro " .. stopConds .. "\n" .. line
 end
 
 -- The rank a pinned WoW Forever binding casts ("Rank 2"), for display; nil for
@@ -1058,6 +1107,10 @@ local function BuildReactionMacroText(binding, guard)
 	AddAction(binding.harmfulAction, "harm")
 	if #lines == 0 then
 		return nil
+	end
+	if HasSelfFallback(binding) then
+		lines[#lines + 1] =
+			SelfFallbackText(binding.friendlyAction, "[@mouseover,help][@mouseover,harm]", binding.oocOnly, guard)
 	end
 	return tconcat(lines, "\n")
 end
@@ -1174,6 +1227,10 @@ local function BuildBaseMacroText(binding)
 				if #lines == 0 then
 					return nil
 				end
+				if HasSelfFallback(binding) then
+					lines[#lines + 1] =
+						SelfFallbackText(binding, "[@mouseover,help][@mouseover,harm]", binding.oocOnly, guard)
+				end
 				return tconcat(lines, "\n")
 			end
 		end
@@ -1198,7 +1255,14 @@ local function BuildBaseMacroText(binding)
 		if isRez and not isHC and #conds == 1 then
 			return nil
 		end
-		return SpellCastLine(binding, "[" .. tconcat(conds, ",") .. guard .. "]")
+		local line = SpellCastLine(binding, "[" .. tconcat(conds, ",") .. guard .. "]")
+		if line and HasSelfFallback(binding) then
+			local fallback = SelfFallbackText(binding, "[@mouseover,help]", binding.oocOnly, guard)
+			if fallback then
+				line = line .. "\n" .. fallback
+			end
+		end
+		return line
 	elseif binding.type == "macro" then
 		local idx = GetBindingMacroIndex(binding)
 		if not idx then
@@ -2301,6 +2365,7 @@ local function DoRegisterFrame(frame)
 			if mer_hoverframe == self then mer_hoverframe = nil end
 			control:RunFor(self, control:GetAttribute("mer_setup_onleave"))
 			if mer_hoveractive then control:RunAttribute("mer_hover_shared") end
+			control:RunAttribute("mer_hover_always")
 		]]
 		)
 	end
@@ -2648,6 +2713,7 @@ function module:ApplyBindings()
 	local hoverSetLines = {}
 	local hoverClearLines = {}
 	local hoverSharedLines = {}
+	local hoverAlwaysLines = {}
 	local gbName = globalBtn:GetName()
 
 	for hi, hb in ipairs(hoverBindings) do
@@ -2678,7 +2744,10 @@ function module:ApplyBindings()
 					hb.b.oocOnly and (aType == "togglemenu" or aType == "target")
 				)
 			end
-			globalBtn:SetAttribute("unit-" .. suffix, "mouseover")
+			-- A secure button drops the click when its unit does not exist, so a
+			-- self-cast key aims the button at the player; the macro picks the unit
+			local always = mt and HasSelfFallback(hb.b)
+			globalBtn:SetAttribute("unit-" .. suffix, always and "player" or "mouseover")
 			-- Routes the key/button to the global button for EVERY action type:
 			-- the global button is a SecureActionButton, which the unit button
 			-- menu/target gate does not touch
@@ -2688,7 +2757,12 @@ function module:ApplyBindings()
 			if frameKeys[hb.b.key] then
 				hoverSharedLines[#hoverSharedLines + 1] = hoverSetLines[#hoverSetLines]
 			end
-			hoverClearLines[#hoverClearLines + 1] = format([[self:ClearBinding(%q)]], hb.b.key)
+			-- Self-cast keys stay bound with no unit under the mouse
+			if always then
+				hoverAlwaysLines[#hoverAlwaysLines + 1] = hoverSetLines[#hoverSetLines]
+			else
+				hoverClearLines[#hoverClearLines + 1] = format([[self:ClearBinding(%q)]], hb.b.key)
+			end
 		end
 	end
 
@@ -2698,6 +2772,9 @@ function module:ApplyBindings()
 	header:SetAttribute("mer_hover_set", tconcat(hoverSetLines, "\n"))
 	header:SetAttribute("mer_hover_clear", tconcat(hoverClearLines, "\n"))
 	header:SetAttribute("mer_hover_shared", tconcat(hoverSharedLines, "\n"))
+	-- Re-run after every teardown that may have cleared a self-cast key
+	local hoverAlways = tconcat(hoverAlwaysLines, "\n")
+	header:SetAttribute("mer_hover_always", hoverAlways)
 
 	-- Teardown (next rebuild): self:ClearBindings() wipes every override this
 	-- header owns in one shot (they re-establish on next hover). A per-key list
@@ -2721,6 +2798,7 @@ function module:ApplyBindings()
 					if mer_hoverframe == f then mer_hoverframe = nil end
 					self:RunFor(f, self:GetAttribute("mer_setup_onleave"))
 					if mer_hoveractive then self:RunAttribute("mer_hover_shared") end
+					self:RunAttribute("mer_hover_always")
 				end
 			end
 			if newstate == "on" then
@@ -2737,6 +2815,7 @@ function module:ApplyBindings()
 				mer_hoveractive = false
 				]] .. fbFailsafe .. [[
 
+				self:RunAttribute("mer_hover_always")
 			end
 		]])
 		-- State values are deliberately non-numeric: the driver coerces with
@@ -2747,6 +2826,10 @@ function module:ApplyBindings()
 		-- is moused over still delivers "on".
 		header:SetAttribute("state-mer_cc", nil)
 		RegisterStateDriver(header, "mer_cc", "[@mouseover,exists] on; off")
+	end
+	-- The teardown above wiped every override, the self-cast keys included
+	if hoverAlways ~= "" then
+		header:Execute(hoverAlways)
 	end
 
 	lastBindingCount = #bindings
@@ -3266,6 +3349,7 @@ function module:SetupHoverCast()
 	header:SetAttribute("mer_hover_set", "")
 	header:SetAttribute("mer_hover_clear", "")
 	header:SetAttribute("mer_hover_shared", "")
+	header:SetAttribute("mer_hover_always", "")
 
 	HookElvUIClickRegistration()
 

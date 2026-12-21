@@ -1840,6 +1840,8 @@ L["Unit Types"] = "Einheitentypen"
 L["Enemy"] = "Gegner"
 L["Friendly"] = "Freundlich"
 L["Disabling both disables this binding."] = "Sind beide aus, ist diese Belegung deaktiviert."
+L["Self Cast Without Target"] = "Ohne Ziel auf mich wirken"
+L["When the mouse is over an enemy or no unit at all, this key casts the spell on yourself. Whatever else the key is bound to no longer fires."] = "Ist die Maus über einem Gegner oder über keiner Einheit, wirkt diese Taste den Zauber auf dich selbst. Was sonst noch auf der Taste liegt, löst nicht mehr aus."
 L["Select a binding from either sidebar to edit its options"] =
 	"Wähle links oder rechts eine Belegung aus, um ihre Optionen zu bearbeiten"
 

@@ -2042,6 +2042,8 @@ L["Unit Types"] = true
 L["Enemy"] = "Inimigo"
 L["Friendly"] = "Aliado"
 L["Disabling both disables this binding."] = true
+L["Self Cast Without Target"] = true
+L["When the mouse is over an enemy or no unit at all, this key casts the spell on yourself. Whatever else the key is bound to no longer fires."] = true
 L["Select a binding from either sidebar to edit its options"] = true
 
 -- Presets

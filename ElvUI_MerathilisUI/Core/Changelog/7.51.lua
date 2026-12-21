@@ -7,9 +7,11 @@ MER.Changelog[751] = {
 	},
 	NEW = {
 		"[Player Aliases]: Give players your own name for them via 'Set Alias' in their right-click menu. The new tags [name:MER:alias] and [name:MER:alias:gradient] show it on your unit frames, aliases are shared by all your characters. Idea from bdUI.",
+		"[HoverCast]: New 'Self Cast Without Target' option for helpful mouseover spells set to Friendly only. With no friendly unit under the mouse, the key casts the spell on yourself instead of doing nothing.",
 		"[Error Filter]: Hide chosen red error messages like 'Not enough rage', 'Spell is not ready yet' or 'Out of range', together with their voice line, optionally only in combat. Idea from bdUI.",
 	},
 	IMPROVEMENTS = {
 		"[Buff Reminder]: The Raid Buff Overview only re-counts a member when a raid buff was gained or lost, instead of on every aura change in the group.",
+		"[HoverCast]: The middle options column scrolls with the mouse wheel when a binding's options run past the bottom of the window, and keeps its position while you edit the same binding.",
 	},
 }

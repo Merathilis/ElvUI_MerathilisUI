@@ -1455,10 +1455,14 @@ function BuildPage(self)
 	---------------------------------------------------------------------------
 	--  CENTER CONTENT
 	---------------------------------------------------------------------------
+	-- Scrolls when the selected binding's rows run past the page height
 	local centerFrame = CreateFrame("Frame", nil, root)
 	centerFrame:SetSize(centerW, visibleH)
-	centerFrame:SetPoint("TOPLEFT", leftOuter, "TOPRIGHT", 0, 0)
-	centerFrame:SetFrameLevel(root:GetFrameLevel() + 1)
+	local centerScroll = CreateScroll(root, centerFrame)
+	centerScroll:SetSize(centerW, visibleH)
+	centerScroll:SetPoint("TOPLEFT", leftOuter, "TOPRIGHT", 0, 0)
+	centerScroll:SetFrameLevel(root:GetFrameLevel() + 1)
+	centerFrame:SetFrameLevel(centerScroll:GetFrameLevel() + 1)
 
 	local rowW = centerW - C_PAD * 2
 	local centerY = 0
@@ -1825,6 +1829,27 @@ function BuildPage(self)
 					centerY = centerY - 22
 				end
 			end
+
+			-- Helpful mouseover spells (Friendly only) may fall back to the player
+			if HC:CanSelfCast(selectedBinding) then
+				local row = MakeRow(centerY)
+				RowLabel(row, L["Self Cast Without Target"])
+				RowToggle(row, function()
+					return selectedBinding.selfCast == true
+				end, function(v)
+					selectedBinding.selfCast = v or nil
+					HC:ApplyBindings()
+				end)
+				row:EnableMouse(true)
+				row:SetScript("OnEnter", function(frame)
+					ShowTip(
+						frame,
+						L["When the mouse is over an enemy or no unit at all, this key casts the spell on yourself. Whatever else the key is bound to no longer fires."]
+					)
+				end)
+				row:SetScript("OnLeave", HideTip)
+				centerY = centerY - ROW_H
+			end
 		end
 	else
 		local hint = MakeFont(bodyHost, 12, 1, 1, 1, 0.25)
@@ -1833,6 +1858,20 @@ function BuildPage(self)
 		hint:SetJustifyH("CENTER")
 		hint:SetText(L["Select a binding from either sidebar to edit its options"])
 	end
+
+	-- A rebuild keeps the scroll offset while the same binding stays selected
+	centerFrame:SetHeight(max(visibleH, 16 - centerY))
+	local selKey = tostring(HC.selSide) .. ":" .. tostring(HC.selIndex)
+	local keep = self.centerScrollKeep
+	if not keep or keep.sel ~= selKey then
+		keep = { sel = selKey, offset = 0 }
+		self.centerScrollKeep = keep
+	end
+	keep.offset = min(keep.offset, max(0, centerFrame:GetHeight() - visibleH))
+	centerScroll:SetVerticalScroll(keep.offset)
+	centerScroll:SetScript("OnVerticalScroll", function(_, value)
+		keep.offset = value
+	end)
 
 	---------------------------------------------------------------------------
 	--  SPELL STRIP (right edge): class/spec spell icons, click to add
@@ -1954,7 +1993,9 @@ function BuildPage(self)
 		blocker:SetFrameLevel(centerBody:GetFrameLevel() + 100)
 		blocker:EnableMouse(true)
 		blocker:EnableMouseWheel(true)
-		blocker:SetScript("OnMouseWheel", function() end)
+		blocker:SetScript("OnMouseWheel", function(_, delta)
+			centerScroll:GetScript("OnMouseWheel")(centerScroll, delta)
+		end)
 	end
 end
 
@@ -1989,6 +2030,7 @@ local methods = {
 	["OnAcquire"] = function(self)
 		self.pageHeight = GetPageHeight()
 		self.builtWidth = nil
+		self.centerScrollKeep = nil
 		self:SetHeight(self.pageHeight)
 		self:SetFullWidth(true)
 		QueueBuild(self)
