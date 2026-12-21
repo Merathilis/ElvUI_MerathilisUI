@@ -175,7 +175,22 @@ local function CreateScroll(parent, child)
 	scroll:SetScript("OnMouseWheel", function(self, delta)
 		local s = self:GetVerticalScroll()
 		local mx = max(0, child:GetHeight() - self:GetHeight())
-		self:SetVerticalScroll(max(0, min(mx, s - delta * 30)))
+		local target = max(0, min(mx, s - delta * 30))
+		if target ~= s then
+			self:SetVerticalScroll(target)
+			return
+		end
+		-- Nothing left to scroll here: hand the wheel to the next scrolling
+		-- ancestor (the options window), which may still hide the page bottom
+		local p = self:GetParent()
+		while p do
+			local onWheel = p:IsMouseWheelEnabled() and p:GetScript("OnMouseWheel")
+			if onWheel then
+				onWheel(p, delta)
+				return
+			end
+			p = p:GetParent()
+		end
 	end)
 	return scroll
 end
