@@ -306,6 +306,18 @@ module:AddOptions(function()
 					end)
 				end,
 			},
+			farmGoals = {
+				order = 17.5,
+				type = "execute",
+				name = L["Farm Goals"],
+				func = function()
+					-- The goals (private) stay, like other content
+					E:StaticPopup_Show("MERATHILISUI_RESET_MODULE", L["Farm Goals"], nil, function()
+						ResetProfile("farmGoals")
+						MER:GetModule("MER_FarmGoals"):ProfileUpdate()
+					end)
+				end,
+			},
 			quickGrid = {
 				order = 21.5,
 				type = "execute",
@@ -456,6 +468,7 @@ module:AddOptions(function()
 		bags = icons.bags,
 		buffReminder = icons.buff_reminder,
 		cursor = icons.cursor,
+		farmGoals = icons.bags,
 		itemLevel = icons.item_level,
 		lootRoll = icons.loot_roll,
 		mail = icons.mail,

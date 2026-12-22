@@ -2097,6 +2097,24 @@ P.auras = {
 	},
 }
 
+P.farmGoals = {
+	enable = false,
+	includeBank = true, -- count the bank, reagent bank and warband bank as well
+	notify = true,
+	dropSlot = true,
+	hideInCombat = true,
+	hideInInstance = false,
+	size = 36,
+	spacing = 4,
+	direction = "RIGHT",
+	font = {
+		name = I.Fonts.Primary,
+		style = "OUTLINE",
+		countSize = 12,
+		goalSize = 9,
+	},
+}
+
 P.auraWatch = {
 	enable = false,
 	combatOnly = false,

@@ -96,6 +96,11 @@ V.quickGrid = {
 	custom = {},
 }
 
+-- Farm Goals: { type = "item" | "currency", id = number, goal = number }, in display order
+V.farmGoals = {
+	goals = {},
+}
+
 -- Group Finder: Mythic+ application counts of this character
 V.groupFinder = {
 	applications = {},
