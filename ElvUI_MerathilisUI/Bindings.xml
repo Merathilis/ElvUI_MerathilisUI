@@ -16,4 +16,7 @@
 	<Binding name="MER_SETTINGSFINDER" category="BINDING_CATEGORY_ELVUI_MERATHILISUI">
 		MER_SettingsFinder_Toggle();
 	</Binding>
+	<Binding name="MER_FRIENDSWINDOW" category="BINDING_CATEGORY_ELVUI_MERATHILISUI">
+		MER_FriendsWindow_Toggle();
+	</Binding>
 </Bindings>

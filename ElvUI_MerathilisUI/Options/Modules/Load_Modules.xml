@@ -10,6 +10,7 @@
 	<Script file='Cursor.lua'/>
 	<Script file='DataTexts.lua'/>
 	<Script file='FarmGoals.lua'/>
+	<Script file='FriendsWindow.lua'/>
 	<Script file='HoverCast.lua'/>
 	<Script file='ItemLevel.lua'/>
 	<Script file='KeybindProfiles.lua'/>

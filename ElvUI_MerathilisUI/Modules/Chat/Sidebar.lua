@@ -217,8 +217,12 @@ local BUTTONS = {
 		key = "friends",
 		label = L["Friends"],
 		counter = true,
-		onClick = function()
-			if not BlockedInCombat() then
+		onClick = function(_, mouseButton)
+			-- Our own window also opens in combat, a right-click still gets Blizzard's
+			local window = MER:GetModule("MER_FriendsWindow")
+			if mouseButton ~= "RightButton" and window:HandlesSidebar() then
+				window:Toggle()
+			elseif not BlockedInCombat() then
 				_G.ToggleFriendsFrame()
 			end
 		end,
@@ -228,6 +232,10 @@ local BUTTONS = {
 			local bnetInWoW = GetBattleNetFriendsInWoW()
 			_G.GameTooltip:AddDoubleLine(L["World of Warcraft"], bnetInWoW + characters, 1, 1, 1, 1, 1, 1)
 			_G.GameTooltip:AddDoubleLine(L["Other Games / App"], bnet - bnetInWoW, 1, 1, 1, 1, 1, 1)
+			if MER:GetModule("MER_FriendsWindow"):HandlesSidebar() then
+				ClickHint("LEFT", L["Friends Window"])
+				ClickHint("RIGHT", L["Blizzard's Friends Window"])
+			end
 		end,
 	},
 	{

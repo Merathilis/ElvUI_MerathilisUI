@@ -13,6 +13,7 @@
 	<Include file="Cursor\Load_Cursor.xml"/>
 	<Include file="DataTexts\Load_DataTexts.xml"/>
 	<Include file="FarmGoals\Load_FarmGoals.xml"/>
+	<Include file="FriendsWindow\Load_FriendsWindow.xml"/>
 	<Include file="HoverCast\Load_HoverCast.xml"/>
 	<Include file="ItemLevel\Load_ItemLevel.xml"/>
 	<Include file="KeybindProfiles\Load_KeybindProfiles.xml"/>

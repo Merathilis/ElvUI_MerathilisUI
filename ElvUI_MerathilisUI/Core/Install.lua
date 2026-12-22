@@ -2288,6 +2288,7 @@ function MER:DeveloperSettings()
 	E.db["mui"]["tracker"]["bloodlust"]["enable"] = true
 	E.db["mui"]["quickGrid"]["enable"] = true
 	E.db["mui"]["farmGoals"]["enable"] = true
+	E.db["mui"]["friendsWindow"]["enable"] = true
 	E.db["mui"]["movementAlert"]["timeSpiral"]["enable"] = true
 	E.db["mui"]["movementAlert"]["gateway"]["enable"] = true
 	E.db["mui"]["scale"]["syncInspect"]["enable"] = true

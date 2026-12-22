@@ -44,6 +44,7 @@ globals = {
 	-- Our own globals (bindings, slash commands)
 	"MER_NameHover_SetInspectBindingState",
 	"MER_SettingsFinder_Toggle",
+	"MER_FriendsWindow_Toggle",
 	"SLASH_TESTNOTIFICATION1",
 
 	-- Profiles written into other addons' saved variables

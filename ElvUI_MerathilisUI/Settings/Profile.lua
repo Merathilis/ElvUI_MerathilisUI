@@ -2115,6 +2115,25 @@ P.farmGoals = {
 	},
 }
 
+-- Groups and nicknames are in their own saved variable, MER_FriendsDB
+P.friendsWindow = {
+	enable = false,
+	sidebar = true, -- the chat sidebar's friends button opens it
+	blizzardButton = true, -- button in the title bar of Blizzard's friends window
+	classColor = true,
+	hideEmptyGroups = false,
+	filter = "ONLINE", -- ONLINE, WOW, ALL
+	sort = "STATUS", -- STATUS, NAME, LEVEL, ZONE, CLASS
+	width = 385,
+	height = 520,
+	rowHeight = 34,
+	font = {
+		name = I.Fonts.Primary,
+		style = "SHADOW",
+		size = 12,
+	},
+}
+
 P.auraWatch = {
 	enable = false,
 	combatOnly = false,

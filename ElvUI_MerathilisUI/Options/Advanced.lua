@@ -318,6 +318,18 @@ module:AddOptions(function()
 					end)
 				end,
 			},
+			friendsWindow = {
+				order = 17.6,
+				type = "execute",
+				name = L["Friends Window"],
+				func = function()
+					-- Groups and nicknames (MER_FriendsDB) stay, like other content
+					E:StaticPopup_Show("MERATHILISUI_RESET_MODULE", L["Friends Window"], nil, function()
+						ResetProfile("friendsWindow")
+						MER:GetModule("MER_FriendsWindow"):ProfileUpdate()
+					end)
+				end,
+			},
 			quickGrid = {
 				order = 21.5,
 				type = "execute",
@@ -469,6 +481,7 @@ module:AddOptions(function()
 		buffReminder = icons.buff_reminder,
 		cursor = icons.cursor,
 		farmGoals = icons.bags,
+		friendsWindow = icons.chat,
 		itemLevel = icons.item_level,
 		lootRoll = icons.loot_roll,
 		mail = icons.mail,
