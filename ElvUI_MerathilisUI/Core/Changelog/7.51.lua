@@ -10,6 +10,7 @@ MER.Changelog[751] = {
 		"[Player Aliases]: Give players your own name for them via 'Set Alias' in their right-click menu. The new tags [name:MER:alias] and [name:MER:alias:gradient] show it on your unit frames, aliases are shared by all your characters. Idea from bdUI.",
 		"[HoverCast]: New 'Self Cast Without Target' option for helpful mouseover spells set to Friendly only. With no friendly unit under the mouse, the key casts the spell on yourself instead of doing nothing. If Smart Rez and the self cast do not fit into one macro together, Smart Rez is kept.",
 		"[Error Filter]: Hide chosen red error messages like 'Not enough rage', 'Spell is not ready yet' or 'Out of range', together with their voice line, optionally only in combat. Idea from bdUI.",
+		"[Farm Goals]: A small bar for the items and currencies you are farming, each with a target amount. It shows your count and progress, the tooltip adds what this session brought and about how many more pickups you need. Drop an item on the bar or use '/muifarm [link] [amount]' to add one. Goals are saved per character. Idea from NihilistzscheUI.",
 	},
 	IMPROVEMENTS = {
 		"[Buff Reminder]: The Raid Buff Overview only re-counts a member when a raid buff was gained or lost, instead of on every aura change in the group.",
