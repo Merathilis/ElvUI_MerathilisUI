@@ -87,12 +87,20 @@ I.ProfileNames = {
 }
 
 -- AddOns with a MerathilisUI profile: addon, label, MER_Profiles method that applies it
+-- Optional: desc replaces the default tooltip in the options, isNew adds the NEW sign there
 -- Shared by the installer's AddOn page and Profiles > AddOns in the options
 I.AddOnProfiles = {
 	{ "BigWigs", "BigWigs", "ApplyBigWigsProfile" },
 	{ "Capping", "Capping", "ApplyCappingProfile" },
 	{ "Details", "Details", "ApplyDetailsProfile" },
 	{ "ls_Toasts", "ls_Toasts", "ApplyLSProfile" },
+	{
+		"HandyNotes_MapNotes",
+		"MapNotes",
+		"ApplyMapNotesProfile",
+		desc = L["Turns off MapNotes' own world map interface, so the normal world map stays. All other settings of your current MapNotes profile are kept."],
+		isNew = true,
+	},
 	{ "PermoksAccountManager", "PermoksAccountManager", "ApplyPermoksAccountManagerProfile" },
 	{ "SkironCooldownManager", "SkironCooldownManager", "ApplySkironCooldownManagerProfile" },
 	{ "TomTom", "TomTom", "ApplyTomTomProfile" },

@@ -160,7 +160,7 @@ The installer comes with three layouts - **General**, **Dark** and **Gradient**.
 <img src=".github/media/readme/header-addons.png" alt="Supported AddOns" width="100%"/>
 
 **Profiles included for**<br/>
-BigWigs · Details! · ls: Toasts · Capping · TomTom · Permoks Account Manager · Skiron Cooldown Manager · WindTools · mMediaTag · Blizzard Edit Mode layout
+BigWigs · Details! · ls: Toasts · Capping · MapNotes · TomTom · Permoks Account Manager · Skiron Cooldown Manager · WindTools · mMediaTag · Blizzard Edit Mode layout
 
 **Skins included for**<br/>
 BigWigs · Details! · BugSack · BagSync · Capping · Clique · ls: Toasts · Pawn · WIM · WowLua · Paragon Reputation · KeystoneLoot · and more

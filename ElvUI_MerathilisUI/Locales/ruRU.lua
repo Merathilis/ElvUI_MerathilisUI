@@ -3048,3 +3048,4 @@ L["Blizzard's Friends Window"] = true
 L["The status and game icons and the name colors follow the Friend List settings of WindTools."] = true
 L["Button in Blizzard's Window"] = true
 L["Adds a small button beside the close button of Blizzard's friends window that switches to this window."] = true
+L["Turns off MapNotes' own world map interface, so the normal world map stays. All other settings of your current MapNotes profile are kept."] = true
