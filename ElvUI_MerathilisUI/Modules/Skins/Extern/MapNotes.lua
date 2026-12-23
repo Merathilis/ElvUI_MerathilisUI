@@ -60,6 +60,44 @@ local function HandlePanel(frame)
 	WS:CreateShadow(border)
 end
 
+local STATE_TEXTURES = {
+	"GetNormalTexture",
+	"GetPushedTexture",
+	"GetHighlightTexture",
+	"GetCheckedTexture",
+	"GetDisabledTexture",
+	"GetDisabledCheckedTexture",
+}
+
+-- S:HandleCheckBox strips every texture of the button, but the search options of the MapNotes UI
+-- (3.8+) hang the icon of the category on their check button. Those get their icon back.
+local function HandleCheckBox(button)
+	local own = {}
+	for _, getter in next, STATE_TEXTURES do
+		local texture = button[getter] and button[getter](button)
+		if texture then
+			own[texture] = true
+		end
+	end
+
+	local icons = {}
+	for _, region in next, { button:GetRegions() } do
+		if region:IsObjectType("Texture") and not own[region] then
+			icons[region] = { atlas = region:GetAtlas(), texture = region:GetTexture() }
+		end
+	end
+
+	S:HandleCheckBox(button)
+
+	for region, icon in next, icons do
+		if icon.atlas then
+			region:SetAtlas(icon.atlas)
+		elseif icon.texture then
+			region:SetTexture(icon.texture)
+		end
+	end
+end
+
 -- Template widgets of the search bar, its options panel and its result list
 local function HandleWidgets(parent, depth)
 	depth = depth or 1
@@ -73,7 +111,7 @@ local function HandleWidgets(parent, depth)
 
 			if objectType == "CheckButton" then
 				child.__MERSkinned = true
-				S:HandleCheckBox(child)
+				HandleCheckBox(child)
 			elseif objectType == "DropdownButton" or (child.SetupMenu and child.Arrow) then
 				child.__MERSkinned = true
 				S:HandleDropDownBox(child, child:GetWidth())
@@ -89,6 +127,48 @@ local function HandleWidgets(parent, depth)
 				HandleWidgets(child, depth + 1)
 			end
 		end
+	end
+end
+
+-- MapNotes 3.8+: the logo of the search bar is a template button. It only looks like a button
+-- while the search bar sits in the toolbar of the MapNotes UI, else it is the bare logo.
+local function HandleLogoButton(searchFrame)
+	for _, child in next, { searchFrame:GetChildren() } do
+		if child:IsObjectType("Button") and child.Left and child.Middle and child.Right then
+			child.__MERSkinned = true
+			S:HandleButton(child, nil, nil, nil, true)
+			return child
+		end
+	end
+end
+
+-- MapNotes 3.8+: the bar has a new border in its own frame, which MapNotes builds with the first
+-- style update and hides while the MapNotes UI is on (the bar is a part of its toolbar then)
+local function UpdateSearchStyle(searchFrame, border, logoButton)
+	local mapNotesBorder = searchFrame.legacySearchBorder
+	if not mapNotesBorder then
+		return
+	end
+
+	if not mapNotesBorder.__MERSkinned then
+		mapNotesBorder.__MERSkinned = true
+
+		-- MapNotes only sets the alpha of the frame, never of its pieces
+		for _, region in next, { mapNotesBorder:GetRegions() } do
+			region:SetAlpha(0)
+		end
+
+		-- The background is one pixel lower than the bar at top and bottom, the border closes that gap
+		border:ClearAllPoints()
+		border:SetPoint("TOPLEFT", searchFrame, "TOPLEFT", -1, 0)
+		border:SetPoint("BOTTOMRIGHT", searchFrame, "BOTTOMRIGHT", 1, 0)
+	end
+
+	local standalone = mapNotesBorder:IsShown()
+	border:SetShown(standalone)
+
+	if logoButton and logoButton.backdrop then
+		logoButton.backdrop:SetShown(not standalone)
 	end
 end
 
@@ -133,6 +213,13 @@ local function HandleSearch()
 			border:SetAlpha(alpha)
 		end)
 	end
+
+	-- Every style update of MapNotes clears the backdrop of the bar right after it has switched the border
+	local logoButton = HandleLogoButton(searchFrame)
+	UpdateSearchStyle(searchFrame, border, logoButton)
+	hooksecurefunc(searchFrame, "SetBackdrop", function(frame)
+		UpdateSearchStyle(frame, border, logoButton)
+	end)
 
 	HandleWidgets(searchFrame)
 
