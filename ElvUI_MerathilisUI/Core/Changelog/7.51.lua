@@ -5,8 +5,10 @@ MER.Changelog[751] = {
 	FIXES = {
 		'[Loot Feed]: Internal Blizzard tracking currencies such as "11.0 Delves - System - Season ..." no longer show up.',
 		"[Location Panel]: Closing the world map with a click on the panel no longer taints the map, which caused 'secret number' errors on quest hub tooltips. The map can now also be closed this way in combat.",
+		"[Skins]: The MapNotes skin fits the reworked search bar of MapNotes 3.8 again: no more double border, no box around the MapNotes logo and the icons of the new search options stay visible.",
 	},
 	NEW = {
+		"[Profiles]: New MapNotes profile in the installer and under Profiles > AddOns. It turns off the new world map interface of MapNotes, your other MapNotes settings are kept.",
 		"[Player Aliases]: Give players your own name for them via 'Set Alias' in their right-click menu. The new tags [name:MER:alias] and [name:MER:alias:gradient] show it on your unit frames, aliases are shared by all your characters. Idea from bdUI.",
 		"[HoverCast]: New 'Self Cast Without Target' option for helpful mouseover spells set to Friendly only. With no friendly unit under the mouse, the key casts the spell on yourself instead of doing nothing. If Smart Rez and the self cast do not fit into one macro together, Smart Rez is kept.",
 		"[Error Filter]: Hide chosen red error messages like 'Not enough rage', 'Spell is not ready yet' or 'Out of range', together with their voice line, optionally only in combat. Idea from bdUI.",
