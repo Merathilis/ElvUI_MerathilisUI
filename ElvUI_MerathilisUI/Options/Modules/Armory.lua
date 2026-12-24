@@ -1075,6 +1075,18 @@ module:AddOptions(function()
 						desc = L["A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance."],
 						hidden = not E.Retail,
 					},
+					transmogIndicatorSize = {
+						order = 2.76,
+						type = "range",
+						name = L["Transmog Indicator Size"],
+						min = 8,
+						max = 24,
+						step = 1,
+						disabled = function()
+							return not (E.db.mui.armory.enable and E.db.mui.armory.pageInfo.transmogIndicator)
+						end,
+						hidden = not E.Retail,
+					},
 					itemStatsText = {
 						order = 2.8,
 						type = "toggle",

@@ -29,7 +29,6 @@ local INVSLOT_SHOULDER = 3
 -- Neck, rings and trinkets have no look
 local NO_APPEARANCE_SLOTS = { [2] = true, [11] = true, [12] = true, [13] = true, [14] = true }
 
-local CORNER_SIZE = 12
 -- Lifts the corner above the borders and texts of the slot
 local CORNER_LEVEL = 3
 
@@ -140,7 +139,6 @@ function module:SetTransmogCorner(slot, sourceID, isRight)
 
 	if sourceID and not corner then
 		corner = CreateFrame("Button", nil, slot)
-		corner:SetSize(CORNER_SIZE, CORNER_SIZE)
 		corner:SetFrameLevel(slot:GetFrameLevel() + CORNER_LEVEL)
 		corner:SetScript("OnEnter", OnCornerEnter)
 		corner:SetScript("OnLeave", OnCornerLeave)
@@ -161,6 +159,8 @@ function module:SetTransmogCorner(slot, sourceID, isRight)
 	end
 
 	if corner then
+		local size = self.db.pageInfo.transmogIndicatorSize
+		corner:SetSize(size, size)
 		corner.sourceID = sourceID
 		corner:SetShown(sourceID ~= nil)
 	end

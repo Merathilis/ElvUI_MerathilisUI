@@ -3047,3 +3047,4 @@ L["Glow Alpha"] = true
 L["Item Name Font"] = true
 L["Transmog Indicator"] = true
 L["A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance."] = true
+L["Transmog Indicator Size"] = true

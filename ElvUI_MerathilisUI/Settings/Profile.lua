@@ -727,6 +727,7 @@ P.armory = {
 		upgradeTrackColor = true,
 		upgradeTrackText = true,
 		transmogIndicator = true, -- Retail only
+		transmogIndicatorSize = 12,
 
 		enchantTextEnabled = true,
 		abbreviateEnchantText = true,
