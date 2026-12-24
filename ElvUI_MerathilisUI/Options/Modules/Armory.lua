@@ -20,6 +20,12 @@ module:AddOptions(function()
 		F.Event.TriggerEvent("Armory.SettingsUpdate")
 	end
 
+	-- For the options the wide layout replaces with its own
+	local function IsWideOrOff()
+		local db = E.db.mui.armory
+		return not db.enable or (E.Retail and db.wideLayout.enable)
+	end
+
 	options.armory = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Armory"], "armory"),
@@ -115,6 +121,92 @@ module:AddOptions(function()
 								disabled = function()
 									return not E.db.mui.armory.background.enable
 								end,
+							},
+						},
+					},
+					wideLayoutGroup = {
+						order = 1.5,
+						type = "group",
+						name = L["Wide Layout"],
+						hidden = not E.Retail,
+						get = function(info)
+							return E.db.mui.armory.wideLayout[info[#info]]
+						end,
+						set = function(info, value)
+							E.db.mui.armory.wideLayout[info[#info]] = value
+							Refresh()
+						end,
+						disabled = function(info)
+							local db = E.db.mui.armory
+							return not db.enable or (info[#info] ~= "enable" and not db.wideLayout.enable)
+						end,
+						args = {
+							enable = {
+								order = 1,
+								type = "toggle",
+								name = F.NewFeatureText(L["Enable"]),
+								desc = L["A wider character page: the item names in quality color beside the slots, below them item level, sockets and enchant, over a glow that fades out towards your character."],
+							},
+							dividers = {
+								order = 2,
+								type = "toggle",
+								name = F.NewFeatureText(L["Divider Lines"]),
+								desc = L["Thin lines below the header and beside the stats."],
+							},
+							extraWidth = {
+								order = 3,
+								type = "range",
+								name = L["Extra Width"],
+								desc = L["How much wider the item page gets. The lines and texts beside the slots grow with it."],
+								min = 120,
+								max = 400,
+								step = 10,
+							},
+							glowAlpha = {
+								order = 4,
+								type = "range",
+								name = L["Glow Alpha"],
+								min = 0,
+								max = 1,
+								step = 0.01,
+								isPercent = true,
+							},
+							nameFont = {
+								order = 5,
+								type = "group",
+								inline = true,
+								name = L["Item Name Font"],
+								get = function(info)
+									return E.db.mui.armory.wideLayout.nameFont[info[#info]]
+								end,
+								set = function(info, value)
+									E.db.mui.armory.wideLayout.nameFont[info[#info]] = value
+									Refresh()
+								end,
+								args = {
+									name = {
+										order = 1,
+										type = "select",
+										dialogControl = "LSM30_Font",
+										name = L["Font"],
+										values = LSM:HashTable("font"),
+									},
+									style = {
+										order = 2,
+										type = "select",
+										name = L["Outline"],
+										values = MER.Values.FontFlags,
+										sortByValue = true,
+									},
+									size = {
+										order = 3,
+										name = L["Size"],
+										type = "range",
+										min = 5,
+										max = 20,
+										step = 1,
+									},
+								},
 							},
 						},
 					},
@@ -864,6 +956,7 @@ module:AddOptions(function()
 						type = "toggle",
 						name = L["Move Sockets"],
 						desc = L["Crops and moves sockets above enchant text."],
+						disabled = IsWideOrOff,
 						set = function(_, value)
 							E.db.mui.armory.pageInfo.moveSockets = value
 							-- Moved sockets only go back with a reload
@@ -975,6 +1068,13 @@ module:AddOptions(function()
 						name = L["Upgrade Track"],
 						desc = L["Shows the first letter of the upgrade track in the corner of the item icon, e.g. H for Hero, in the color of the track."],
 					},
+					transmogIndicator = {
+						order = 2.75,
+						type = "toggle",
+						name = F.NewFeatureText(L["Transmog Indicator"]),
+						desc = L["A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance."],
+						hidden = not E.Retail,
+					},
 					itemStatsText = {
 						order = 2.8,
 						type = "toggle",
@@ -1059,6 +1159,7 @@ module:AddOptions(function()
 					itemQualityGradientWidth = {
 						order = 2,
 						type = "range",
+						disabled = IsWideOrOff,
 						name = L["Width"],
 						min = 10,
 						max = 120,
@@ -1067,6 +1168,7 @@ module:AddOptions(function()
 					itemQualityGradientHeight = {
 						order = 3,
 						type = "range",
+						disabled = IsWideOrOff,
 						name = L["Height"],
 						min = 1,
 						max = 40,
@@ -1075,6 +1177,7 @@ module:AddOptions(function()
 					itemQualityGradientStartAlpha = {
 						order = 4,
 						type = "range",
+						disabled = IsWideOrOff,
 						name = L["Start Alpha"],
 						min = 0,
 						max = 1,
@@ -1084,6 +1187,7 @@ module:AddOptions(function()
 					itemQualityGradientEndAlpha = {
 						order = 5,
 						type = "range",
+						disabled = IsWideOrOff,
 						name = L["End Alpha"],
 						min = 0,
 						max = 1,
@@ -1671,6 +1775,7 @@ module:AddOptions(function()
 	-- Font settings in a popup behind a button with a summary
 	local armoryArgs = options.armory.args
 	for _, entry in ipairs({
+		{ armoryArgs.general.args.wideLayoutGroup.args, "nameFont", "wideLayout", "nameFont" },
 		{ armoryArgs.itemLevelGroup.args, "itemLevelFont", "stats", "itemLevelFont" },
 		{ armoryArgs.enchantGroup.args, "enchantFont", "pageInfo", "enchantFont" },
 		{ armoryArgs.slotItemLevelGroup.args, "iLvLFont", "pageInfo", "iLvLFont" },

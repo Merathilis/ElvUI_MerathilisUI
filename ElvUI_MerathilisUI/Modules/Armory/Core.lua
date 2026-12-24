@@ -1089,13 +1089,16 @@ function module:UpdatePageStrings(_, slotId, _, slotItem, slotInfo, which)
 	-- Enchant/Socket Text Handling
 	slotItem.enchantText:SetText(self:GetSlotEnchantText(slotOptions, slotInfo))
 
-	-- Hide Gradient (no item color to show it for)
-	if slotItem.MERGradient and not (slotInfo.itemLevelColors and next(slotInfo.itemLevelColors)) then
+	local hasColor = slotInfo.itemLevelColors and next(slotInfo.itemLevelColors)
+	local isWide = self:IsWideLayout()
+
+	-- Hide Gradient (no item color to show it for, the wide layout brings its own)
+	if slotItem.MERGradient and (isWide or not hasColor) then
 		slotItem.MERGradient:Hide()
 	end
 
 	-- If we got an item color, show gradient and set color
-	if slotInfo.itemLevelColors and next(slotInfo.itemLevelColors) then
+	if hasColor and not isWide then
 		local r, g, b = unpack(slotInfo.itemLevelColors)
 		local gradientWidth = self.db.pageInfo.itemQualityGradientWidth
 		local gradientHeight = self.db.pageInfo.itemQualityGradientHeight
@@ -1235,6 +1238,19 @@ function module:UpdatePageStrings(_, slotId, _, slotItem, slotInfo, which)
 			end
 		end
 	end
+
+	-- Last, it lines up the texts and sockets that are left
+	if isWide then
+		self:UpdateWideSlot(slotItem, slotOptions, slotId, hasColor and slotInfo.itemLevelColors)
+	end
+end
+
+---After ElvUI went through all slots of the character frame
+function module:OnPageInfoUpdated(_, _, which)
+	if which == "Character" then
+		self:UpdateWidePlainSlots()
+		self:UpdateTransmogIndicators()
+	end
 end
 
 function module:UpdatePageInfo(_, _, which)
@@ -1246,8 +1262,13 @@ function module:UpdatePageInfo(_, _, which)
 		if not module.noInfoSlots[options.id] then
 			local slotFrame = _G["Character" .. slot]
 
-			-- Forever's middle weapon slot (BOTTOM) has no side to move them to, ElvUI's spot stays
-			if module.db.pageInfo.moveSockets and options.direction ~= module.enumDirection.BOTTOM then
+			-- Forever's middle weapon slot (BOTTOM) has no side to move them to, ElvUI's spot stays.
+			-- The wide layout has its own spot for them
+			if
+				module.db.pageInfo.moveSockets
+				and options.direction ~= module.enumDirection.BOTTOM
+				and not module:IsWideLayout()
+			then
 				local slotWidth, slotHeight = slotFrame:GetWidth(), slotFrame:GetHeight()
 
 				for i = 1, 3 do
@@ -2057,7 +2078,8 @@ function module:UpdateStage()
 		local width, height = scene:GetSize()
 		spotlight:ClearAllPoints()
 		spotlight:SetPoint("CENTER", scene, "CENTER", 0, -height * 0.05)
-		spotlight:SetSize(width * 1.4, height * 1.1)
+		-- The wide layout's scene is wider than the glow should be
+		spotlight:SetSize(min(width * 1.4, height), height * 1.1)
 
 		local classColor = E:ClassColor(E.myclass, true)
 		spotlight:SetVertexColor(classColor.r, classColor.g, classColor.b, db.spotlightAlpha)
@@ -2185,6 +2207,7 @@ function module:UpdateCharacterArmory()
 	self._titleFontDirty = true
 
 	module:KillBlizzard()
+	module:UpdateWideLayout()
 	module:UpdateBackground()
 	module:UpdateStage()
 	module:UpdateLines()
@@ -2533,6 +2556,15 @@ function module:ElvOptionsCheck()
 	end
 end
 
+-- Fire when the look of the equipped items changes, WoW Forever has no transmog
+local TRANSMOG_EVENTS = E.Retail
+		and {
+			TRANSMOGRIFY_SUCCESS = true,
+			TRANSMOGRIFY_ITEM_UPDATE = true,
+			TRANSMOG_DISPLAYED_OUTFIT_CHANGED = true,
+		}
+	or {}
+
 function module:HandleEvent(event, unit)
 	if not module.frame:IsShown() then
 		return
@@ -2548,6 +2580,8 @@ function module:HandleEvent(event, unit)
 		self:UpdateItemLevel()
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		self:UpdateCharacterStats()
+	elseif TRANSMOG_EVENTS[event] then
+		self:UpdateTransmogIndicators()
 	end
 end
 
@@ -2571,6 +2605,8 @@ function module:Disable()
 	self:ClearStatSlotHighlight()
 	self:ResetFlyouts()
 	self:HideStage()
+	self:RestoreWideLayout()
+	self:HideTransmogIndicators()
 
 	self:SetShownEventsRegistered(false)
 end
@@ -2602,6 +2638,13 @@ function module:Enable()
 	self:SecureHook(M, "CreateSlotStrings", F.Event.GenerateClosure(self.UpdatePageInfo, self))
 	self:SecureHook(M, "ToggleItemLevelInfo", F.Event.GenerateClosure(self.ElvOptionsCheck, self))
 	self:SecureHook(_G, "PaperDollFrame_UpdateStats", "OnPaperDollUpdateStats")
+
+	-- Transmog corners, the wide layout's shirt and tabard, and its frame size after
+	-- Blizzard's own (Retail only)
+	if E.Retail then
+		self:SecureHook(M, "UpdatePageInfo", "OnPageInfoUpdated")
+		self:SecureHook(self.frame, "UpdateSize", "ApplyWideFrameSize")
+	end
 
 	-- Hook Blizzard OnShow, the events are registered while the frame is open
 	self:SecureHookScript(self.frame, "OnShow", "OnArmoryShow")
@@ -2635,6 +2678,9 @@ local SHOWN_EVENTS = {
 	"PLAYER_TALENT_UPDATE",
 	"PLAYER_REGEN_ENABLED",
 }
+for event in pairs(TRANSMOG_EVENTS) do
+	SHOWN_EVENTS[#SHOWN_EVENTS + 1] = event
+end
 
 function module:SetShownEventsRegistered(registered)
 	for _, event in ipairs(SHOWN_EVENTS) do
@@ -2649,6 +2695,8 @@ end
 function module:OnArmoryShow()
 	self:SetShownEventsRegistered(true)
 	self:OpenCharacterArmory()
+	-- Once more when the character model has loaded, it knows the worn appearances
+	E:Delay(0.5, self.UpdateTransmogIndicators, self)
 end
 
 function module:OnArmoryHide()

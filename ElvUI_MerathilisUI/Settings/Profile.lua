@@ -507,6 +507,18 @@ P.armory = {
 		class = true,
 		hideControls = true,
 	},
+	-- Wide item page with the item names beside the slots (WideLayout.lua), Retail only
+	wideLayout = {
+		enable = true,
+		extraWidth = 240,
+		glowAlpha = 0.55,
+		dividers = true,
+		nameFont = {
+			name = I.Fonts.Primary,
+			size = 11,
+			style = "SHADOWOUTLINE",
+		},
+	},
 	model = {
 		spotlight = true,
 		spotlightAlpha = 0.3,
@@ -714,6 +726,7 @@ P.armory = {
 		upgradeBarEnabled = true,
 		upgradeTrackColor = true,
 		upgradeTrackText = true,
+		transmogIndicator = true, -- Retail only
 
 		enchantTextEnabled = true,
 		abbreviateEnchantText = true,

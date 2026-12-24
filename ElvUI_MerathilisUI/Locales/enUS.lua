@@ -3036,3 +3036,13 @@ L["The status and game icons and the name colors follow the Friend List settings
 L["Button in Blizzard's Window"] = true
 L["Adds a small button beside the close button of Blizzard's friends window that switches to this window."] = true
 L["Turns off MapNotes' own world map interface, so the normal world map stays. All other settings of your current MapNotes profile are kept."] = true
+L["Wide Layout"] = true
+L["A wider character page: the item names in quality color beside the slots, below them item level, sockets and enchant, over a glow that fades out towards your character."] = true
+L["Divider Lines"] = true
+L["Thin lines below the header and beside the stats."] = true
+L["Extra Width"] = true
+L["How much wider the item page gets. The lines and texts beside the slots grow with it."] = true
+L["Glow Alpha"] = true
+L["Item Name Font"] = true
+L["Transmog Indicator"] = true
+L["A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance."] = true

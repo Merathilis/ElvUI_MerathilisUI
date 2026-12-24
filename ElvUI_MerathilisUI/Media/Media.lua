@@ -130,6 +130,8 @@ F.AddMedia("texture", "pepeSmall")
 F.AddMedia("texture", "PepoBedge")
 F.AddMedia("texture", "AFKVignette")
 F.AddMedia("texture", "ArmorySpotlight")
+F.AddMedia("texture", "ArmorySlotGlow")
+F.AddMedia("texture", "ArmoryTransmogCorner")
 
 -- Role Icons
 F.AddMedia("role", "SunUITank")

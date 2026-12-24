@@ -72,6 +72,14 @@ local function GetArmory()
 	return armory
 end
 
+-- ElvUI's spots for the left column (M:GetInspectPoints)
+local function PlaceSlotTexts(slot)
+	slot.iLvlText:ClearAllPoints()
+	slot.iLvlText:SetPoint("BOTTOM", slot, "BOTTOM", 40, 3)
+	slot.enchantText:ClearAllPoints()
+	slot.enchantText:SetPoint("BOTTOMLEFT", slot, "BOTTOMLEFT", 45, 18)
+end
+
 local function CreateSlot(parent)
 	local slot = CreateFrame("Frame", nil, parent, "BackdropTemplate")
 	slot:SetTemplate()
@@ -82,14 +90,12 @@ local function CreateSlot(parent)
 	slot.icon:SetInside()
 	slot.icon:SetTexCoord(unpack(E.TexCoords))
 
-	-- ElvUI's spots for the left column (M:GetInspectPoints)
 	slot.iLvlText = slot:CreateFontString(nil, "OVERLAY")
 	slot.iLvlText:FontTemplate()
-	slot.iLvlText:SetPoint("BOTTOM", slot, "BOTTOM", 40, 3)
 
 	slot.enchantText = slot:CreateFontString(nil, "OVERLAY")
 	slot.enchantText:FontTemplate()
-	slot.enchantText:SetPoint("BOTTOMLEFT", slot, "BOTTOMLEFT", 45, 18)
+	PlaceSlotTexts(slot)
 
 	-- Behind the slot, growing out of its right edge like UpdatePageStrings
 	slot.gradient = CreateFrame("Frame", nil, parent)
@@ -155,18 +161,22 @@ local function GetSlotSample(armory, slotName)
 		return
 	end
 
+	local db = armory.db.pageInfo
 	return {
 		texture = texture,
 		iLvl = info.iLvl,
 		color = { unpack(info.itemLevelColors) },
 		enchant = armory:GetSlotEnchantText(options, info),
 		upgrade = { armory:GetSlotUpgradeLevel(options.id) },
+		name = armory:GetSlotItemName(options.id),
+		transmogSource = db.transmogIndicator and armory:GetSlotTransmog(options.id) or nil,
 	}
 end
 
 local function UpdateSlots(widget)
 	local armory = GetArmory()
 	local db = armory.db.pageInfo
+	local isWide = armory:IsWideLayout()
 
 	local samples = {}
 	for _, slotName in ipairs(SAMPLE_SLOTS) do
@@ -185,7 +195,7 @@ local function UpdateSlots(widget)
 	for index, slot in ipairs(widget.slots) do
 		local sample = samples[index]
 		slot:SetShown(sample ~= nil)
-		slot.gradient:SetShown(sample ~= nil and db.itemQualityGradientEnabled)
+		slot.gradient:SetShown(sample ~= nil and db.itemQualityGradientEnabled and not isWide)
 		if sample then
 			local r, g, b = unpack(sample.color)
 			slot:ClearAllPoints()
@@ -213,6 +223,15 @@ local function UpdateSlots(widget)
 				b,
 				db.itemQualityGradientEndAlpha
 			)
+
+			if isWide then
+				armory:LayoutWideTexts(slot, true, sample.name, r, g, b)
+				armory:SetWideGlow(slot, true, r, g, b, widget.frame:GetFrameLevel() + 1)
+			else
+				armory:ResetWideSlot(slot)
+				PlaceSlotTexts(slot)
+			end
+			armory:SetTransmogCorner(slot, sample.transmogSource)
 
 			local current, maximum, trackID, trackName = unpack(sample.upgrade)
 			if db.upgradeBarEnabled then
