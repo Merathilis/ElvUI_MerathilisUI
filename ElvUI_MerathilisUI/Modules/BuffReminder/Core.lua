@@ -1894,15 +1894,16 @@ function module:Refresh()
 		return
 	end
 
-	-- UnitOnTaxi also covers a login mid-flight, marking it lets landing's
-	-- PLAYER_CONTROL_GAINED repaint either way
-	if UnitOnTaxi("player") then
-		self.onTaxi = true
+	-- UnitOnTaxi also covers a login mid-flight, marking it lets the landing repaint
+	local onTaxi = UnitOnTaxi("player")
+	if onTaxi and self.onTaxi ~= "air" then
+		self:MarkTaxi("air")
 	end
 
 	if
 		UnitInVehicle("player")
-		or self.onTaxi
+		or onTaxi
+		or self.onTaxi == "takeoff"
 		or (IsMounted() and IsFlying() and db.hideWhileMounted)
 		or UnitIsDeadOrGhost("player")
 		or IsResting()
@@ -2049,6 +2050,33 @@ function module:GROUP_ROSTER_UPDATE()
 	self:RequestRefresh()
 end
 
+-- onTaxi is "takeoff" until UnitOnTaxi reads true, then "air". The player's
+-- UNIT_FLAGS, watched only while it is set, shows when the flight is over.
+local taxiWatch
+
+function module:ClearTaxi()
+	self.onTaxi = nil
+	if taxiWatch then
+		taxiWatch:UnregisterEvent("UNIT_FLAGS")
+	end
+end
+
+function module:MarkTaxi(state)
+	self.onTaxi = state
+	if not taxiWatch then
+		taxiWatch = CreateFrame("Frame")
+		taxiWatch:SetScript("OnEvent", function()
+			if UnitOnTaxi("player") then
+				module.onTaxi = "air"
+			elseif module.onTaxi == "air" then
+				module:ClearTaxi()
+				module:RequestRefresh()
+			end
+		end)
+	end
+	taxiWatch:RegisterUnitEvent("UNIT_FLAGS", "player")
+end
+
 -- UnitOnTaxi is still false at takeoff's PLAYER_CONTROL_LOST, so a flight map
 -- click less than 5 s old marks the flight
 function module:PLAYER_CONTROL_LOST()
@@ -2057,7 +2085,7 @@ function module:PLAYER_CONTROL_LOST()
 	if not clicked or GetTime() - clicked >= 5 then
 		return
 	end
-	self.onTaxi = true
+	self:MarkTaxi("takeoff")
 	self:RequestRefresh()
 end
 
@@ -2065,14 +2093,19 @@ function module:PLAYER_CONTROL_GAINED()
 	if not self.onTaxi then
 		return
 	end
-	self.onTaxi = nil
+	-- UnitOnTaxi can still be true at landing, the watch ends the flight then
+	if UnitOnTaxi("player") then
+		self.onTaxi = "air"
+		return
+	end
+	self:ClearTaxi()
 	self:RequestRefresh()
 end
 
 function module:PLAYER_ENTERING_WORLD()
 	-- A flight ended by a loading screen may never send PLAYER_CONTROL_GAINED
 	if self.onTaxi and not UnitOnTaxi("player") then
-		self.onTaxi = nil
+		self:ClearTaxi()
 	end
 	wipe(self._dismissedUntilLoad)
 	InvalidateBagCounts()
@@ -2118,6 +2151,10 @@ function module:SetEventsRegistered(registered)
 				module.taxiClickedAt = GetTime()
 			end
 		end)
+	end
+
+	if not registered then
+		self:ClearTaxi()
 	end
 
 	for _, event in ipairs(EVENTS) do
