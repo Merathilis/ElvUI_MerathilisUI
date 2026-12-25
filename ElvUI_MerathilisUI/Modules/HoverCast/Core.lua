@@ -818,7 +818,8 @@ function module:CaptureKey(rawKey)
 	if MODIFIER_KEYS[rawKey] or rawKey == "ESCAPE" or rawKey == "UNKNOWN" then
 		return nil
 	end
-	local key = MOUSE_BUTTON_MAP[rawKey] or rawKey:upper()
+	-- Kept as the client reports it: some send umlauts in lowercase and bindings match by exact case
+	local key = MOUSE_BUTTON_MAP[rawKey] or rawKey
 	return GetModifierPrefix() .. key
 end
 
