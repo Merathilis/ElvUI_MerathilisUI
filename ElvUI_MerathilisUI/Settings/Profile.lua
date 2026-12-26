@@ -509,7 +509,7 @@ P.armory = {
 	},
 	-- Wide item page with the item names beside the slots (WideLayout.lua), Retail only
 	wideLayout = {
-		enable = true,
+		enable = false,
 		extraWidth = 240,
 		glowAlpha = 0.55,
 		dividers = true,
