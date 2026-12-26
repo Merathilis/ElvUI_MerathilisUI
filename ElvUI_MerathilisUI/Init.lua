@@ -37,6 +37,14 @@ Engine[9] = G.mui
 Engine[10] = L
 _G[addon] = Engine
 
+-- ElvUI's AceLocale keeps every language that gets registered. Only the ones that can be shown are
+-- worth the memory: the game's, the one picked in ElvUI's options (a change there asks for a
+-- reload) and enUS, which is always registered as the fallback.
+local gameLocale, pickedLocale = E:GetLocale(), E.global.general.locale
+function MER.IsLocaleUsed(locale)
+	return locale == gameLocale or locale == pickedLocale
+end
+
 local versionString = GetAddOnMetadata(addon, "Version")
 local xVersionString = GetAddOnMetadata(addon, "X-Version")
 local metaFlavor = GetAddOnMetadata(addon, "X-Flavor")
@@ -200,7 +208,7 @@ function MER:Initialize()
 	-- which is still "@project-version@" in a git checkout. Numeric only (no variant suffix)
 	-- so ElvUI's outdated check can still compare it.
 	EP:RegisterPlugin(addon, function()
-		return self:GetModule("MER_Options"):OptionsCallback()
+		return self:GetModule("MER_Options"):OnElvUIOptionsLoaded()
 	end, false, MER.Version)
 
 	self:SecureHook(E, "UpdateAll", "UpdateModules")

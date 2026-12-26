@@ -39,4 +39,4 @@ jobs:
                   sudo luarocks install luacheck
 
             - name: Run luacheck
-              run: luacheck ElvUI_MerathilisUI -q
+              run: luacheck ElvUI_MerathilisUI ElvUI_MerathilisUI_Options -q

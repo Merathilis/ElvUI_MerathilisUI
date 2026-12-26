@@ -11,6 +11,7 @@
 	<Script file="Install.lua"/>
 	<Script file="Installer.lua"/>
 	<Script file="LoginLogo.lua"/>
+	<Script file="Options.lua"/>
 	<Script file="Presets.lua"/>
 	<Include file="Presets\Load_Presets.xml"/>
 	<Script file="Staticpopup.lua"/>

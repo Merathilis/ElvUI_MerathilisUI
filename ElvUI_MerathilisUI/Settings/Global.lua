@@ -29,6 +29,7 @@ G.addonManager = {
 		ElvUI_Libraries = true,
 		ElvUI_Options = true,
 		ElvUI_MerathilisUI = true,
+		ElvUI_MerathilisUI_Options = true,
 	},
 	profiles = {}, -- [name] = { [addon] = true }
 	instanceProfiles = {}, -- [IsInInstance type] = profile name

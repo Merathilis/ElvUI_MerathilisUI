@@ -827,6 +827,11 @@ function MER:CheckCompatibility(manual)
 		return
 	end
 
+	-- The toggle cards are widgets of the options addon
+	if not MER:GetModule("MER_Options"):Load() then
+		return
+	end
+
 	if not frame then
 		CreateMainFrame()
 	end

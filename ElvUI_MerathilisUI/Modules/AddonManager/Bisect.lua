@@ -28,6 +28,7 @@ local ALWAYS_ON = {
 	ElvUI_Libraries = true,
 	ElvUI_Options = true,
 	ElvUI_MerathilisUI = true,
+	ElvUI_MerathilisUI_Options = true,
 }
 
 local function IsKept(name)

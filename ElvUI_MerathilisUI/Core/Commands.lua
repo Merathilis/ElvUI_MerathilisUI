@@ -48,6 +48,7 @@ do
 		["ElvUI_Options"] = true,
 		["ElvUI_CPU"] = true,
 		["ElvUI_MerathilisUI"] = true,
+		["ElvUI_MerathilisUI_Options"] = true,
 		["ElvUI_WindTools"] = true,
 		["Blinkiis_Portraits"] = true,
 		["ElvUI_mMediaTag"] = true,

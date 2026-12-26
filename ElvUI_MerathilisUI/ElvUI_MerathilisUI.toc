@@ -25,4 +25,3 @@ Core\Load_Core.xml
 Settings\Load_Settings.xml
 Media\Load_Media.xml
 Modules\Load_Modules.xml
-Options\Load_Options.xml

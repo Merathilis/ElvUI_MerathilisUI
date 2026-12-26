@@ -1,0 +1,12 @@
+## Interface: 120107, 16001
+## Author: Merathilis
+## Version: @project-version@
+## Title: |cFF1784d1ElvUI|r |cffffffffMerathilis|r|cffff7d0aUI|r |cfd9b9b9bOptions|r [AllowLoadGameType standard, camelot]
+## IconTexture: Interface\AddOns\ElvUI_MerathilisUI\Media\Textures\m2
+## Notes: The options of MerathilisUI, loaded when you open the ElvUI options.|n|cffff3333Does not store any profile data.|r
+## Notes-deDE: Die Optionen von MerathilisUI, geladen beim Öffnen der ElvUI-Optionen.|n|cffff3333Speichert keine Profildaten.|r
+## RequiredDeps: ElvUI_MerathilisUI
+## LoadOnDemand: 1
+## Group: ElvUI
+
+Load_Options.xml

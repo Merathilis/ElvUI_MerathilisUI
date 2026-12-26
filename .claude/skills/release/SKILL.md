@@ -20,7 +20,7 @@ Argument: optional target version (e.g. `7.36`). Without it, derive it (see Phas
 - Branch flow: work happens on `development`; releases are `development` merged into `main`, tag on the merge commit. `beta`/`ptr` are **not** part of the release.
 - Commit prefixes: `📖 DOC:`, `🚀 RELEASE:` etc. No mention of source addons in commit messages.
 - `gh` is not installed on the user's machine. `luacheck` is (standalone exe on PATH, config `.luacheckrc` in the repo root).
-- "New" markers in the options: `F.MarkTabAsNew("<argsKey>")` (tab badge), `F.NewFeatureText(...)` (badge on headers and toggles, other option types would show the raw marker) and `F.NewFeatureTrailingText(...)` + `dialogControl = "MERNewFeatureLabel"` (badge after a description, under `Options/Modules/` and in the shared option builders of `Options/Core.lua`; only the one on the `MER_DESC` logo text in `Options/Core.lua` is permanent). They belong **only** to modules/additions that are new in the version being released - never to anything that already shipped in an earlier version.
+- "New" markers in the options: `F.MarkTabAsNew("<argsKey>")` (tab badge), `F.NewFeatureText(...)` (badge on headers and toggles, other option types would show the raw marker) and `F.NewFeatureTrailingText(...)` + `dialogControl = "MERNewFeatureLabel"` (badge after a description, under `ElvUI_MerathilisUI_Options/Modules/` and in the shared option builders of `ElvUI_MerathilisUI_Options/Core.lua`; only the one on the `MER_DESC` logo text there is permanent). They belong **only** to modules/additions that are new in the version being released - never to anything that already shipped in an earlier version.
 
 ## Phase 0 - Preconditions
 
@@ -42,18 +42,18 @@ Argument: optional target version (e.g. `7.36`). Without it, derive it (see Phas
 
 Report findings; fix only after the user agrees.
 
-- **Load order**: every file referenced in the `.toc` and in `Load_*.xml` files under `ElvUI_MerathilisUI/` exists (case-sensitive path match), and no new `.lua` file added since the last tag is left unreferenced.
+- **Load order**: every file referenced in the `.toc` and in `Load_*.xml` files under `ElvUI_MerathilisUI/` and `ElvUI_MerathilisUI_Options/` (own load-on-demand addon) exists (case-sensitive path match), and no new `.lua` file added since the last tag is left unreferenced.
 - **Locales**: keys added to `Locales/enUS.lua` since the last tag exist in every other locale file (`L["key"] = true` is enough).
 - **Profile migrations**: in `Core/Update.lua`, no `profileVersion < x` block uses a version **higher** than the one being released (it would never run until a later release). Blocks for exactly this version are expected.
 - **Leftovers**: grep the diff since the last tag for debug prints / temporary code (`print(`, `DevTool`, `--TODO`/`FIXME` added in this range, `debug = true`).
-- **Syntax / lint**: `luacheck ElvUI_MerathilisUI -q` from the repo root; report every warning.
-- **New markers**: grep `F.MarkTabAsNew` / `F.NewFeatureText` / `F.NewFeatureTrailingText` (everywhere under `Options/`, except the `MER_DESC` logo text) and check each against the released changelogs in `Core/Changelog/Previous/`. A marker on a feature that already shipped has to go; only features new in this version keep theirs.
+- **Syntax / lint**: `luacheck ElvUI_MerathilisUI ElvUI_MerathilisUI_Options -q` from the repo root; report every warning.
+- **New markers**: grep `F.MarkTabAsNew` / `F.NewFeatureText` / `F.NewFeatureTrailingText` (everywhere under `ElvUI_MerathilisUI_Options/`, except the `MER_DESC` logo text) and check each against the released changelogs in `Core/Changelog/Previous/`. A marker on a feature that already shipped has to go; only features new in this version keep theirs.
 - **Game/ElvUI versions**: show the current `## Interface` and `## X-ElvUIVersion` from the `.toc` and ask whether either needs bumping (the user knows the current patch/ElvUI version).
 
 ## Phase 3 - Release commit
 
 1. `<version>.lua`: `RELEASE_DATE = "TBD"` → today as `"DD.MM.YYYY"`.
-2. `.toc`: `## X-Version: <version>` (plus `## Interface` / `## X-ElvUIVersion` if agreed in Phase 2).
+2. `.toc`: `## X-Version: <version>` (plus `## Interface` / `## X-ElvUIVersion` if agreed in Phase 2; `## Interface` also in `ElvUI_MerathilisUI_Options.toc`).
 3. `README.md`: the `Version-x.yz` badge → new version; the `ElvUI-x.yz` badge → `X-ElvUIVersion`.
 4. Show the diff, then commit: `🚀 RELEASE: <version>`.
 

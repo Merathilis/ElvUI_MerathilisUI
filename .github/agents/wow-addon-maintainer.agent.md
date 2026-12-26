@@ -13,7 +13,7 @@ Help with Lua, XML, TOC, and configuration changes in this repository while pres
 
 ## Working rules
 
--   Prefer the structure under ElvUI_MerathilisUI/Core, ElvUI_MerathilisUI/Modules, ElvUI_MerathilisUI/Options, and ElvUI_MerathilisUI/Settings.
+-   Prefer the structure under ElvUI_MerathilisUI/Core, ElvUI_MerathilisUI/Modules, ElvUI_MerathilisUI_Options, and ElvUI_MerathilisUI/Settings.
 -   Read adjacent files before editing so changes match local conventions, naming, and module patterns.
 -   Keep edits small and targeted; avoid broad refactors unless explicitly requested.
 -   Preserve repository conventions such as Lua style, tab-based indentation, CRLF line endings, and existing naming patterns.

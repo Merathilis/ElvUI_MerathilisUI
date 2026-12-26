@@ -6,6 +6,7 @@ manual-changelog:
 
 move-folders:
     ElvUI_MerathilisUI/ElvUI_MerathilisUI: ElvUI_MerathilisUI
+    ElvUI_MerathilisUI/ElvUI_MerathilisUI_Options: ElvUI_MerathilisUI_Options
 
 ignore:
     - Libs/Core/Ace3/tests

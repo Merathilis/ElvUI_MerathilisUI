@@ -1,4 +1,8 @@
 -- German localization file for deDE
+if not ElvUI_MerathilisUI[1].IsLocaleUsed("deDE") then
+	return
+end
+
 local L = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "deDE")
 
 -- Core
@@ -3105,3 +3109,4 @@ L["Item Name Font"] = "Schrift der Gegenstandsnamen"
 L["Transmog Indicator"] = "Transmog-Anzeige"
 L["A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance."] = "Eine rosa Ecke auf dem Symbol markiert transmogrifizierte Gegenstände. Fahre mit der Maus darüber, um den Gegenstand der Vorlage zu sehen."
 L["Transmog Indicator Size"] = "Größe der Transmog-Anzeige"
+L["The addon %s could not be loaded, so the options are not available. Please install MerathilisUI again, both folders are needed."] = "Das Addon %s konnte nicht geladen werden, deshalb sind die Optionen nicht verfügbar. Bitte installiere MerathilisUI neu, beide Ordner werden benötigt."
