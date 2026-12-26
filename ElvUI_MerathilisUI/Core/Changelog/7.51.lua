@@ -16,7 +16,7 @@ MER.Changelog[751] = {
 		"[Error Filter]: Hide chosen red error messages like 'Not enough rage', 'Spell is not ready yet' or 'Out of range', together with their voice line, optionally only in combat. Idea from bdUI.",
 		"[Farm Goals]: A small bar for the items and currencies you are farming, each with a target amount. It shows your count and progress, the tooltip adds what this session brought and about how many more pickups you need. Drop an item on the bar or use '/muifarm [link] [amount]' to add one. Goals are saved per character. Idea from NihilistzscheUI.",
 		"[Friends Window]: An own window for your Battle.net and character friends with custom groups, nicknames, a search and sorting. Open it with '/muifriends', a key binding, the friends button of the Chat Sidebar or the new button in Blizzard's friends window. Groups and nicknames are shared by all your characters, Blizzard's friends window stays as it is. Idea from BetterFriendlist.",
-		"[Armory]: New wide layout of the character window. The item page is wider and shows the item names in quality color beside the slots, below them item level, sockets and enchant, over a glow in quality color. It is on by default, Armory > General > Wide Layout turns it off or changes the width.",
+		"[Armory]: New wide layout of the character window. The item page is wider and shows the item names in quality color beside the slots, below them item level, sockets and enchant, over a glow in quality color. It is off by default, turn it on under Armory > General > Wide Layout, where you can also change the width.",
 		"[Armory]: A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance, its size can be changed in the options.",
 	},
 	IMPROVEMENTS = {
