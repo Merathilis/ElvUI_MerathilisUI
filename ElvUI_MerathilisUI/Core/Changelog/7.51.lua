@@ -7,6 +7,8 @@ MER.Changelog[751] = {
 		"[HoverCast]: Umlaut keys bound by pressing them over a spell in the picker now cast on clients that report them in lowercase. Such a binding has to be set again once.",
 		'[Loot Feed]: Internal Blizzard tracking currencies such as "11.0 Delves - System - Season ..." no longer show up.',
 		"[Location Panel]: Closing the world map with a click on the panel no longer taints the map, which caused 'secret number' errors on quest hub tooltips. The map can now also be closed this way in combat.",
+		"[Movement Alert]: Prepared for patch 12.2, which no longer accepts the old way of hiding an alert during short lockouts in combat.",
+		"[Nameplates]: Prepared for patch 12.2: Cast on You leaves the castbar unmarked instead of throwing a Lua error while the game keeps the cast target hidden from addons.",
 		"[Skins]: The MapNotes skin fits the reworked search bar of MapNotes 3.8 again: no more double border, no box around the MapNotes logo and the icons of the new search options stay visible.",
 	},
 	NEW = {
