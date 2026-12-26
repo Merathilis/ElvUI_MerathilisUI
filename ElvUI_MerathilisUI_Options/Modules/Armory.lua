@@ -138,7 +138,13 @@ module:AddOptions(function()
 						end,
 						disabled = function(info)
 							local db = E.db.mui.armory
-							return not db.enable or (info[#info] ~= "enable" and not db.wideLayout.enable)
+							if not db.enable then
+								return true
+							end
+
+							-- The group itself stays reachable, else the layout could not be turned on
+							local key = info[#info]
+							return key ~= "wideLayoutGroup" and key ~= "enable" and not db.wideLayout.enable
 						end,
 						args = {
 							enable = {
