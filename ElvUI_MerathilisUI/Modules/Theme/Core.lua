@@ -82,6 +82,8 @@ function module:UpdateStatusBarFrame(frame)
 			frame.Health.bg:SetTexture(healthTexture)
 		end
 		self:UpdateFadeDirection(frame.Health)
+		-- A new texture has to be colored again, also on a plain health tick
+		self.updateCache[frame.Health] = nil
 
 		if not self:IsHooked(frame.Health, "PostUpdateColor") then
 			self:RawHook(frame.Health, "PostUpdateColor", F.Event.GenerateClosure(self.PostUpdateHealthColor, self))
@@ -90,6 +92,7 @@ function module:UpdateStatusBarFrame(frame)
 				self:PostUpdateHealthColor(frame.Health, frame.unit)
 			end)
 		end
+		frame.Health.UpdateColor = self.UpdateHealthColor
 	end
 
 	-- Configure CastBar
@@ -219,6 +222,14 @@ function module:Disable()
 	end
 
 	self:UnhookAll()
+
+	-- Hand the health color back to oUF
+	for frame in pairs(self.settingsEvents) do
+		if frame.UpdateColor == self.UpdateHealthColor then
+			frame.UpdateColor = nil
+		end
+	end
+
 	self.uf:Update_AllFrames()
 end
 

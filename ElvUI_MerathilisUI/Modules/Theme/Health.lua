@@ -2,6 +2,7 @@ local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_Theme") ---@class Theme
 
 local select, wipe = select, wipe
+local GetTime = GetTime
 local UnitClass = UnitClass
 local UnitGUID = UnitGUID
 local UnitInPartyIsAI = UnitInPartyIsAI
@@ -165,4 +166,60 @@ function module:PostUpdateHealthColor(frame, unit, eR, eG, eB)
 		colorChanged = true
 	end
 	self:SetGradientColors(frame, valueChanged, eR, eG, eB, colorChanged, colorMap, colorEntry)
+	frame.lastColorTime = GetTime()
+end
+
+-- The color follows the class, the reaction and the state of the unit, not its health. Everything
+-- that changes it has an event of its own, so the health ticks in between can skip the coloring.
+local HEALTH_TICKS = {
+	UNIT_HEALTH = true,
+	UNIT_HEALTH_FREQUENT = true,
+	UNIT_MAXHEALTH = true,
+	UNIT_MAX_HEALTH_MODIFIERS_CHANGED = true,
+}
+
+-- A tick still recolors this often (seconds): unit info that was secret can be readable by now
+local RECOLOR_INTERVAL = 1
+
+local function IsColorCurrent(element, unit)
+	-- Cleared by settings and texture changes; without a color map the color comes from oUF
+	if not module.updateCache[element] or not element.colorMap then
+		return false
+	end
+
+	if GetTime() - (element.lastColorTime or 0) >= RECOLOR_INTERVAL then
+		return false
+	end
+
+	local unitDead = UnitIsDeadOrGhost(unit)
+	unitDead = E:NotSecretValue(unitDead) and unitDead
+	if unitDead ~= element.unitDead then
+		return false
+	end
+
+	local guid = UnitGUID(unit)
+	return E:IsSecretValue(guid) or guid == element.lastColorGUID
+end
+
+-- oUF's Health.UpdateColor override, it replaces oUF's own coloring while the theme is on.
+-- The gradient paints over the plain bar color anyway, oUF's color is only needed as the
+-- fallback for a unit without class and reaction.
+function module.UpdateHealthColor(frame, event, unit)
+	if not unit or frame.__unit ~= unit then
+		return
+	end
+
+	local element = frame.Health
+	if HEALTH_TICKS[event] and IsColorCurrent(element, unit) then
+		return
+	end
+
+	local color
+	if element.colorDisconnected and not UnitIsConnected(unit) then
+		color = frame.colors.disconnected
+	elseif element.colorHealth or element.colorSmooth then
+		color = frame.colors.health
+	end
+
+	element:PostUpdateColor(unit, color)
 end
