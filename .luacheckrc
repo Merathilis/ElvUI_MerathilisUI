@@ -49160,6 +49160,16 @@ read_globals = {
 					"ObjectSecurity",
 				},
 			},
+			SecretCapability = {
+				fields = {
+					"Scalar",
+					"Index",
+					"Format",
+					"Toggle",
+					"Color",
+					"Asset",
+				},
+			},
 			SelfResurrectOptionType = {
 				fields = {
 					"Spell",

@@ -3,7 +3,7 @@ local module = MER:GetModule("MER_Nameplates")
 local NP = E:GetModule("NamePlates")
 
 local hooksecurefunc = hooksecurefunc
-local pairs = pairs
+local pairs, pcall = pairs, pcall
 local PlayerIsSpellTarget = PlayerIsSpellTarget
 
 local C_CurveUtil_EvaluateColorValueFromBoolean = C_CurveUtil and C_CurveUtil.EvaluateColorValueFromBoolean
@@ -18,6 +18,8 @@ local C_CurveUtil_EvaluateColorValueFromBoolean = C_CurveUtil and C_CurveUtil.Ev
 	Secret-safe: the answer of PlayerIsSpellTarget only goes into a *FromBoolean
 	API, the result is the alpha of the textures. It is asked once per cast start,
 	nothing runs while the cast is going.
+
+	Patch 12.2 may refuse that answer, the castbar stays unmarked then.
 --]]
 
 local ENEMY_TYPES = {
@@ -116,9 +118,14 @@ local function Start(ct, unit)
 		return
 	end
 
+	local ok, alpha = pcall(C_CurveUtil_EvaluateColorValueFromBoolean, PlayerIsSpellTarget(unit), 1, 0)
+	if not ok then
+		return
+	end
+
 	ct.active = true
 	ApplyStyle(ct)
-	SetAlpha(ct, C_CurveUtil_EvaluateColorValueFromBoolean(PlayerIsSpellTarget(unit), 1, 0))
+	SetAlpha(ct, alpha)
 end
 
 local function Create(castbar)

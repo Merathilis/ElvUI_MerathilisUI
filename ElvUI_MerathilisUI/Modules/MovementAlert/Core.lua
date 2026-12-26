@@ -9,6 +9,7 @@ local pairs, ipairs, next, type, unpack = pairs, ipairs, next, type, unpack
 local floor, max = math.floor, math.max
 local format, gsub, wipe = format, gsub, wipe
 
+local CreateColor = CreateColor
 local CreateFont = CreateFont
 local CreateFrame = CreateFrame
 local GetSpellBaseCooldown = GetSpellBaseCooldown
@@ -191,14 +192,17 @@ end
 -- duration below the threshold to 0 and anything above to 1. Evaluated by the
 -- duration object itself, so the result may be secret and is only ever fed to
 -- SetAlpha, never compared in Lua.
+-- Since patch 12.2 SetAlpha only takes secrets that come from a color. There a
+-- color curve is asked with the total duration, its alpha is the answer.
+local COLOR_ALPHA_ONLY = Enum.SecretCapability ~= nil
 local stepCurves = {}
 local function GetStepCurve(threshold)
 	if stepCurves[threshold] == nil then
 		if C_CurveUtil and C_CurveUtil.CreateCurve and Enum.LuaCurveType then
-			local curve = C_CurveUtil.CreateCurve()
+			local curve = COLOR_ALPHA_ONLY and C_CurveUtil.CreateColorCurve() or C_CurveUtil.CreateCurve()
 			curve:SetType(Enum.LuaCurveType.Step)
-			curve:AddPoint(0, 0)
-			curve:AddPoint(threshold, 1)
+			curve:AddPoint(0, COLOR_ALPHA_ONLY and CreateColor(1, 1, 1, 0) or 0)
+			curve:AddPoint(threshold, COLOR_ALPHA_ONLY and CreateColor(1, 1, 1, 1) or 1)
 			stepCurves[threshold] = curve
 		else
 			stepCurves[threshold] = false
@@ -214,7 +218,19 @@ local function EvaluateVisibility(durationObject, threshold)
 		return 1
 	end
 
+	if COLOR_ALPHA_ONLY then
+		local ok, color = pcall(curve.Evaluate, curve, durationObject:GetTotalDuration(1))
+		return ok and color and color.a or 1
+	end
+
 	return durationObject:EvaluateTotalDuration(curve, 1) or 1
+end
+
+-- A secret alpha the client refuses shows the slot instead of throwing
+local function SetSlotAlpha(slot, alpha)
+	if not pcall(slot.SetAlpha, slot, alpha or 1) then
+		slot:SetAlpha(1)
+	end
 end
 
 -------------------------------------------------------------------------------
@@ -784,7 +800,7 @@ local function RenderSlot(slot, entry, timer, alpha)
 	end
 	slot.countdown:SetShown(hasNumber)
 
-	slot:SetAlpha(alpha or 1)
+	SetSlotAlpha(slot, alpha)
 	slot:Show()
 end
 
@@ -793,7 +809,7 @@ end
 -- Only used for the bar fill on clients without StatusBar timers.
 local function RefreshSlot(slot, alpha)
 	UpdateBarValue(slot)
-	slot:SetAlpha(alpha or 1)
+	SetSlotAlpha(slot, alpha)
 end
 
 local function HideSlot(slot)
