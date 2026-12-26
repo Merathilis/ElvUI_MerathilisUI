@@ -6,6 +6,7 @@ local _G = _G
 local format, ipairs, setmetatable = string.format, ipairs, setmetatable
 
 local CreateFrame = CreateFrame
+local GetCVarBool = C_CVar and C_CVar.GetCVarBool or GetCVarBool
 local GetMinimapZoneText = GetMinimapZoneText
 local GetSubZoneText = GetSubZoneText
 local GetZoneText = GetZoneText
@@ -229,41 +230,66 @@ function module:LinkLocation()
 	PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_CHAT_SHARE)
 end
 
--- Opening goes through the C API instead of ToggleWorldMap(): Blizzard opens the
--- map from its own WORLD_MAP_OPEN handler, so the map is not shown from addon code.
--- Closing must not come from addon code either. HideUIPanel() from here ran the
--- map's OnHide tainted, the released map pins kept that taint and Blizzard's quest
--- hub tooltips (QuestOfferDataProvider) then failed on secret numbers. The panel's
--- click button closes the map with a secure click on the map's own close button
--- instead (see CreateClickButton).
+-- Opening and closing the world map must not run from addon code. HideUIPanel()
+-- from here ran the map's OnHide tainted, and opening it with C_Map.OpenWorldMap()
+-- from here still set the map up tainted (mapInfo, scroll target, pin fields). The
+-- map pins kept that taint and Blizzard's area POI and quest hub tooltips then
+-- failed on secret numbers. So the panel's click button toggles the map with a
+-- secure click on a Blizzard button instead (see CreateClickButton):
+-- - the zone text button of the minimap cluster, its OnClick is ToggleWorldMap()
+--   (ElvUI hides it, a secure click works on hidden buttons as well)
+-- - else the map's own close button, the map is then opened via C_Map.OpenWorldMap()
+local function GetToggleButton()
+	local cluster = _G.MinimapCluster
+	return cluster and cluster.ZoneTextButton
+end
+
 local function GetMapCloseButton()
 	local worldMap = _G.WorldMapFrame
 	local border = worldMap and worldMap.BorderFrame
 	return border and border.CloseButton
 end
 
--- Points the secure left click at the map's close button. Attributes can't change
--- in combat, so this runs at creation and again on clicks until the map exists.
-local function SetCloseTarget(button)
+-- Points the secure left click at a Blizzard button. Attributes can't change in
+-- combat, so this runs at creation and again on clicks until a target exists.
+local function SetClickTarget(button)
 	if button:GetAttribute("clickbutton1") or InCombatLockdown() then
 		return
 	end
 
-	local closeButton = GetMapCloseButton()
-	if closeButton then
+	local target = GetToggleButton()
+	button.targetToggles = target ~= nil
+	target = target or GetMapCloseButton()
+
+	if target then
 		button:SetAttribute("type1", "click")
-		button:SetAttribute("clickbutton1", closeButton)
+		button:SetAttribute("clickbutton1", target)
 	end
 end
 
-local function ClickButton_PreClick(self)
-	SetCloseTarget(self)
+-- Secure action buttons only act on the down or the up part of a click, depending on
+-- the "ActionButtonUseKeyDown" CVar. The button is registered for both, so our own
+-- handlers only run for the part the secure action uses.
+local function IsActingPart(down)
+	return (down and true or false) == GetCVarBool("ActionButtonUseKeyDown")
+end
+
+local function ClickButton_PreClick(self, _, down)
+	if not IsActingPart(down) then
+		return
+	end
+
+	SetClickTarget(self)
 
 	local worldMap = _G.WorldMapFrame
 	self.mapWasShown = worldMap and worldMap:IsShown()
 end
 
-local function ClickButton_PostClick(self, button)
+local function ClickButton_PostClick(self, button, down)
+	if not IsActingPart(down) then
+		return
+	end
+
 	if button == "RightButton" then
 		module:LinkLocation()
 		return
@@ -271,8 +297,8 @@ local function ClickButton_PostClick(self, button)
 		return
 	end
 
-	-- Shown: the secure click on the close button has already hidden the map
-	if not self.mapWasShown and C_Map.OpenWorldMap then
+	-- The zone text button already toggled the map, the close button only closes it
+	if not self.targetToggles and not self.mapWasShown and C_Map.OpenWorldMap then
 		C_Map.OpenWorldMap(C_Map.GetBestMapForUnit("player"))
 	end
 end
@@ -329,17 +355,17 @@ function module:UpdateCoordsStyle()
 	self:UpdateCoords(true)
 end
 
--- A secure action button over the panel: its left click is a secure click on the
--- world map's close button, so closing the map runs untainted (in combat too).
--- When the map is hidden that click does nothing and PostClick opens the map.
+-- A secure action button over the panel: its left click is a secure click on a
+-- Blizzard button that toggles (or closes) the world map, so the map is never
+-- opened or closed from our code (works in combat too).
 -- It is a child of the panel, not of the Minimap, so minimap button collectors
 -- leave it alone.
 function module:CreateClickButton(panel)
 	local button = CreateFrame("Button", nil, panel, "SecureActionButtonTemplate")
 	button:SetAllPoints()
-	button:RegisterForClicks("AnyUp")
+	button:RegisterForClicks("AnyUp", "AnyDown")
 
-	SetCloseTarget(button)
+	SetClickTarget(button)
 
 	button:SetScript("PreClick", ClickButton_PreClick)
 	button:SetScript("PostClick", ClickButton_PostClick)
