@@ -22,6 +22,11 @@ MER.Changelog[751] = {
 		"[Armory]: A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance, its size can be changed in the options.",
 	},
 	IMPROVEMENTS = {
+		"[Performance]: The gradient theme no longer recolors a health bar on every health change, only when its color can have changed.",
+		"[Performance]: Bags and bank only rewrite the fonts and click actions of a slot when they changed, which makes looting and sorting with open bags lighter.",
+		"[Performance]: Only the languages you use stay in memory, about 1.5 MB less for most players.",
+		"[Performance]: The options are now their own addon 'ElvUI_MerathilisUI_Options', which only loads when you open the ElvUI options. Until then it saves about 2 MB of memory and a bit of loading time. If you install MerathilisUI by hand, copy both folders.",
+		"[Performance]: Less work for the Cursor Ring while the mouse rests, the Buff Reminder in combat and Name Hover on units without a quest.",
 		"[Buff Reminder]: The Raid Buff Overview only re-counts a member when a raid buff was gained or lost, instead of on every aura change in the group.",
 		"[HoverCast]: The middle options column scrolls with the mouse wheel when a binding's options run past the bottom of the window, and keeps its position while you edit the same binding.",
 	},
