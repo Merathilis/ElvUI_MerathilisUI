@@ -521,7 +521,6 @@ local function UpdateFrameContents(f)
 	local unitText = module:GetTextWithColor(unitName, module:GetUnitNameColor("mouseover"))
 	local level = module:GetLevelText()
 	local targetName = module:GetTargetText()
-	local tooltips = module:GetTooltipData()
 
 	if nameIsSecret then
 		-- unitText carries a secret (anonymized) name and can't be joined via
@@ -540,7 +539,7 @@ local function UpdateFrameContents(f)
 		f.mainText:SetText(module:CombineText(level, unitText, targetName))
 	end
 
-	local subTexts = module:GetQuestText("mouseover", tooltips)
+	local subTexts = module:GetQuestText("mouseover")
 	local subCount = (subTexts and #subTexts) or 0
 	local sub
 	if subCount > 0 then

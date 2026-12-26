@@ -53,6 +53,12 @@ end
 local function PositionAtCursor(frame)
 	local scale = UIParent:GetEffectiveScale()
 	local x, y = GetCursorPosition()
+	-- Runs every frame, a resting cursor needs no new anchor
+	if x == frame.lastX and y == frame.lastY and scale == frame.lastScale then
+		return
+	end
+	frame.lastX, frame.lastY, frame.lastScale = x, y, scale
+
 	frame:ClearAllPoints()
 	frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
 end

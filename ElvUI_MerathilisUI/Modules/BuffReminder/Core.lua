@@ -2034,6 +2034,8 @@ function module:PLAYER_EQUIPMENT_CHANGED()
 end
 
 function module:PLAYER_REGEN_ENABLED()
+	self:RegisterEvent("UNIT_AURA")
+	InvalidateBagCounts()
 	self:RequestRefresh()
 end
 
@@ -2041,6 +2043,8 @@ end
 -- SetPoint/SetSize on the SecureActionButtons are, and Refresh() already
 -- skips those while InCombatLockdown() is true.
 function module:PLAYER_REGEN_DISABLED()
+	-- Nothing refreshes in combat, and that is when auras change all the time
+	self:UnregisterEvent("UNIT_AURA")
 	if self.db and self.db.hideInCombat then
 		HideAllIcons()
 	end

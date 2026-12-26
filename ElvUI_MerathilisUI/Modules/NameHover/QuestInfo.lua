@@ -64,7 +64,7 @@ local function StripQuestCount(text)
 	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
-function module:GetQuestText(unit, tooltipLines)
+function module:GetQuestText(unit)
 	local db = E.db.mui.nameHover
 	if not db.questShow then
 		return nil
@@ -83,7 +83,7 @@ function module:GetQuestText(unit, tooltipLines)
 
 	local questTexts = {}
 	local targetName = lower(unitName)
-	tooltipLines = tooltipLines or {}
+	local tooltipLines = module:GetTooltipData()
 
 	local weightsTable
 	local npcID = module:GetNpcID(unit)
