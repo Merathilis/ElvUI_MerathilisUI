@@ -175,6 +175,36 @@ local function PositionSlotText(fs, point)
 	fs:Point(point, offset[1], offset[2])
 end
 
+-- Font and position of a slot text, only written when the options (or the UI scale) changed:
+-- every rebuild runs through all slots. The font path is compared as well, a font can be
+-- registered by another addon after the first paint. A module field like SetSlotAttribute below:
+-- this file is at the 200 locals limit of Lua 5.1.
+function module.StyleSlotText(fs, font)
+	local path = E.Libs.LSM:Fetch("font", font.name)
+	if
+		fs.merFont == path
+		and fs.merFontSize == font.size
+		and fs.merFontStyle == font.style
+		and fs.merFontPosition == font.position
+		and fs.merFontScale == E.mult
+	then
+		return
+	end
+	fs.merFont, fs.merFontSize, fs.merFontStyle = path, font.size, font.style
+	fs.merFontPosition, fs.merFontScale = font.position, E.mult
+
+	fs:FontTemplate(font.name, font.size, font.style)
+	PositionSlotText(fs, font.position)
+end
+
+-- Writing a secure attribute runs the button's attribute scripts, reading it does not. Compared
+-- with the button itself, the click handlers change these attributes for single clicks.
+function module.SetSlotAttribute(btn, name, value)
+	if btn:GetAttribute(name) ~= value then
+		btn:SetAttribute(name, value)
+	end
+end
+
 -- ElvUI's own Container_OnHide -> BagFrameHidden clears every item's "new"
 -- flag (NewItemGlowSlotSwitch -> C_NewItems.RemoveNewItem) whenever
 -- B.BagFrame hides - which we do on every single open of our own frame, so
@@ -2034,10 +2064,8 @@ local function UpdateSlotVisual(btn, entry)
 	-- Red icon for items the character can't use (UnusableTint.lua)
 	module.PaintUnusableTint(btn, entry)
 
-	local countFont = module.db.itemCountFont
 	if btn.Count then
-		btn.Count:FontTemplate(countFont.name, countFont.size, countFont.style)
-		PositionSlotText(btn.Count, countFont.position)
+		module.StyleSlotText(btn.Count, module.db.itemCountFont)
 	end
 
 	-- Right-click "use/equip" through a secure "/use bag slot" macro instead
@@ -2064,15 +2092,11 @@ local function UpdateSlotVisual(btn, entry)
 	-- item (auto loot toggle on a container, anything in combat); the others
 	-- are suppressed per click, see module:TakeOverRightClick.
 	if not InCombatLockdown() then
-		btn:SetAttribute("type", nil)
-		btn:SetAttribute("item", nil)
-		if entry.bagID and entry.slotID then
-			btn:SetAttribute("*type2", "macro")
-			btn:SetAttribute("*macrotext2", format("/use %d %d", entry.bagID, entry.slotID))
-		else
-			btn:SetAttribute("*type2", nil)
-			btn:SetAttribute("*macrotext2", nil)
-		end
+		local hasSlot = entry.bagID and entry.slotID
+		module.SetSlotAttribute(btn, "type", nil)
+		module.SetSlotAttribute(btn, "item", nil)
+		module.SetSlotAttribute(btn, "*type2", hasSlot and "macro" or nil)
+		module.SetSlotAttribute(btn, "*macrotext2", hasSlot and format("/use %d %d", entry.bagID, entry.slotID) or nil)
 	end
 
 	-- Blizzard's SetItemButtonQuality paints Blizzard's own (hidden) IconBorder;
@@ -2087,9 +2111,7 @@ local function UpdateSlotVisual(btn, entry)
 		E:ForceBorderColor(borderFrame, r, g, b)
 	end
 
-	local levelFont = module.db.itemLevel.font
-	btn.itemLevel:FontTemplate(levelFont.name, levelFont.size, levelFont.style)
-	PositionSlotText(btn.itemLevel, levelFont.position)
+	module.StyleSlotText(btn.itemLevel, module.db.itemLevel.font)
 	if entry.itemLevel then
 		btn.itemLevel:SetText(entry.itemLevel)
 		btn.itemLevel:SetTextColor(r, g, b)
@@ -2097,9 +2119,7 @@ local function UpdateSlotVisual(btn, entry)
 		btn.itemLevel:SetText("")
 	end
 
-	local infoFont = module.db.itemInfo.font
-	btn.bindType:FontTemplate(infoFont.name, infoFont.size, infoFont.style)
-	PositionSlotText(btn.bindType, infoFont.position)
+	module.StyleSlotText(btn.bindType, module.db.itemInfo.font)
 	if entry.bindText then
 		btn.bindType:SetText(entry.bindText)
 		btn.bindType:SetTextColor(r, g, b)

@@ -62,8 +62,7 @@ function module.PaintSetNameLabel(btn, entry)
 
 	local label = GetLabel(btn)
 	local font = db.font
-	label:FontTemplate(font.name, font.size, font.style)
-	module.PositionSlotText(label, font.position)
+	module.StyleSlotText(label, font)
 	-- Kept inside the slot, a long name ends in "..."
 	local width = btn:GetWidth()
 	if width > 4 then
