@@ -2246,6 +2246,12 @@ function MER:DeveloperSettings()
 	-- Chat
 	E.db["chat"]["timeStampFormat"] = "%H:%M "
 
+	-- DataBars: the layout shows the experience bar only on mouseover
+	E.db["databars"]["experience"]["mouseover"] = false
+
+	-- UnitFrames
+	E.db["mui"]["unitframes"]["roundedCorners"]["enable"] = false
+
 	-- VehicleBar
 	E.db["mui"]["vehicleBar"]["enable"] = true
 
@@ -2281,7 +2287,6 @@ function MER:DeveloperSettings()
 	E.db["mui"]["nameplates"]["markerColor"]["enable"] = true
 	E.db["mui"]["nameplates"]["castingColor"]["enable"] = true
 	E.db["mui"]["nameplates"]["executeLine"]["enable"] = true
-	E.db["mui"]["unitframes"]["roundedCorners"]["enable"] = true
 	E.db["mui"]["unitframes"]["executeLine"]["enable"] = true
 	E.db["mui"]["buffReminder"]["raidCheck"]["enable"] = true
 	E.db["mui"]["tracker"]["battleRes"]["enable"] = true
