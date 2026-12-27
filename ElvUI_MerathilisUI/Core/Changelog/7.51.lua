@@ -31,6 +31,7 @@ MER.Changelog[751] = {
 		"[NamePlates]: Pandemic Highlight puts a pulsing border around your own debuffs on enemy nameplates while you can refresh them without losing duration. On by default, color, border size and pulse can be changed under NamePlates > Indicators. Idea from Platynator.",
 	},
 	IMPROVEMENTS = {
+		"[Profiles]: Both cooldown rows of the SkironCooldownManager profile now size their icons by the number of icons your talents really show, so they end flush with the player power bar on every class and spec. Many icons are split evenly into two rows, which no longer cover the power bar.",
 		"[Performance]: The gradient theme no longer recolors a health bar on every health change, only when its color can have changed.",
 		"[Performance]: Bags and bank only rewrite the fonts and click actions of a slot when they changed, which makes looting and sorting with open bags lighter.",
 		"[Performance]: Only the languages you use stay in memory, about 1.5 MB less for most players.",
