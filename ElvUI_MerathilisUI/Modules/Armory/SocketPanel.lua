@@ -14,6 +14,8 @@ local C_ItemSocketInfo = C_ItemSocketInfo
 local GetNumSockets = C_ItemSocketInfo.GetNumSockets
 local ClickSocketButton = C_ItemSocketInfo.ClickSocketButton
 local AcceptSockets = C_ItemSocketInfo.AcceptSockets
+local GetNewSocketInfo = C_ItemSocketInfo.GetNewSocketInfo
+local GetNewSocketLink = C_ItemSocketInfo.GetNewSocketLink
 local CloseSocketInfo = C_ItemSocketInfo.CloseSocketInfo
 local SocketInventoryItem = SocketInventoryItem -- global, not part of C_ItemSocketInfo
 
@@ -743,6 +745,35 @@ function module:SocketGemIntoItem(targetSlot, socketIndex, gemItemID)
 	self:CloseSocketFlyout()
 end
 
+-- Accepts once, and only after the session reports the picked gem as the new gem
+-- of the socket. Another gem in there was placed by hand: that ends the pick and
+-- waits for the Apply button.
+function module:AcceptPlacedGem()
+	local pending = self.socketPending
+	if not pending or pending.accepted then
+		return
+	end
+
+	if not GetNewSocketInfo(pending.socketIndex) then
+		return
+	end
+
+	local link = GetNewSocketLink(pending.socketIndex)
+	if not link or GetItemInfoInstant(link) ~= pending.gemItemID then
+		self:DropSocketPick()
+		return
+	end
+
+	pending.accepted = true
+	AcceptSockets()
+end
+
+-- The pick is over, Blizzard's socketing window stays open for the player
+function module:DropSocketPick()
+	self.socketPending = nil
+	self:StopSocketSlotGlow()
+end
+
 function module:HandleSocketInfoUpdate()
 	local pending = self.socketPending
 
@@ -751,11 +782,7 @@ function module:HandleSocketInfoUpdate()
 	end
 
 	if pending.acted then
-		local retries = pending.retries or 0
-		if retries < 3 and AcceptSockets then
-			pending.retries = retries + 1
-			AcceptSockets()
-		end
+		self:AcceptPlacedGem()
 		return
 	end
 
@@ -777,16 +804,24 @@ function module:HandleSocketInfoUpdate()
 		C_Container.PickupContainerItem(bag, slot)
 	end
 
+	-- Placing takes the gem off the cursor. One that never got there (locked in
+	-- the bag) or is still there after the click (refused) was not placed.
+	local held = CursorHasItem()
 	if ClickSocketButton then
 		ClickSocketButton(pending.socketIndex)
 	end
+	local placed = held and not CursorHasItem()
 
 	if ClearCursor then
 		ClearCursor()
 	end
 
-	if AcceptSockets then
-		AcceptSockets()
+	-- Already reported when an update fired inside the click, otherwise the next
+	-- SOCKET_INFO_UPDATE accepts it
+	self:AcceptPlacedGem()
+
+	if not placed and self.socketPending == pending and not pending.accepted then
+		self:DropSocketPick()
 	end
 end
 
