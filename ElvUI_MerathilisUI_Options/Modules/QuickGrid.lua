@@ -198,7 +198,7 @@ module:AddOptions(function()
 					return QG:SlotText(CustomSlots()[cell])
 				end,
 				set = function(_, text)
-					local slot = QG:ParseSlotText(text)
+					local slot = QG:ParseSlotText(text, CustomSlots()[cell])
 					if not slot and text and text ~= "" then
 						F.Print(
 							format(

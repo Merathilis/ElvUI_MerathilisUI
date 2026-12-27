@@ -12,8 +12,10 @@ local C_MountJournal = C_MountJournal
 local C_Spell = C_Spell
 local C_SpellBook = C_SpellBook
 local C_ToyBox = C_ToyBox
+local GetCursorInfo = GetCursorInfo
 local GetMacroIndexByName = GetMacroIndexByName
 local GetMacroInfo = GetMacroInfo
+local GetNumMacros = GetNumMacros
 local GetProfessionInfo = GetProfessionInfo
 local GetProfessions = GetProfessions
 local PlayerHasToy = PlayerHasToy
@@ -147,14 +149,78 @@ local function FirstCollectedMount(list, skip)
 	end
 end
 
-local function MacroEntry(name)
-	local index = GetMacroIndexByName(name)
+local MAX_ACCOUNT_MACROS = _G.MAX_ACCOUNT_MACROS or 120
+
+-- First and last macro index of the character or the account tab
+local function MacroTab(isChar)
+	local numAccount, numChar = GetNumMacros()
+	if isChar then
+		return MAX_ACCOUNT_MACROS + 1, MAX_ACCOUNT_MACROS + (numChar or 0)
+	end
+	return 1, numAccount or 0
+end
+
+-- Several macros may share a name, a lookup by name only finds one of them. A
+-- dropped macro therefore also saves its tab and its place among the tab's
+-- macros of that name, neither moves when other macros come and go.
+local function MacroSlot(index)
+	local name = GetMacroInfo(index)
+	if not name then
+		return
+	end
+
+	local isChar, nth = index > MAX_ACCOUNT_MACROS, 0
+	for i = MacroTab(isChar), index do
+		if GetMacroInfo(i) == name then
+			nth = nth + 1
+		end
+	end
+	return { kind = "macro", id = name, macroChar = isChar, macroNth = nth }
+end
+
+local function FindMacro(slot)
+	if slot.macroChar ~= nil then
+		local first, last = MacroTab(slot.macroChar)
+		local nth, found = 0, nil
+		for i = first, last do
+			if GetMacroInfo(i) == slot.id then
+				nth, found = nth + 1, i
+				if nth == slot.macroNth then
+					break
+				end
+			end
+		end
+		if found then
+			return found
+		end
+	end
+	return GetMacroIndexByName(slot.id)
+end
+
+local function IsMacroNameShared(name)
+	local count = 0
+	for tab = 1, 2 do
+		local first, last = MacroTab(tab == 2)
+		for i = first, last do
+			if GetMacroInfo(i) == name then
+				count = count + 1
+			end
+		end
+	end
+	return count > 1
+end
+
+local function MacroEntry(slot)
+	local name = slot.id
+	local index = FindMacro(slot)
 	if not index or index == 0 then
 		return { kind = "macro", id = name, icon = QUESTION_MARK, name = name, inactive = true }
 	end
 
 	local macroName, icon = GetMacroInfo(index)
-	return { kind = "macro", id = macroName, icon = icon, name = macroName }
+	-- Fired by index only where the name is not enough. UPDATE_MACROS writes the
+	-- cells again, and macros can't change in combat.
+	return { kind = "macro", id = IsMacroNameShared(macroName) and index or macroName, icon = icon, name = macroName }
 end
 
 -- Saved by set id: the custom slots are per character, like the sets themselves
@@ -417,7 +483,7 @@ function module:CustomSlotEntry(slot)
 	elseif slot.kind == "toy" then
 		return ToyEntry(slot.id)
 	elseif slot.kind == "macro" then
-		return MacroEntry(slot.id)
+		return MacroEntry(slot)
 	elseif slot.kind == "mount" then
 		return MountEntry(slot.id)
 	elseif slot.kind == "equipmentset" then
@@ -536,10 +602,20 @@ local function FindMountByName(text)
 	end
 end
 
-function module:ParseSlotText(text)
+-- current: the slot the text replaces, a confirmed but unchanged macro name keeps it
+function module:ParseSlotText(text, current)
 	text = strtrim(text or "")
 	if text == "" then
 		return
+	end
+
+	-- The edit box passes a dropped macro on by name, the cursor still knows which one it is
+	local cursorType, cursorID = GetCursorInfo()
+	if cursorType == "macro" and GetMacroInfo(cursorID) == text then
+		return MacroSlot(cursorID)
+	end
+	if type(current) == "table" and current.kind == "macro" and current.id == text then
+		return current
 	end
 
 	local itemID = tonumber(strmatch(text, "item:(%d+)"))
