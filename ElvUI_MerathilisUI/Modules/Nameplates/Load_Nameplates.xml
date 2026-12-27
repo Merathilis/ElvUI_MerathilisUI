@@ -16,4 +16,5 @@
 	<Script file="CastTarget.lua"/>
 	<Script file="ExecuteLine.lua"/>
 	<Script file="NeutralNameOnly.lua"/>
+	<Script file="Pandemic.lua"/>
 </Ui>

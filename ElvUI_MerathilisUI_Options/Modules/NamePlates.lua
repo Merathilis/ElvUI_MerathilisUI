@@ -79,6 +79,14 @@ module:AddOptions(function()
 		}
 	end
 
+	local function PandemicUnavailable()
+		return not MER:HasRequirements(I.Requirements.NamePlates) or not E.Modern
+	end
+
+	local function PandemicDisabled()
+		return PandemicUnavailable() or not E.db.mui.nameplates.pandemic.enable
+	end
+
 	local function NeutralNameOnlyDisabled()
 		return not MER:HasRequirements(I.Requirements.NamePlates) or not E.db.mui.nameplates.neutralNameOnly.enable
 	end
@@ -667,6 +675,61 @@ module:AddOptions(function()
 							},
 						},
 					},
+					pandemic = {
+						order = 6,
+						type = "group",
+						name = L["Pandemic Highlight"],
+						guiInline = true,
+						get = function(info)
+							return E.db.mui.nameplates.pandemic[info[#info]]
+						end,
+						set = function(info, value)
+							E.db.mui.nameplates.pandemic[info[#info]] = value
+							MNP:UpdatePandemic()
+						end,
+						disabled = PandemicUnavailable,
+						args = {
+							enable = module.ToggleCard({
+								order = 1,
+								name = F.NewFeatureText(L["Enable"]),
+								desc = L["Puts a border around your own debuffs on enemy nameplates while you can refresh them without losing duration. Changes made in combat apply afterwards."],
+							}),
+							preview = module.PreviewOption(1.5, "MERPandemicPreview", "nameplates"),
+							pulse = {
+								order = 3,
+								type = "toggle",
+								name = L["Pulse"],
+								desc = L["The border fades in and out while the debuff can be refreshed."],
+								disabled = PandemicDisabled,
+							},
+							borderSize = {
+								order = 4,
+								type = "range",
+								name = L["Border Size"],
+								disabled = PandemicDisabled,
+								min = 1,
+								max = 5,
+								step = 1,
+							},
+							color = {
+								order = 5,
+								type = "color",
+								name = L["Color"],
+								hasAlpha = false,
+								disabled = PandemicDisabled,
+								get = function()
+									local db = E.db.mui.nameplates.pandemic.color
+									local default = P.nameplates.pandemic.color
+									return db.r, db.g, db.b, nil, default.r, default.g, default.b, nil
+								end,
+								set = function(_, r, g, b)
+									local db = E.db.mui.nameplates.pandemic.color
+									db.r, db.g, db.b = r, g, b
+									MNP:UpdatePandemic()
+								end,
+							},
+						},
+					},
 				},
 			},
 			highlight = {
@@ -990,6 +1053,7 @@ module:AddOptions(function()
 		markerColor = "npMarkerColor",
 		castingColor = "npCastingColor",
 		enemyForces = "npEnemyForces",
+		pandemic = "npPandemic",
 	}) do
 		module.ModuleCard(id, indicators[key], "enable")
 	end

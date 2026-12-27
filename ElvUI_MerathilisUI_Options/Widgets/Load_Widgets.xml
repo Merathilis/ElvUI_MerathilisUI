@@ -14,6 +14,7 @@
 	<Script file='TargetArrowsPreview.lua' />
 	<Script file='TargetEmphasisPreview.lua' />
 	<Script file='ExecuteLinePreview.lua' />
+	<Script file='PandemicPreview.lua' />
 	<Script file='RestingIndicatorPreview.lua' />
 	<Script file='UnitFrameStylePreview.lua' />
 	<Script file='CursorPreview.lua' />

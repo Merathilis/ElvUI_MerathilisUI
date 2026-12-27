@@ -45,6 +45,7 @@ function module:ProfileUpdate()
 	module:UpdateCastTargets()
 	module:UpdateExecuteLines()
 	module:UpdateNeutralNameOnly()
+	module:UpdatePandemic()
 end
 
 function module:Initialize()
@@ -70,6 +71,7 @@ function module:Initialize()
 	module:CastTarget()
 	module:ExecuteLine()
 	module:NeutralNameOnly()
+	module:Pandemic()
 end
 
 MER:RegisterModule(module:GetName())

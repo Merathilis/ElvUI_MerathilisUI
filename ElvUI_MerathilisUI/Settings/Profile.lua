@@ -1343,6 +1343,12 @@ P.nameplates = {
 		combat = true,
 		gradientName = true,
 	},
+	pandemic = {
+		enable = true,
+		pulse = true,
+		borderSize = 2,
+		color = F.Table.HexToRGB("#ff3b30"),
+	},
 }
 
 P.unitframes = {

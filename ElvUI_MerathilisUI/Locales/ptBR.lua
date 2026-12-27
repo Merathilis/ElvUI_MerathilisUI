@@ -3051,3 +3051,5 @@ L["Transmog Indicator"] = true
 L["A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance."] = true
 L["Transmog Indicator Size"] = true
 L["The addon %s could not be loaded, so the options are not available. Please install MerathilisUI again, both folders are needed."] = true
+L["Puts a border around your own debuffs on enemy nameplates while you can refresh them without losing duration. Changes made in combat apply afterwards."] = true
+L["The border fades in and out while the debuff can be refreshed."] = true
