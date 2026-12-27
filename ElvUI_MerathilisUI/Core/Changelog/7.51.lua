@@ -4,6 +4,13 @@ MER.Changelog[751] = {
 	RELEASE_DATE = "TBD",
 	FIXES = {
 		"[Buff Reminder]: Reminders no longer stay hidden after landing from a flight master flight.",
+		"[Armory]: The socket panel only confirms the gem you picked in it. If placing it failed and you then put in another gem by hand, that one is no longer applied without asking.",
+		"[Bags]: 'Deposit Warbound Items' asks first when an item in your bags can still be refunded, like Blizzard's own button.",
+		"[Bags]: Selling junk leaves bags alone that you excluded from junk selling in Blizzard's bag menu. Items you marked as junk yourself are still sold from them.",
+		"[HoverCast]: A mouse button you changed or cleared no longer keeps casting its old spell until a reload.",
+		"[HoverCast]: Mouseover keys give their normal action back while you are mounted, flying or in a vehicle, also with a unit under the mouse.",
+		"[HoverCast]: Deleting a spec binding on a page opened before a spec change no longer removes a different binding.",
+		"[Quick Grid]: Macros that share a name can each be put on the custom deck by dragging them onto a field.",
 		"[HoverCast]: Umlaut keys bound by pressing them over a spell in the picker now cast on clients that report them in lowercase. Such a binding has to be set again once.",
 		'[Loot Feed]: Internal Blizzard tracking currencies such as "11.0 Delves - System - Season ..." no longer show up.',
 		"[Location Panel]: Opening and closing the world map with a click on the panel no longer taints the map, which caused 'secret number' errors on map tooltips (quest hubs, area events). The map can now also be opened and closed this way in combat.",
