@@ -179,18 +179,3 @@ function MER:UpdateProfiles(_)
 
 	F.Event.TriggerEvent("MER.DatabaseUpdate")
 end
-
--- Deliberate Blizzard global override (see the taint audit): Blizzard's
--- ShouldShowMawBuffs tests C_UnitAuras data, which is secret while auras are
--- restricted and then errors when reached from tainted code (ElvUI's objective
--- tracker updates). The Maw buffs can't matter while auras are secret.
-local ShouldShowMawBuffs = _G.ShouldShowMawBuffs
-if ShouldShowMawBuffs and C_Secrets and C_Secrets.ShouldAurasBeSecret then
-	_G.ShouldShowMawBuffs = function()
-		if C_Secrets.ShouldAurasBeSecret() then
-			return false
-		end
-
-		return ShouldShowMawBuffs()
-	end
-end
