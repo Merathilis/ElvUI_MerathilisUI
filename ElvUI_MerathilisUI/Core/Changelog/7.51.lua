@@ -29,6 +29,7 @@ MER.Changelog[751] = {
 		"[Armory]: New wide layout of the character window. The item page is wider and shows the item names in quality color beside the slots, below them item level, sockets and enchant, over a glow in quality color. It is off by default, turn it on under Armory > General > Wide Layout, where you can also change the width.",
 		"[Armory]: A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance, its size can be changed in the options.",
 		"[NamePlates]: Pandemic Highlight puts a pulsing border around your own debuffs on enemy nameplates while you can refresh them without losing duration. On by default, color, border size and pulse can be changed under NamePlates > Indicators. Idea from Platynator.",
+		"[Misc]: 'Block Group Invites' declines group invites from strangers. Friends, Battle.net friends and guild members always get through, and so does every invite for two minutes after you asked to join a group yourself. A chat message names who invited you. Off by default, under Misc > General. Idea from LuckyoneUI.",
 	},
 	IMPROVEMENTS = {
 		"[Profiles]: Both cooldown rows of the SkironCooldownManager profile now size their icons by the number of icons your talents really show, so they end flush with the player power bar on every class and spec. Many icons are split evenly into two rows, which no longer cover the power bar.",
