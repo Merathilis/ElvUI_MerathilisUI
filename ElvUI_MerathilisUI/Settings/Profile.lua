@@ -449,6 +449,10 @@ P.misc = {
 		greed = true,
 		transmog = true,
 	},
+	blockInvites = {
+		enable = false,
+		message = true, -- chat message with the name of the inviter
+	},
 	errorFilter = {
 		enable = false,
 		combatOnly = false, -- filter only in combat, out of combat every error shows

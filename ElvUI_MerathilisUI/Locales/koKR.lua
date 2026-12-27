@@ -3399,3 +3399,7 @@ L["Transmog Indicator Size"] = true
 L["The addon %s could not be loaded, so the options are not available. Please install MerathilisUI again, both folders are needed."] = true
 L["Puts a border around your own debuffs on enemy nameplates while you can refresh them without losing duration. Changes made in combat apply afterwards."] = true
 L["The border fades in and out while the debuff can be refreshed."] = true
+L["Block Group Invites"] = true
+L["Declines group invites from strangers. Friends, Battle.net friends and guild members always get through. After you asked to join a group yourself, every invite gets through for two minutes."] = true
+L["Shows in the chat who invited you."] = true
+L["Declined a group invite from %s."] = true

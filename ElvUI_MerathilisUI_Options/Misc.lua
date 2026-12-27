@@ -509,6 +509,33 @@ module:AddOptions(function()
 					},
 				},
 			}, "enable"),
+			blockInvites = module.ModuleCard("miscBlockInvites", {
+				order = 49.7,
+				name = L["Block Group Invites"],
+				get = function(info)
+					return E.db.mui.misc.blockInvites[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.blockInvites[info[#info]] = value
+					MI:BlockInvites()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["Declines group invites from strangers. Friends, Battle.net friends and guild members always get through. After you asked to join a group yourself, every invite gets through for two minutes."],
+					}),
+					message = {
+						order = 2,
+						type = "toggle",
+						name = L["Chat Message"],
+						desc = L["Shows in the chat who invited you."],
+						disabled = function()
+							return not E.db.mui.misc.blockInvites.enable
+						end,
+					},
+				},
+			}, "enable"),
 			copyMog = module.ModuleCard("miscCopyMog", {
 				order = 50,
 				name = L["Copy Transmog"],
