@@ -227,8 +227,30 @@ local function IsRefundable(bagID, slotID)
 	return (info and info.refundSeconds and info.refundSeconds > 0) or false
 end
 
+-- Did the player leave this bag out of junk selling (Blizzard's bag menu)?
+local function IsJunkSaleOff(bagID)
+	if bagID == 0 then
+		return C_Container.GetBackpackSellJunkDisabled and C_Container.GetBackpackSellJunkDisabled() or false
+	end
+
+	local flag = Enum.BagSlotFlags and Enum.BagSlotFlags.ExcludeJunkSell
+	return flag and C_Container.GetBagSlotFlag and C_Container.GetBagSlotFlag(bagID, flag) or false
+end
+
+-- Junk that may be sold from this bag. One left out of junk selling keeps its
+-- greys, only items marked by hand sell from it.
+local function IsSellableJunk(info, markedOnly)
+	if not module:IsJunkItem(info.itemID, info.quality) then
+		return false
+	end
+
+	return not markedOnly
+		or (module:IsJunkMarkerEnabled() and (module.db.itemAssignments or {})[info.itemID] == module.JUNK_KEY)
+end
+
 local function NextJunkSlot()
 	for _, bagID in ipairs(module.BAG_IDS) do
+		local markedOnly = IsJunkSaleOff(bagID)
 		for slotID = 1, C_Container_GetContainerNumSlots(bagID) do
 			local info = C_Container_GetContainerItemInfo(bagID, slotID)
 			if
@@ -236,7 +258,7 @@ local function NextJunkSlot()
 				and info.itemID
 				and not info.isLocked
 				and not info.hasNoValue
-				and module:IsJunkItem(info.itemID, info.quality)
+				and IsSellableJunk(info, markedOnly)
 				and not IsRefundable(bagID, slotID)
 			then
 				return bagID, slotID, info
@@ -256,9 +278,10 @@ function module:GetJunkValue()
 	local value = 0
 
 	for _, bagID in ipairs(module.BAG_IDS) do
+		local markedOnly = IsJunkSaleOff(bagID)
 		for slotID = 1, C_Container_GetContainerNumSlots(bagID) do
 			local info = C_Container_GetContainerItemInfo(bagID, slotID)
-			if info and info.hyperlink and not info.hasNoValue and module:IsJunkItem(info.itemID, info.quality) then
+			if info and info.hyperlink and not info.hasNoValue and IsSellableJunk(info, markedOnly) then
 				value = value + GetSellValue(info)
 			end
 		end

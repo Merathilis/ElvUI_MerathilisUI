@@ -3214,7 +3214,51 @@ function module:AutoDepositToBank()
 
 	local isWarbandView = module.bankViewMode == "WARBAND_ALL" or module.bankViewMode == "ONEWARBAND"
 	local bankType = isWarbandView and WARBAND_BANK_TYPE or CHARACTER_BANK_TYPE
+	if bankType == WARBAND_BANK_TYPE and module:AnyDepositLosesRefund() then
+		module:ShowDepositAllConfirm()
+		return
+	end
+
 	BankAPI.AutoDeposit(bankType)
+end
+
+-- True when a bag item the Warband bank takes can still be refunded, which
+-- the deposit would end
+function module:AnyDepositLosesRefund()
+	for _, bagID in ipairs(module.BAG_IDS) do
+		for slotID = 1, C_Container_GetContainerNumSlots(bagID) do
+			local location = ItemLocation:CreateFromBagAndSlot(bagID, slotID)
+			if
+				C_Item.DoesItemExist(location)
+				and C_Item.CanBeRefunded(location)
+				and C_Bank.IsItemAllowedInBankType(WARBAND_BANK_TYPE, location)
+			then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+-- The question Blizzard's own deposit button asks
+function module:ShowDepositAllConfirm()
+	if not E.PopupDialogs.MER_BAGS_DEPOSIT_ALL_CONFIRM then
+		E.PopupDialogs.MER_BAGS_DEPOSIT_ALL_CONFIRM = {
+			text = ACCOUNT_BANK_DEPOSIT_ALL_NO_REFUND_CONFIRM,
+			button1 = _G.ACCEPT,
+			button2 = _G.CANCEL,
+			OnAccept = function()
+				if module.isBankOpen then
+					BankAPI.AutoDeposit(WARBAND_BANK_TYPE)
+				end
+			end,
+			timeout = 0,
+			hideOnEscape = 1,
+		}
+	end
+
+	E:StaticPopup_Show("MER_BAGS_DEPOSIT_ALL_CONFIRM")
 end
 
 -------------------------------------------------------------------------------
