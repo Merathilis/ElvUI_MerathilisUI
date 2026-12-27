@@ -380,6 +380,76 @@ module:AddOptions(function()
 					}),
 				},
 			}, "enable"),
+			groupJoinInfo = module.ModuleCard("miscGroupJoinInfo", {
+				order = 48.5,
+				name = L["Group Join Info"],
+				hidden = E.Forever,
+				get = function(info)
+					return E.db.mui.misc.groupJoinInfo[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.groupJoinInfo[info[#info]] = value
+					MI:GroupJoinInfo()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["After joining a group through the Group Finder, shows its location, difficulty and title."],
+					}),
+					window = {
+						order = 2,
+						type = "toggle",
+						name = L["Window"],
+						desc = L["Shows a small window. It hides on a click, when you leave the group or when you enter an instance."],
+						disabled = function()
+							return not E.db.mui.misc.groupJoinInfo.enable
+						end,
+					},
+					message = {
+						order = 3,
+						type = "toggle",
+						name = L["Chat Message"],
+						disabled = function()
+							return not E.db.mui.misc.groupJoinInfo.enable
+						end,
+					},
+					keystones = {
+						order = 4,
+						type = "toggle",
+						name = L["Matching Keystones"],
+						desc = L["For a Mythic+ group, also shows which members have a keystone for its dungeon. This needs an addon on their side that shares the keystone, e.g. WindTools, Details! or BigWigs."],
+						disabled = function()
+							return not E.db.mui.misc.groupJoinInfo.enable
+						end,
+					},
+					duration = {
+						order = 5,
+						type = "range",
+						name = L["Duration"],
+						desc = L["How long the window stays on screen, in seconds. At 0 it stays until you click it."],
+						min = 0,
+						max = 120,
+						step = 5,
+						disabled = function()
+							local db = E.db.mui.misc.groupJoinInfo
+							return not (db.enable and db.window)
+						end,
+					},
+					test = {
+						order = 6,
+						type = "execute",
+						name = L["Test"],
+						func = function()
+							MI:TestGroupJoinInfo()
+						end,
+						disabled = function()
+							local db = E.db.mui.misc.groupJoinInfo
+							return not (db.enable and db.window)
+						end,
+					},
+				},
+			}, "enable"),
 			bulkBuy = module.ModuleCard("miscBulkBuy", {
 				order = 49,
 				name = L["Bulk Buy"],

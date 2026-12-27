@@ -2282,6 +2282,7 @@ function MER:DeveloperSettings()
 	E.db["mui"]["misc"]["lootConfirm"]["enable"] = true
 	E.db["mui"]["misc"]["errorFilter"]["enable"] = true
 	E.db["mui"]["misc"]["blockInvites"]["enable"] = true
+	E.db["mui"]["misc"]["groupJoinInfo"]["enable"] = true
 	E.db["mui"]["tooltip"]["buffs"]["enable"] = true
 	E.db["mui"]["tooltip"]["pinnedLinks"]["enable"] = true
 	E.db["mui"]["nameplates"]["targetEmphasis"]["enable"] = true

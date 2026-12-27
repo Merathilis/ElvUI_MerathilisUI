@@ -434,6 +434,13 @@ P.misc = {
 	teleportPrompt = {
 		enable = true,
 	},
+	groupJoinInfo = {
+		enable = false,
+		window = true,
+		message = true,
+		keystones = true, -- members whose keystone fits the dungeon of a Mythic+ group
+		duration = 10, -- seconds the window stays, 0 = until clicked
+	},
 	fishing = {
 		enable = false,
 		easyCast = true,

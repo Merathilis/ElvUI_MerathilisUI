@@ -18,6 +18,7 @@
 	<Script file="GroupFinder.lua"/>
 	<Script file="GroupFinderRegions.lua"/>
 	<Script file="GroupFinderFilter.lua"/>
+	<Script file="GroupJoinInfo.lua"/>
 	<Script file="GuildBest.lua"/>
 	<Script file="IconSearch.lua"/>
 	<Script file="LootConfirm.lua"/>
