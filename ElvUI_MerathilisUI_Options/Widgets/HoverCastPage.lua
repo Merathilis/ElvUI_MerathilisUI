@@ -1370,8 +1370,8 @@ function BuildPage(self)
 	local rightY = 0
 	for i, sb in ipairs(HC:GetSpecBindings()) do
 		local isSel = selectedSide == "spec" and selectedIndex == i
-		BuildTile(self, rightChild, rightY, sidebarW, sb, isSel, "spec", i, function(idx)
-			HC:RemoveSpecBinding(idx)
+		BuildTile(self, rightChild, rightY, sidebarW, sb, isSel, "spec", i, function()
+			HC:RemoveSpecBinding(sb)
 			HC.selSide, HC.selIndex = nil, nil
 			RebuildPage(self)
 		end)

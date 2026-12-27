@@ -293,6 +293,9 @@ local pendingApply = false
 local lastRosterCtx = nil -- content gate: last context a roster update saw
 local ccInitialized = false
 local lastBindingCount = 0
+-- Mouse-button keys written on the frames since the last repaint, key string ->
+-- parsed key. Kept apart from the bindings, which the options edit in place.
+local paintedClicks = {}
 local lastHoverCount = 0
 local pendingSetEnabled = nil -- deferred SetEnabled value when toggled in combat
 
@@ -2404,6 +2407,7 @@ local function DoRegisterFrame(frame)
 			local aType, spellName, macrotext = ResolveBinding(b)
 			if aType then
 				if parsed.isMouseButton and parsed.buttonNum and parsed.buttonNum <= 5 then
+					paintedClicks[b.key] = parsed
 					SetClickAttr(frame, parsed, aType, spellName, macrotext, b.oocOnly)
 				else
 					SetKeyAttr(frame, i, aType, spellName, macrotext, b.oocOnly)
@@ -2423,14 +2427,8 @@ local function DoUnregisterFrame(frame)
 	end
 	registeredFrames[frame] = nil
 
-	local bindings = burst.Get()
-	for _, b in ipairs(bindings) do
-		if IsFrameBinding(b) and b.key then
-			local parsed = ParseKeyString(b.key)
-			if parsed.isMouseButton and parsed.buttonNum and parsed.buttonNum <= 5 then
-				ClearClickAttr(frame, parsed)
-			end
-		end
+	for _, parsed in pairs(paintedClicks) do
+		ClearClickAttr(frame, parsed)
 	end
 	ClearKeyAttrs(frame, lastBindingCount)
 
@@ -2621,8 +2619,6 @@ end
 -------------------------------------------------------------------------------
 --  Apply bindings to all registered frames + global button
 -------------------------------------------------------------------------------
-local prevBindings = {}
-
 function module:ApplyBindings()
 	if not ccInitialized then
 		pendingApply = true
@@ -2677,17 +2673,13 @@ function module:ApplyBindings()
 	-- Frame-based bindings
 	---------------------------------------------------------------
 	for frame in pairs(registeredFrames) do
-		for _, pb in ipairs(prevBindings) do
-			if IsFrameBinding(pb.b) then
-				local parsed = ParseKeyString(pb.b.key)
-				if parsed.isMouseButton and parsed.buttonNum and parsed.buttonNum <= 5 then
-					ClearClickAttr(frame, parsed)
-				end
-			end
+		for _, parsed in pairs(paintedClicks) do
+			ClearClickAttr(frame, parsed)
 		end
 		ClearKeyAttrs(frame, lastBindingCount)
 	end
 	ClearKeyAttrs(bindProxy, lastBindingCount)
+	wipe(paintedClicks)
 
 	for frame in pairs(registeredFrames) do
 		for _, fb in ipairs(frameBindings) do
@@ -2695,6 +2687,7 @@ function module:ApplyBindings()
 			local aType, spellName, macrotext = ResolveBinding(fb.b)
 			if aType then
 				if parsed.isMouseButton and parsed.buttonNum and parsed.buttonNum <= 5 then
+					paintedClicks[fb.b.key] = parsed
 					SetClickAttr(frame, parsed, aType, spellName, macrotext, fb.b.oocOnly)
 				else
 					SetKeyAttr(frame, fb.idx, aType, spellName, macrotext, fb.b.oocOnly)
@@ -2728,6 +2721,11 @@ function module:ApplyBindings()
 	-- the cursor can't strand it cleared. mer_hoveractive gates SetBindingClick
 	-- to the become-active edge only. globalBtn's macro re-evaluates at cast
 	-- time, so a press fires on whatever is hovered.
+	-- While mounted, flying, in a vehicle or on an override bar the macro keys
+	-- are left to the game: mer_hover_set reads that itself (mer_hoverguard) and
+	-- clears them instead, and the driver's "guard" state runs it again when that
+	-- changes with a unit under the cursor. Target and Menu keys carry no macro
+	-- and stay, as self-cast keys do.
 	---------------------------------------------------------------
 	-- Retires the previous driver and wipes prior override bindings (teardown
 	-- also resets mer_hoveractive), then rebuilds
@@ -2741,6 +2739,7 @@ function module:ApplyBindings()
 	local hoverClearLines = {}
 	local hoverSharedLines = {}
 	local hoverAlwaysLines = {}
+	local guardKeys = false
 	local gbName = globalBtn:GetName()
 
 	for hi, hb in ipairs(hoverBindings) do
@@ -2778,8 +2777,12 @@ function module:ApplyBindings()
 			-- Routes the key/button to the global button for EVERY action type:
 			-- the global button is a SecureActionButton, which the unit button
 			-- menu/target gate does not touch
-			hoverSetLines[#hoverSetLines + 1] =
-				format([[self:SetBindingClick(true, %q, %q, %q)]], hb.b.key, gbName, suffix)
+			local setLine = format([[self:SetBindingClick(true, %q, %q, %q)]], hb.b.key, gbName, suffix)
+			if mt and not always then
+				guardKeys = true
+				setLine = format([[if mer_hoverguard then self:ClearBinding(%q) else %s end]], hb.b.key, setLine)
+			end
+			hoverSetLines[#hoverSetLines + 1] = setLine
 			-- Keys the per-frame keyboard teardown also clears on this header
 			if frameKeys[hb.b.key] then
 				hoverSharedLines[#hoverSharedLines + 1] = hoverSetLines[#hoverSetLines]
@@ -2796,7 +2799,13 @@ function module:ApplyBindings()
 	-- Hover set/clear bodies: stored as header attributes, invoked via
 	-- RunAttribute from both the OnEnter wrap and the state driver, so they
 	-- always run with self=header (owner of the override bindings)
-	header:SetAttribute("mer_hover_set", tconcat(hoverSetLines, "\n"))
+	local hoverSet = tconcat(hoverSetLines, "\n")
+	if guardKeys then
+		hoverSet = [[mer_hoverguard = SecureCmdOptionParse("[mounted][flying][vehicleui][overridebar] guard") == "guard"]]
+			.. "\n"
+			.. hoverSet
+	end
+	header:SetAttribute("mer_hover_set", hoverSet)
 	header:SetAttribute("mer_hover_clear", tconcat(hoverClearLines, "\n"))
 	header:SetAttribute("mer_hover_shared", tconcat(hoverSharedLines, "\n"))
 	-- Re-run after every teardown that may have cleared a self-cast key
@@ -2807,7 +2816,7 @@ function module:ApplyBindings()
 	-- header owns in one shot (they re-establish on next hover). A per-key list
 	-- is fragile: when the LAST binding is unbound the state driver isn't
 	-- re-registered, so it could miss an override still active from a hover.
-	header.ccClearScript = "self:ClearBindings()\nmer_hoveractive = false\nmer_iconhold = nil"
+	header.ccClearScript = "self:ClearBindings()\nmer_hoveractive = false\nmer_hoverguard = false\nmer_iconhold = nil"
 
 	-- The teardown wiped every override, the self-cast keys included. Bind them
 	-- before the driver registers: registering resolves it at once, and its
@@ -2826,7 +2835,7 @@ function module:ApplyBindings()
 			-- keyboard teardown once the cursor is off it or on another unit.
 			if mer_iconhold then
 				local f = mer_iconhold
-				if newstate == "on" and f:IsUnderMouse() then
+				if (newstate == "on" or newstate == "guard") and f:IsUnderMouse() then
 					self:SetAttribute("state-mer_cc", "hold")
 				else
 					mer_iconhold = nil
@@ -2836,8 +2845,8 @@ function module:ApplyBindings()
 					self:RunAttribute("mer_hover_always")
 				end
 			end
-			if newstate == "on" then
-				if not mer_hoveractive then
+			if newstate == "on" or newstate == "guard" then
+				if not mer_hoveractive or (mer_hoverguard or false) ~= (newstate == "guard") then
 					self:RunAttribute("mer_hover_set")
 					mer_hoveractive = true
 					-- A rebuild under the cursor wiped the hovered frame's keys too
@@ -2860,15 +2869,17 @@ function module:ApplyBindings()
 		-- the bindings without touching it: reset it so a rebuild while a unit
 		-- is moused over still delivers "on".
 		header:SetAttribute("state-mer_cc", nil)
-		RegisterStateDriver(header, "mer_cc", "[@mouseover,exists] on; off")
+		RegisterStateDriver(
+			header,
+			"mer_cc",
+			guardKeys
+					and "[@mouseover,exists,nomounted,noflying,novehicleui,nooverridebar] on; [@mouseover,exists] guard; off"
+				or "[@mouseover,exists] on; off"
+		)
 	end
 
 	lastBindingCount = #bindings
 	lastHoverCount = #hoverBindings
-	prevBindings = {}
-	for i, b in ipairs(bindings) do
-		prevBindings[i] = { b = b, idx = i }
-	end
 end
 
 -------------------------------------------------------------------------------
@@ -2893,17 +2904,25 @@ function module:AddSpecBinding(binding)
 	self:ApplyBindings()
 end
 
-function module:RemoveSpecBinding(index)
+-- Takes the binding itself: a page drawn before a spec change still shows the
+-- old spec's tiles, whose indexes mean other bindings in the current list
+function module:RemoveSpecBinding(binding)
 	local cc = GetClickCastDB()
 	if not cc then
 		return
 	end
 	local specID = GetCurrentSpecID()
-	if not specID or not cc.specs[specID] then
+	local list = specID and cc.specs[specID]
+	if not list then
 		return
 	end
-	tremove(cc.specs[specID], index)
-	self:ApplyBindings()
+	for i, b in ipairs(list) do
+		if b == binding then
+			tremove(list, i)
+			self:ApplyBindings()
+			return
+		end
+	end
 end
 
 function module:AddGlobalBinding(binding)
