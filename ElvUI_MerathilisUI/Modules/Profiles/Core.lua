@@ -46,6 +46,8 @@ function module:Initialize()
 		return
 	end
 
+	self:InitializeSkironCooldownManager()
+
 	self.Initialized = true
 end
 
