@@ -2790,6 +2790,8 @@ L["Colors the names of groups that are new since your last search green, and tho
 L["Members In Tooltip"] = "툴팁에 멤버 표시"
 L["Lists the group members by role in the tooltip. With the Group Info tooltip of WindTools, only the names are added."] =
 	"툴팁에 그룹 멤버를 역할별로 나열합니다. WindTools의 그룹 정보 툴팁이 있으면 이름만 추가됩니다."
+L["Member Icons"] = true
+L["Shows the specialization icon in front of each name in the tooltip instead of the class and specialization as text, or the class icon if the specialization is unknown."] = true
 L["Region Tags"] = "지역 태그"
 L["Shows where the group leader plays from after the activity: the region on US realms (NA, OCE, MEX, BRA), the realm language on EU realms (EN, DE, FR, ES, IT, PT, RU)."] = true
 L["Region Flags"] = true

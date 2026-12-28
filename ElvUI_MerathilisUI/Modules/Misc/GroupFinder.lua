@@ -28,12 +28,16 @@ local wipe = wipe
 
 local C_AddOns_IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local C_LFGList = C_LFGList
+local C_SpecializationInfo_GetNumSpecializationsForClassID = C_SpecializationInfo.GetNumSpecializationsForClassID
 local CreateAtlasMarkup = CreateAtlasMarkup
 local CreateFrame = CreateFrame
 local GameTooltip = GameTooltip
+local GetClassInfo = GetClassInfo
+local GetNumClasses = GetNumClasses
 local GetNumSavedInstances = GetNumSavedInstances
 local GetSavedInstanceEncounterInfo = GetSavedInstanceEncounterInfo
 local GetSavedInstanceInfo = GetSavedInstanceInfo
+local GetSpecializationInfoForClassID = GetSpecializationInfoForClassID
 local canaccesstable = canaccesstable
 local issecretvalue = issecretvalue
 
@@ -526,6 +530,42 @@ end
 -------------------------------------------------------------------------------
 -- Tooltip: members by role
 -------------------------------------------------------------------------------
+local specIcons -- class file -> localized spec name -> icon, built on first use
+
+local function SpecIcon(class, specName)
+	if not specIcons then
+		specIcons = {}
+		for classIndex = 1, GetNumClasses() do
+			local _, file, classID = GetClassInfo(classIndex)
+			if file and classID then
+				local icons = {}
+				for specIndex = 1, C_SpecializationInfo_GetNumSpecializationsForClassID(classID) do
+					-- Some languages name a spec differently for male and female characters
+					for sex = 2, 3 do
+						local _, name, _, icon = GetSpecializationInfoForClassID(classID, specIndex, sex)
+						if name and icon then
+							icons[name] = icon
+						end
+					end
+				end
+				specIcons[file] = icons
+			end
+		end
+	end
+
+	return specIcons[class] and specIcons[class][specName]
+end
+
+-- The member's spec icon as text, the class icon while the spec is not known
+local function MemberIcon(player)
+	local spec = player.specName
+	local icon = spec and not IsSecret(spec) and SpecIcon(player.classFilename, spec)
+	if icon then
+		return format("|T%s:14:14:0:0:64:64:5:59:5:59|t", icon)
+	end
+	return CreateAtlasMarkup("classicon-" .. player.classFilename:lower(), 14, 14)
+end
+
 local function MemberName(player)
 	local name = player.name and not IsSecret(player.name) and player.name
 	if not name then
@@ -582,11 +622,15 @@ function module:AddMemberTooltip(tooltip, resultID)
 			)
 		)
 
+	local showIcons = self.db.memberIcons
 	if namesOnly then
 		local names = {}
 		for _, role in ipairs(ROLE_ORDER) do
 			for _, player in ipairs(byRole[role]) do
-				names[#names + 1] = MemberName(player)
+				local name = MemberName(player)
+				if name then
+					names[#names + 1] = showIcons and (MemberIcon(player) .. " " .. name) or name
+				end
 			end
 		end
 		if #names == 0 then
@@ -607,14 +651,18 @@ function module:AddMemberTooltip(tooltip, resultID)
 				added = true
 			end
 
-			local color = E:ClassColor(player.classFilename, false) or _G.NORMAL_FONT_COLOR
-			local className = (not IsSecret(player.className) and player.className) or player.classFilename
-			local spec = player.specName and not IsSecret(player.specName) and player.specName
-			local left = CreateAtlasMarkup(ROLE_ATLAS[role], 12, 12)
-				.. " "
-				.. (spec and (spec .. " ") or "")
-				.. className
-			tooltip:AddDoubleLine(left, MemberName(player) or "", color.r, color.g, color.b, 1, 1, 1)
+			local roleIcon = CreateAtlasMarkup(ROLE_ATLAS[role], 12, 12)
+			local name = MemberName(player)
+			if showIcons and name then
+				tooltip:AddLine(roleIcon .. " " .. MemberIcon(player) .. " " .. name, 1, 1, 1)
+			else
+				-- Without a name the spec and class stay text, an icon alone says too little
+				local color = E:ClassColor(player.classFilename, false) or _G.NORMAL_FONT_COLOR
+				local className = (not IsSecret(player.className) and player.className) or player.classFilename
+				local spec = player.specName and not IsSecret(player.specName) and player.specName
+				local left = roleIcon .. " " .. (spec and (spec .. " ") or "") .. className
+				tooltip:AddDoubleLine(left, name or "", color.r, color.g, color.b, 1, 1, 1)
+			end
 		end
 	end
 

@@ -487,6 +487,7 @@ P.misc = {
 		missingRoles = true,
 		nameColors = true,
 		memberTooltip = true,
+		memberIcons = true, -- spec / class icon before the names in the tooltip
 		regionTags = true,
 		regionFlags = false, -- the country flag instead of the region text
 		groupNotes = true, -- the group's note in the row, after the play style

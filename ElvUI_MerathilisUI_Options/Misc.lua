@@ -1246,14 +1246,23 @@ module:AddOptions(function()
 						name = L["Members In Tooltip"],
 						desc = L["Lists the group members by role in the tooltip. With the Group Info tooltip of WindTools, only the names are added."],
 					},
-					regionTags = {
+					memberIcons = {
 						order = 5,
+						type = "toggle",
+						name = F.NewFeatureText(L["Member Icons"]),
+						desc = L["Shows the specialization icon in front of each name in the tooltip instead of the class and specialization as text, or the class icon if the specialization is unknown."],
+						disabled = function()
+							return not E.db.mui.misc.groupFinder.enable or not E.db.mui.misc.groupFinder.memberTooltip
+						end,
+					},
+					regionTags = {
+						order = 6,
 						type = "toggle",
 						name = L["Region Tags"],
 						desc = L["Shows where the group leader plays from after the activity: the region on US realms (NA, OCE, MEX, BRA), the realm language on EU realms (EN, DE, FR, ES, IT, PT, RU)."],
 					},
 					regionFlags = {
-						order = 6,
+						order = 7,
 						type = "toggle",
 						name = L["Region Flags"],
 						desc = L["Shows a flag instead of the region text."],
@@ -1262,7 +1271,7 @@ module:AddOptions(function()
 						end,
 					},
 					groupNotes = {
-						order = 7,
+						order = 8,
 						type = "toggle",
 						name = L["Group Notes"],
 						desc = L["Shows the note of a group in its row, after the play style. Blizzard only shows it in the tooltip."],
