@@ -40,6 +40,7 @@ MER.Changelog[751] = {
 		"[Performance]: The options are now their own addon 'ElvUI_MerathilisUI_Options', which only loads when you open the ElvUI options. Until then it saves about 2 MB of memory and a bit of loading time. If you install MerathilisUI by hand, copy both folders.",
 		"[Performance]: Less work for the Cursor Ring while the mouse rests, the Buff Reminder in combat and Name Hover on units without a quest.",
 		"[Buff Reminder]: The Raid Buff Overview only re-counts a member when a raid buff was gained or lost, instead of on every aura change in the group.",
+		"[Group Finder]: The member list in the tooltip shows the specialization icon in front of each name instead of the class and specialization as text. Can be turned off with 'Member Icons' under Misc > Group Finder.",
 		"[HoverCast]: The middle options column scrolls with the mouse wheel when a binding's options run past the bottom of the window, and keeps its position while you edit the same binding.",
 	},
 }
