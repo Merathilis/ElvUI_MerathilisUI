@@ -121,6 +121,27 @@ function module.MatchCategoryRules(rules, itemLink, bagID, slotID, quality)
 	return true
 end
 
+-- Whether a rule keeps a grey item out of the junk: the first category in
+-- sidebar order whose rules it fits, unless these ask for Poor quality
+-- themselves. While the item data is still loading it is kept as well.
+function module:IsGreyKeptByRules(itemLink, bagID, slotID, quality)
+	-- GetCategories (cached) sets the flag
+	local categories = module:GetCategories()
+	if not (itemLink and module._hasRuleCategories) then
+		return false
+	end
+	if not C_Item_GetItemInfo(itemLink) then
+		return true
+	end
+
+	for _, cat in ipairs(categories) do
+		if cat.rules and module.MatchCategoryRules(cat.rules, itemLink, bagID, slotID, quality) then
+			return not (cat.rules.quality and cat.rules.quality[Enum.ItemQuality.Poor])
+		end
+	end
+	return false
+end
+
 -------------------------------------------------------------------------------
 --  Editing
 -------------------------------------------------------------------------------

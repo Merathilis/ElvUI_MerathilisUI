@@ -45,8 +45,9 @@ end
 
 -- Grey items, and while the Junk Marker is on also marked items (and not the
 -- grey ones the player unmarked or filed into another category). quality is
--- optional, callers that already have it skip the lookup.
-function module:IsJunkItem(itemID, quality)
+-- optional, callers that already have it skip the lookup. With the item's link
+-- and slot, a grey item that a category rule files elsewhere is no junk either.
+function module:IsJunkItem(itemID, quality, itemLink, bagID, slotID)
 	if not itemID then
 		return false
 	end
@@ -71,11 +72,11 @@ function module:IsJunkItem(itemID, quality)
 		quality = C_Item_GetItemQualityByID(itemID)
 	end
 
-	return quality == ITEMQUALITY_POOR
+	return quality == ITEMQUALITY_POOR and not module:IsGreyKeptByRules(itemLink, bagID, slotID, quality)
 end
 
 -- Flips what IsJunkItem reports for this item.
-function module:ToggleJunkMark(itemID, quality)
+function module:ToggleJunkMark(itemID, quality, itemLink, bagID, slotID)
 	if not itemID or not module:IsJunkMarkerEnabled() then
 		return
 	end
@@ -83,13 +84,13 @@ function module:ToggleJunkMark(itemID, quality)
 	local db = module.db
 	db.junkExcluded = db.junkExcluded or {}
 
-	if module:IsJunkItem(itemID, quality) then
+	if module:IsJunkItem(itemID, quality, itemLink, bagID, slotID) then
 		if db.itemAssignments and db.itemAssignments[itemID] == module.JUNK_KEY then
 			module:ClearItemAssignment(itemID)
 		end
 
 		-- A grey item is junk on its own, without a mark
-		if module:IsJunkItem(itemID, quality) then
+		if module:IsJunkItem(itemID, quality, itemLink, bagID, slotID) then
 			db.junkExcluded[itemID] = true
 		end
 	else
@@ -148,7 +149,7 @@ end
 function module:ToggleJunkMarkForSlot(bagID, slotID)
 	local info = bagID and slotID and C_Container_GetContainerItemInfo(bagID, slotID)
 	if info and info.itemID then
-		module:ToggleJunkMark(info.itemID, info.quality)
+		module:ToggleJunkMark(info.itemID, info.quality, info.hyperlink, bagID, slotID)
 	end
 end
 
@@ -239,8 +240,8 @@ end
 
 -- Junk that may be sold from this bag. One left out of junk selling keeps its
 -- greys, only items marked by hand sell from it.
-local function IsSellableJunk(info, markedOnly)
-	if not module:IsJunkItem(info.itemID, info.quality) then
+local function IsSellableJunk(info, markedOnly, bagID, slotID)
+	if not module:IsJunkItem(info.itemID, info.quality, info.hyperlink, bagID, slotID) then
 		return false
 	end
 
@@ -258,7 +259,7 @@ local function NextJunkSlot()
 				and info.itemID
 				and not info.isLocked
 				and not info.hasNoValue
-				and IsSellableJunk(info, markedOnly)
+				and IsSellableJunk(info, markedOnly, bagID, slotID)
 				and not IsRefundable(bagID, slotID)
 			then
 				return bagID, slotID, info
@@ -281,7 +282,7 @@ function module:GetJunkValue()
 		local markedOnly = IsJunkSaleOff(bagID)
 		for slotID = 1, C_Container_GetContainerNumSlots(bagID) do
 			local info = C_Container_GetContainerItemInfo(bagID, slotID)
-			if info and info.hyperlink and not info.hasNoValue and IsSellableJunk(info, markedOnly) then
+			if info and info.hyperlink and not info.hasNoValue and IsSellableJunk(info, markedOnly, bagID, slotID) then
 				value = value + GetSellValue(info)
 			end
 		end

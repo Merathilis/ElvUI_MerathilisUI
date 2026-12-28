@@ -3179,8 +3179,9 @@ function module:VendorGrays()
 		return
 	end
 
-	-- Blizzard's bulk sell knows nothing about the Never Junk list either
-	if module:IsJunkMarkerEnabled() or next(module.db.junkExcluded or {}) then
+	-- Blizzard's bulk sell knows nothing about the Never Junk list and the
+	-- category rules either
+	if module:IsJunkMarkerEnabled() or next(module.db.junkExcluded or {}) or module._hasRuleCategories then
 		module:SellJunk()
 		return
 	end
@@ -3622,7 +3623,7 @@ module.PositionSlotText = PositionSlotText
 
 -- Same junk definition Vendor Grays uses (module:IsJunkItem, JunkMarker.lua):
 -- grey items plus marked ones, minus whatever can't be sold at all.
-local function GetQuestAndJunkInfo(bagID, slotID, itemID, quality, hasNoValue)
+local function GetQuestAndJunkInfo(bagID, slotID, itemID, quality, hasNoValue, itemLink)
 	local questID, isActiveQuest
 	local questInfo = C_Container_GetContainerItemQuestInfo(bagID, slotID)
 	if questInfo then
@@ -3630,7 +3631,7 @@ local function GetQuestAndJunkInfo(bagID, slotID, itemID, quality, hasNoValue)
 		isActiveQuest = questInfo.isActive
 	end
 
-	local isJunk = not hasNoValue and module:IsJunkItem(itemID, quality)
+	local isJunk = not hasNoValue and module:IsJunkItem(itemID, quality, itemLink, bagID, slotID)
 
 	return questID, isActiveQuest, isJunk
 end
@@ -3859,7 +3860,7 @@ local function CollectItemsFromBags(bagIDList, scratch)
 					end
 
 					local questID, isActiveQuest, isJunk =
-						GetQuestAndJunkInfo(bagID, slotID, info.itemID, info.quality, info.hasNoValue)
+						GetQuestAndJunkInfo(bagID, slotID, info.itemID, info.quality, info.hasNoValue, info.hyperlink)
 
 					local isWarbound, isUntilEquipped = GetWarboundInfo(info.hyperlink, bagID, slotID)
 
@@ -4094,7 +4095,7 @@ local function CollectItemsByBagFrom(bagIDList, scratch)
 				scratch[bagID] = scratch[bagID] or {}
 
 				local questID, isActiveQuest, isJunk =
-					GetQuestAndJunkInfo(bagID, slotID, info.itemID, info.quality, info.hasNoValue)
+					GetQuestAndJunkInfo(bagID, slotID, info.itemID, info.quality, info.hasNoValue, info.hyperlink)
 
 				local isWarbound, isUntilEquipped = GetWarboundInfo(info.hyperlink, bagID, slotID)
 
