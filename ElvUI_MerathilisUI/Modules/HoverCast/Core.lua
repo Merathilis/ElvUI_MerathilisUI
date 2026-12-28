@@ -297,6 +297,7 @@ local lastBindingCount = 0
 -- parsed key. Kept apart from the bindings, which the options edit in place.
 local paintedClicks = {}
 local lastHoverCount = 0
+local wheelBound = false -- an active binding is on the mouse wheel
 local pendingSetEnabled = nil -- deferred SetEnabled value when toggled in combat
 
 -------------------------------------------------------------------------------
@@ -2551,6 +2552,27 @@ function module:SetAllFrames(enabled)
 	end
 end
 
+local function IsWheelKey(key)
+	return key ~= nil and key:find("MOUSEWHEEL", 1, true) ~= nil
+end
+
+-- Trigger Bindings on Down for the two buttons that bound keys click (a unit
+-- frame follows it through RegisterForClicks). A wheel notch has no release, so
+-- the wheel keys all click the bind proxy, which keeps the game's own setting
+-- while one is bound and the switch is off.
+local function SyncKeyEdge()
+	if not ccInitialized then
+		return
+	end
+	local cc = GetClickCastDB()
+	local down = (cc and cc.downClick) and true or false
+	globalBtn:SetAttribute("useOnKeyDown", down)
+	if wheelBound and not down then
+		down = nil
+	end
+	bindProxy:SetAttribute("useOnKeyDown", down)
+end
+
 function module:SetDownClick(enabled)
 	local cc = GetClickCastDB()
 	if not cc then
@@ -2561,6 +2583,7 @@ function module:SetDownClick(enabled)
 		pendingApply = true
 		return
 	end
+	SyncKeyEdge()
 	local dir = enabled and "AnyDown" or "AnyUp"
 	for frame in pairs(registeredFrames) do
 		if frame.RegisterForClicks then
@@ -2658,9 +2681,13 @@ function module:ApplyBindings()
 
 	local frameBindings = {}
 	local hoverBindings = {}
+	wheelBound = false
 	-- A "both" binding lands in BOTH lists: frame attributes for clicks on the
 	-- frames, plus the hover override for nameplates / world units
 	for i, b in ipairs(bindings) do
+		if IsWheelKey(b.key) then
+			wheelBound = true
+		end
 		if IsHoverBinding(b) then
 			hoverBindings[#hoverBindings + 1] = { b = b, idx = i }
 		end
@@ -2668,6 +2695,7 @@ function module:ApplyBindings()
 			frameBindings[#frameBindings + 1] = { b = b, idx = i }
 		end
 	end
+	SyncKeyEdge()
 
 	---------------------------------------------------------------
 	-- Frame-based bindings
@@ -2734,18 +2762,19 @@ function module:ApplyBindings()
 		pcall(header.Execute, header, header.ccClearScript)
 	end
 	ClearHoverAttrs(globalBtn, lastHoverCount)
+	ClearHoverAttrs(bindProxy, lastHoverCount)
 
 	local hoverSetLines = {}
 	local hoverClearLines = {}
 	local hoverSharedLines = {}
 	local hoverAlwaysLines = {}
 	local guardKeys = false
-	local gbName = globalBtn:GetName()
 
 	for hi, hb in ipairs(hoverBindings) do
 		local suffix = "mer_hc_" .. hi
 		local aType, _, macrotext = ResolveBinding(hb.b)
 		if aType then
+			local btn = IsWheelKey(hb.b.key) and bindProxy or globalBtn
 			local mt
 			if aType == "spell" then
 				mt = BuildMacroText(hb.b)
@@ -2758,13 +2787,13 @@ function module:ApplyBindings()
 			end
 
 			if mt then
-				globalBtn:SetAttribute("type-" .. suffix, "macro")
-				globalBtn:SetAttribute("macrotext-" .. suffix, mt)
+				btn:SetAttribute("type-" .. suffix, "macro")
+				btn:SetAttribute("macrotext-" .. suffix, mt)
 			else
 				-- menu/target carry no macro conditional, so honor oocOnly via
 				-- the combat driver (present out of combat, cleared in combat)
 				SetGatedType(
-					globalBtn,
+					btn,
 					"type-" .. suffix,
 					aType,
 					hb.b.oocOnly and (aType == "togglemenu" or aType == "target")
@@ -2773,11 +2802,11 @@ function module:ApplyBindings()
 			-- A secure button drops the click when its unit does not exist, so a
 			-- self-cast key aims the button at the player; the macro picks the unit
 			local always = mt and HasSelfFallback(hb.b)
-			globalBtn:SetAttribute("unit-" .. suffix, always and "player" or "mouseover")
-			-- Routes the key/button to the global button for EVERY action type:
-			-- the global button is a SecureActionButton, which the unit button
-			-- menu/target gate does not touch
-			local setLine = format([[self:SetBindingClick(true, %q, %q, %q)]], hb.b.key, gbName, suffix)
+			btn:SetAttribute("unit-" .. suffix, always and "player" or "mouseover")
+			-- Routes the key/button to that button for EVERY action type: it is a
+			-- SecureActionButton, which the unit button menu/target gate does not
+			-- touch
+			local setLine = format([[self:SetBindingClick(true, %q, %q, %q)]], hb.b.key, btn:GetName(), suffix)
 			if mt and not always then
 				guardKeys = true
 				setLine = format([[if mer_hoverguard then self:ClearBinding(%q) else %s end]], hb.b.key, setLine)
@@ -2953,9 +2982,20 @@ local function BindingsShareCastPath(a, b)
 	return (IsFrameBinding(a) and IsFrameBinding(b)) or (IsHoverBinding(a) and IsHoverBinding(b))
 end
 
--- Calls fn for every OTHER active binding sharing the key and cast path, over
--- the globals and the active spec only (other specs are never active at the
--- same time). fn returning true stops the walk; returns whether it stopped.
+-- Two bindings whose contexts have none in common are never applied at the
+-- same time, so neither can take the other's key.
+local function BindingsShareCtx(a, b)
+	for _, ctx in ipairs(CC_CTX_ORDER) do
+		if CtxEnabled(a, ctx) and CtxEnabled(b, ctx) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Calls fn for every OTHER active binding sharing the key, the cast path and a
+-- context, over the globals and the active spec only (other specs are never
+-- active at the same time). fn returning true stops the walk; returns whether it stopped.
 local function ForEachKeySharer(excludeBinding, fn)
 	local keyStr = excludeBinding.key
 	local cc = keyStr and GetClickCastDB()
@@ -2967,6 +3007,7 @@ local function ForEachKeySharer(excludeBinding, fn)
 			b ~= excludeBinding
 			and IsBindingActive(b)
 			and b.key == keyStr
+			and BindingsShareCtx(excludeBinding, b)
 			and BindingsShareCastPath(excludeBinding, b)
 			and fn(b)
 		then
@@ -2981,6 +3022,7 @@ local function ForEachKeySharer(excludeBinding, fn)
 				b ~= excludeBinding
 				and IsBindingActive(b)
 				and b.key == keyStr
+				and BindingsShareCtx(excludeBinding, b)
 				and BindingsShareCastPath(excludeBinding, b)
 				and fn(b)
 			then
