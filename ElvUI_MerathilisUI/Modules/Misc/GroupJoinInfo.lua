@@ -20,10 +20,15 @@ end
 	The window hides after a set time, on a click, when you leave the group and when you enter
 	an instance. It has no secure parts, so it may show and hide in combat.
 
+	Queues (dungeon and raid finder, scenarios, battlegrounds, arenas): the chat message comes when
+	the queue pops. The window waits until you are inside: Blizzard's invite sits in the same place
+	on the screen, and only inside does the game tell which dungeon a random queue picked.
+
 	The Group Finder can hand out secret values. The location is left out then, and a secret
 	group title is only given to the font string, never compared or put in the chat.
 ]]
 
+local _G = _G
 local format = format
 local ipairs = ipairs
 local next = next
@@ -36,8 +41,13 @@ local type = type
 local wipe = wipe
 
 local CreateFrame = CreateFrame
+local GetBattlefieldStatus = GetBattlefieldStatus
 local GetDifficultyInfo = GetDifficultyInfo
+local GetInstanceInfo = GetInstanceInfo
+local GetLFGDungeonInfo = GetLFGDungeonInfo
+local GetLFGProposal = GetLFGProposal
 local GetRealZoneText = GetRealZoneText
+local GetTime = GetTime
 local IsInInstance = IsInInstance
 local UnitClassBase = UnitClassBase
 local UnitName = UnitName
@@ -53,15 +63,22 @@ local KI = W:GetModule("KeystoneInfo", true)
 local WIDTH = 280
 local PADDING = 8
 local LINE_HEIGHT = 18
-local HEIGHT = PADDING * 2 + LINE_HEIGHT * 3
+local ACCENT_GAP = 10 -- room for the colored line below the location
+local HEIGHT = PADDING * 2 + LINE_HEIGHT * 3 + ACCENT_GAP
 local HEIGHT_KEYSTONES = HEIGHT + LINE_HEIGHT
 local KEYSTONE_INTERVAL = 2 -- seconds between two looks at the group's keystones
 local KEYSTONE_CHECKS = 15
 local PARTY_UNITS = { "player", "party1", "party2", "party3", "party4" }
 local DIFFICULTY_KEYSTONE = 8 -- sample text of the test
+local ENTER_TIMEOUT = 120 -- seconds after which an accepted queue no longer counts for the next instance
 
 local frame, events, hideTimer, keystoneTicker
 local keystoneTexts, keystoneSeen = {}, {} -- matches found for the current group
+
+local awaitingProposal = false -- an invite is up whose data was not read yet
+local proposalText -- the dungeon or raid finder invite that is up
+local battlefieldTexts = {} -- the PvP invites that are up, by queue index
+local enteredText, enteredPvP, enteredAt -- the queue you are being ported for
 
 local function DB()
 	return E.db.mui.misc.groupJoinInfo
@@ -145,7 +162,7 @@ end
 
 local function CreateLine(index, size)
 	local line = F.CreateFS(frame, size, "", false)
-	local offset = -(PADDING + (index - 1) * LINE_HEIGHT)
+	local offset = -(PADDING + (index - 1) * LINE_HEIGHT + (index > 1 and ACCENT_GAP or 0))
 	line:ClearAllPoints()
 	line:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, offset)
 	line:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PADDING, offset)
@@ -158,7 +175,7 @@ local function Build()
 	-- Sits right above the Teleport Prompt, both can show for the same group
 	frame = CreateFrame("Button", "MER_GroupJoinInfo", E.UIParent)
 	frame:Size(WIDTH, HEIGHT)
-	frame:Point("TOP", E.UIParent, "TOP", 0, -125)
+	frame:Point("TOP", E.UIParent, "TOP", 0, -115)
 	frame:SetFrameStrata("DIALOG")
 	frame:SetTemplate("Transparent")
 	WS:CreateShadow(frame)
@@ -168,6 +185,16 @@ local function Build()
 
 	frame.Location = CreateLine(1, 14)
 	frame.Location:SetTextColor(1, 0.82, 0)
+
+	-- Same class colored line as below the header of Copy Chat
+	local cc = E.myClassColor
+	local accentOffset = -(PADDING + LINE_HEIGHT + ACCENT_GAP / 2)
+	local accent = frame:CreateTexture(nil, "ARTWORK")
+	accent:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, accentOffset)
+	accent:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, accentOffset)
+	accent:SetHeight(1)
+	accent:SetColorTexture(cc.r, cc.g, cc.b, 0.8)
+
 	frame.Difficulty = CreateLine(2, 12)
 	frame.Difficulty:SetTextColor(0.6, 0.8, 1)
 	frame.GroupName = CreateLine(3, 12)
@@ -293,9 +320,143 @@ function module:TestGroupJoinInfo()
 end
 
 -------------------------------------------------------------------------------
+-- Queues
+-------------------------------------------------------------------------------
+local function IsText(value)
+	return E:NotSecretValue(value) and type(value) == "string" and value ~= ""
+end
+
+local function ClearQueues()
+	awaitingProposal = false
+	proposalText = nil
+	wipe(battlefieldTexts)
+	enteredText, enteredPvP, enteredAt = nil, nil, nil
+end
+
+local function AnnounceQueue(text)
+	if DB().message then
+		F.Print(format(L["Queue ready: %s"], text))
+	end
+end
+
+local function ReadProposal()
+	if not awaitingProposal then
+		return
+	end
+
+	local exists, id, _, subtypeID, name, _, role, _, total, completed, _, _, _, _, silent = GetLFGProposal()
+	if not E:NotSecretValue(exists) or not exists then
+		return -- the data can follow with LFG_PROPOSAL_UPDATE
+	end
+
+	awaitingProposal = false
+	if silent or not IsText(name) then
+		return
+	end
+
+	local _, _, _, _, _, _, _, _, _, _, _, difficultyID = GetLFGDungeonInfo(id)
+	local difficulty = difficultyID and difficultyID > 0 and GetDifficultyInfo(difficultyID)
+	if difficulty and not strfind(name, difficulty, 1, true) then
+		name = format("%s (%s)", name, difficulty)
+	end
+
+	local parts = { name }
+	-- Blizzard shows no role for these two either
+	if subtypeID ~= _G.LFG_SUBTYPEID_SCENARIO and subtypeID ~= _G.LFG_SUBTYPEID_FLEXRAID then
+		if role and role ~= "NONE" and _G[role] then
+			tinsert(parts, _G[role])
+		end
+	end
+	-- Only worth a word when the group is already under way
+	if completed and total and completed > 0 then
+		tinsert(parts, format(_G.BOSSES_KILLED, completed, total))
+	end
+
+	proposalText = tconcat(parts, " - ")
+	AnnounceQueue(proposalText)
+end
+
+-- Called when the loading screen is gone and when the game reports the match as active
+local function ShowEntered()
+	if not enteredText then
+		return
+	end
+
+	if GetTime() - enteredAt > ENTER_TIMEOUT then
+		enteredText = nil
+		return
+	end
+
+	-- A match can turn active while you are still in the dungeon you queued from
+	local location, instanceType, _, difficulty = GetInstanceInfo()
+	if not IsInInstance() or (enteredPvP and instanceType ~= "pvp" and instanceType ~= "arena") then
+		return
+	end
+
+	local text = enteredText
+	enteredText = nil
+
+	if DB().window then
+		StopKeystones()
+		ShowWindow(IsText(location) and location or nil, IsText(difficulty) and difficulty or nil, text)
+	end
+end
+
+-------------------------------------------------------------------------------
 -- Events
 -------------------------------------------------------------------------------
 local handlers = {}
+
+function handlers.LFG_PROPOSAL_SHOW()
+	if DB().queues then
+		proposalText = nil
+		awaitingProposal = true
+		ReadProposal()
+	end
+end
+
+handlers.LFG_PROPOSAL_UPDATE = ReadProposal
+
+function handlers.LFG_PROPOSAL_FAILED()
+	awaitingProposal = false
+	proposalText = nil
+end
+
+function handlers.LFG_PROPOSAL_SUCCEEDED()
+	if proposalText then
+		enteredText, enteredPvP, enteredAt = proposalText, false, GetTime()
+		proposalText = nil
+	end
+end
+
+function handlers.UPDATE_BATTLEFIELD_STATUS(index)
+	if not DB().queues then
+		return
+	end
+
+	local status, name, _, rated, _, queueType, _, role = GetBattlefieldStatus(index)
+	if not E:NotSecretValue(status) then
+		return
+	end
+
+	if status == "confirm" then
+		-- Fires again and again while the invite is up
+		if not battlefieldTexts[index] and IsText(name) then
+			local hasRole = queueType == "BATTLEGROUND" and not rated and role and _G[role]
+			battlefieldTexts[index] = hasRole and format("%s - %s", name, hasRole) or name
+			AnnounceQueue(battlefieldTexts[index])
+		end
+	elseif battlefieldTexts[index] then
+		local text = battlefieldTexts[index]
+		battlefieldTexts[index] = nil
+		if status == "active" then
+			enteredText, enteredPvP, enteredAt = text, true, GetTime()
+			ShowEntered()
+		end
+	end
+end
+
+handlers.LOADING_SCREEN_DISABLED = ShowEntered
 
 function handlers.LFG_LIST_JOINED_GROUP(resultID, groupName)
 	local db = DB()
@@ -332,6 +493,7 @@ function module:GroupJoinInfo()
 		if events then
 			events:UnregisterAllEvents()
 		end
+		ClearQueues()
 		StopKeystones()
 		HideWindow()
 		return
@@ -354,6 +516,9 @@ function module:GroupJoinInfo()
 	end
 	if not db.keystones then
 		StopKeystones()
+	end
+	if not db.queues then
+		ClearQueues()
 	end
 end
 

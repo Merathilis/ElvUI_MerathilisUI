@@ -26,6 +26,7 @@
 	<Script file="ParagonRewards.lua"/>
 	<Script file="PetFilterTab.lua"/>
 	<Script file="PlayerAliases.lua"/>
+	<Script file="QueueStatus.lua"/>
 	<Script file="QueueTimer.lua"/>
 	<Script file="RaidInfoFrame.lua"/>
 	<Script file="StatusReport.lua"/>

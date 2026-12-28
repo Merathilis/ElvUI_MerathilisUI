@@ -439,7 +439,11 @@ P.misc = {
 		window = true,
 		message = true,
 		keystones = true, -- members whose keystone fits the dungeon of a Mythic+ group
+		queues = true, -- dungeon finder, raid finder and PvP queues
 		duration = 10, -- seconds the window stays, 0 = until clicked
+	},
+	queueStatus = {
+		enable = false,
 	},
 	fishing = {
 		enable = false,

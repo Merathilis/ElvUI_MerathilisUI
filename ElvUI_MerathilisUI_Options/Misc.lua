@@ -423,8 +423,17 @@ module:AddOptions(function()
 							return not E.db.mui.misc.groupJoinInfo.enable
 						end,
 					},
-					duration = {
+					queues = {
 						order = 5,
+						type = "toggle",
+						name = F.NewFeatureText(L["Queues"]),
+						desc = L["Also covers the dungeon finder, the raid finder and PvP queues. The chat message comes when the queue pops, with your role and the bosses already defeated. The window shows once you are inside and also names the dungeon or battleground a random queue picked."],
+						disabled = function()
+							return not E.db.mui.misc.groupJoinInfo.enable
+						end,
+					},
+					duration = {
+						order = 6,
 						type = "range",
 						name = L["Duration"],
 						desc = L["How long the window stays on screen, in seconds. At 0 it stays until you click it."],
@@ -437,7 +446,7 @@ module:AddOptions(function()
 						end,
 					},
 					test = {
-						order = 6,
+						order = 7,
 						type = "execute",
 						name = L["Test"],
 						func = function()
@@ -448,6 +457,25 @@ module:AddOptions(function()
 							return not (db.enable and db.window)
 						end,
 					},
+				},
+			}, "enable"),
+			queueStatus = module.ModuleCard("miscQueueStatus", {
+				order = 48.7,
+				name = L["Queue Status"],
+				hidden = E.Forever,
+				get = function(info)
+					return E.db.mui.misc.queueStatus[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.misc.queueStatus[info[#info]] = value
+					MI:QueueStatus()
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["Shows a small window while you are in a queue, so you no longer have to hover over the queue eye. It lists every queue with its time, the roles found so far and the average wait, for the raid finder each wing on its own. Covers the dungeon and raid finder, PvP and pet battles."],
+					}),
 				},
 			}, "enable"),
 			bulkBuy = module.ModuleCard("miscBulkBuy", {

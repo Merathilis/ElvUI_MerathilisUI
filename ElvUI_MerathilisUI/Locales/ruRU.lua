@@ -3082,3 +3082,8 @@ L["How long the window stays on screen, in seconds. At 0 it stays until you clic
 L["Matching Keystones"] = true
 L["Keystone: %s"] = true
 L["For a Mythic+ group, also shows which members have a keystone for its dungeon. This needs an addon on their side that shares the keystone, e.g. WindTools, Details! or BigWigs."] = true
+L["Queues"] = true
+L["Queue ready: %s"] = true
+L["Also covers the dungeon finder, the raid finder and PvP queues. The chat message comes when the queue pops, with your role and the bosses already defeated. The window shows once you are inside and also names the dungeon or battleground a random queue picked."] = true
+L["Queue Status"] = true
+L["Shows a small window while you are in a queue, so you no longer have to hover over the queue eye. It lists every queue with its time, the roles found so far and the average wait, for the raid finder each wing on its own. Covers the dungeon and raid finder, PvP and pet battles."] = true
