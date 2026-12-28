@@ -18,6 +18,11 @@ MER.Changelog[751] = {
 		"[Movement Alert]: Prepared for patch 12.2, which no longer accepts the old way of hiding an alert during short lockouts in combat.",
 		"[Nameplates]: Prepared for patch 12.2: Cast on You leaves the castbar unmarked instead of throwing a Lua error while the game keeps the cast target hidden from addons.",
 		"[Skins]: The MapNotes skin fits the reworked search bar of MapNotes 3.8 again: no more double border, no box around the MapNotes logo and the icons of the new search options stay visible.",
+		"[Bags]: Selling junk leaves grey items alone that a rule sorted into one of your own categories. A rule that asks for Poor quality still sells them.",
+		"[Group Finder]: A group that declined you stays red when it lists itself again, instead of showing as new.",
+		"[Group Finder]: Starting a new search before the last one was answered no longer colors every group as new.",
+		"[HoverCast]: 'Trigger Bindings on Down' now also applies to mouseover keys, not only to clicks on the frames.",
+		"[HoverCast]: The conflict warning no longer shows for bindings that are never active at the same time, such as one for raids and one for PvP.",
 	},
 	NEW = {
 		"[Profiles]: New MapNotes profile in the installer and under Profiles > AddOns. It turns off the new world map interface of MapNotes, your other MapNotes settings are kept.",
