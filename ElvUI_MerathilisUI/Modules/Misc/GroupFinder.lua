@@ -74,7 +74,9 @@ local SESSION_GAP = 300 -- relogging or reloading within 5 minutes keeps the ses
 
 local layers = setmetatable({}, { __mode = "k" }) -- Blizzard role icon -> our drawing above it
 local missingScratch = {}
-local seenResults, prevResults = {}, nil -- latest / previous search's result IDs
+-- Result IDs of the latest search (nil until it is answered) and the ones they
+-- are compared with
+local seenResults, prevResults
 local prevCategory
 local isMythicPlus = {} -- resultID -> applied group is a Mythic+ one
 
@@ -88,6 +90,18 @@ local function ResultInfo(resultID)
 		return nil
 	end
 	return info
+end
+
+-- Blizzard remembers a party that declined you by its GUID, so its next listing
+-- still counts as declined. One that only delisted is fresh when it relists.
+local function DeclinedByParty(info)
+	local declines = _G.LFGListFrame and _G.LFGListFrame.declines
+	local guid = info.partyGUID
+	if not declines or guid == nil or IsSecret(guid) then
+		return false
+	end
+	local status = declines[guid]
+	return status ~= nil and status ~= "declined_delisted"
 end
 
 local function ActivityInfo(info)
@@ -497,10 +511,14 @@ function module:UpdateSearchEntry(entry)
 	end
 
 	local _, appStatus = C_LFGList.GetApplicationInfo(resultID)
-	local declined = appStatus == "declined" or appStatus == "declined_full" or appStatus == "declined_delisted"
+	local noApplication = appStatus == "none" or appStatus == nil
+	local declined = appStatus == "declined"
+		or appStatus == "declined_full"
+		or appStatus == "declined_delisted"
+		or (noApplication and DeclinedByParty(info))
 	if declined or LockedOut(ActivityInfo(info), resultID) then
 		entry.Name:SetTextColor(1, 0.25, 0.25)
-	elseif prevResults and not prevResults[resultID] and (appStatus == "none" or appStatus == nil) then
+	elseif prevResults and not prevResults[resultID] and noApplication then
 		entry.Name:SetTextColor(0.3, 1, 0.3)
 	end
 end
@@ -508,10 +526,11 @@ end
 -- Remember this search's results, adding the ones that arrive while the panel shows
 function module:UpdateResultList(panel)
 	local results = panel and panel.results
-	if panel.searching or type(results) ~= "table" or not panel:IsVisible() then
+	if panel.searching or panel.searchFailed or type(results) ~= "table" or not panel:IsVisible() then
 		return
 	end
 
+	seenResults = seenResults or {}
 	for i = 1, #results do
 		local id = results[i]
 		if not IsSecret(id) then
@@ -520,11 +539,16 @@ function module:UpdateResultList(panel)
 	end
 end
 
--- Groups count as new against the previous search of the same category only
+-- Groups count as new against the last answered search of the same category
+-- only. A search without an answer leaves the comparison as it was.
 function module:DoSearch(panel)
-	prevResults = (prevCategory == panel.categoryID) and seenResults or nil
+	if prevCategory ~= panel.categoryID then
+		prevResults = nil
+	elseif seenResults then
+		prevResults = seenResults
+	end
 	prevCategory = panel.categoryID
-	seenResults = {}
+	seenResults = nil
 end
 
 -------------------------------------------------------------------------------
