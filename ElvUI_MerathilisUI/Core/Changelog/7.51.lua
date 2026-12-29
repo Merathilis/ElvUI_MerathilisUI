@@ -43,6 +43,7 @@ MER.Changelog[751] = {
 		"[DataTexts]: The Durability/Ilevel datatext below the minimap switches to ElvUI's combat timer while you are in combat and back afterwards. The timer is centered on the panel, the second datatext is hidden meanwhile. On by default, can be turned off under DataTexts > Combat Timer.",
 	},
 	IMPROVEMENTS = {
+		"[Aura Watch]: The BigWigs bars no longer cover the Aura Watch icons. If their stack would run into a group, it starts right behind it instead, also after you move or resize the group. Your BigWigs settings are not changed. On by default, can be turned off under Aura Watch > General.",
 		"[Bags]: New 'Fit Items Only' option for Auto Height: the bag and bank windows are only as tall as your items need, a longer category list scrolls. Off by default, under Bags > Categorized Bags > General.",
 		"[Profiles]: Both cooldown rows of the SkironCooldownManager profile now size their icons by the number of icons your talents really show, so they end flush with the player power bar on every class and spec. Many icons are split evenly into two rows, which no longer cover the power bar.",
 		"[Performance]: The gradient theme no longer recolors a health bar on every health change, only when its color can have changed.",
