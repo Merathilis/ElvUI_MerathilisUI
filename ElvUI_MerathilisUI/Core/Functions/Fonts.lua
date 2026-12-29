@@ -1,10 +1,12 @@
 local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 
-local floor, ipairs, pcall, type = math.floor, ipairs, pcall, type
+local floor, ipairs, next, pairs, pcall, type = math.floor, ipairs, next, pairs, pcall, type
 
 local CreateFontFamily = CreateFontFamily
 local CreateFrame = CreateFrame
+local C_Timer_NewTicker = C_Timer.NewTicker
 local GetLocale = GetLocale
+local GetTime = GetTime
 
 -------------------------------------------------------------------------------
 --  Font families for text other players write (names, chat lines).
@@ -45,30 +47,124 @@ local families = {}
 local count = 0
 local probe
 
--- A file the client cannot load leaves SetFont returning false
-local loads = {}
-local function PathLoads(path)
-	local hit = loads[path]
-	if hit == nil then
-		if not probe then
-			local holder = CreateFrame("Frame")
-			holder:Hide()
-			probe = holder:CreateFontString()
-		end
-		local ok, loaded = pcall(probe.SetFont, probe, path, 12, "")
-		hit = ok and loaded ~= false
-		loads[path] = hit
-	end
-	return hit
-end
-
 local function SetShadow(object, shadow)
 	object:SetShadowColor(0, 0, 0, shadow and 1 or 0)
 	object:SetShadowOffset(shadow and 1 or 0, shadow and -1 or 0)
 end
 
+-- A file the client cannot load leaves SetFont returning false. That also
+-- happens after a fresh game start while the client is still reading the file,
+-- so only a success is final. A failed path is tested again once a second for a
+-- while, after every loading screen and when one of its families is asked for.
+local RETRY_SECONDS = 30
+local loads = {}
+local pending = {} -- path -> families built without it, { family, size, flags, shadow }
+local retestAt = {}
+local retryFrame, retryTicker, retryLeft
+
+local function TestPath(path)
+	if not probe then
+		local holder = CreateFrame("Frame")
+		holder:Hide()
+		probe = holder:CreateFontString()
+	end
+	local ok, loaded = pcall(probe.SetFont, probe, path, 12, "")
+	return ok and loaded ~= false
+end
+
+-- Puts the font into the families that had to do without it, their texts follow
+local function TakePath(path)
+	local waiting = pending[path]
+	pending[path] = nil
+	retestAt[path] = nil
+	loads[path] = true
+
+	for _, entry in ipairs(waiting) do
+		local family = entry.family
+		for _, alphabet in ipairs(ALPHABETS) do
+			if alphabet == "roman" or alphabet == CLIENT_ALPHABET then
+				local member = family.GetFontObjectForAlphabet and family:GetFontObjectForAlphabet(alphabet)
+				if member then
+					pcall(member.SetFont, member, path, entry.size, entry.flags)
+					SetShadow(member, entry.shadow)
+				end
+			end
+		end
+		pcall(family.SetFont, family, path, entry.size, entry.flags)
+		SetShadow(family, entry.shadow)
+	end
+end
+
+local function StopRetry()
+	if retryTicker then
+		retryTicker:Cancel()
+		retryTicker = nil
+	end
+end
+
+local function RetryPass()
+	-- TakePath only clears the current key, which is safe while iterating
+	for path in pairs(pending) do
+		if TestPath(path) then
+			TakePath(path)
+		end
+	end
+
+	retryLeft = retryLeft - 1
+	if not next(pending) then
+		StopRetry()
+		retryFrame:UnregisterAllEvents()
+	elseif retryLeft <= 0 then
+		StopRetry()
+	end
+end
+
+local function StartRetry()
+	retryLeft = RETRY_SECONDS
+	if not retryTicker then
+		retryTicker = C_Timer_NewTicker(1, RetryPass)
+	end
+end
+
+local function PathLoads(path)
+	if loads[path] then
+		return true
+	end
+
+	if pending[path] then
+		-- A missing file stays cheap: one test a second at most
+		local now = GetTime()
+		if now < retestAt[path] then
+			return false
+		end
+		retestAt[path] = now + 1
+		if TestPath(path) then
+			TakePath(path)
+			return true
+		end
+		return false
+	end
+
+	if TestPath(path) then
+		loads[path] = true
+		return true
+	end
+
+	pending[path] = {}
+	retestAt[path] = GetTime() + 1
+	if not retryFrame then
+		retryFrame = CreateFrame("Frame")
+		retryFrame:SetScript("OnEvent", StartRetry)
+	end
+	retryFrame:RegisterEvent("LOADING_SCREEN_DISABLED")
+	StartRetry()
+	return false
+end
+
 local function Build(path, size, flags, shadow)
-	if not PathLoads(path) then
+	local wantedPath = path
+	local loaded = PathLoads(path)
+	if not loaded then
 		path = E.media.normFont
 	end
 
@@ -94,6 +190,11 @@ local function Build(path, size, flags, shadow)
 		if member then
 			SetShadow(member, shadow)
 		end
+	end
+
+	if not loaded then
+		local waiting = pending[wantedPath]
+		waiting[#waiting + 1] = { family = family, size = size, flags = flags, shadow = shadow }
 	end
 	return family
 end
@@ -128,6 +229,8 @@ function F.GetFontFamily(path, size, flags, shadow)
 	if family == nil then
 		family = Build(path, size, flags, shadow)
 		byShadow[shadow] = family
+	elseif pending[path] then
+		PathLoads(path)
 	end
 	return family or nil
 end
