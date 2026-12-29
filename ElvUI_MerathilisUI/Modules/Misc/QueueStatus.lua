@@ -15,6 +15,9 @@ end
 	Blizzard's queue eye already listens to every queue event and tells when it is done, so the
 	list is only rebuilt then. In between only the clock runs, and only while the window is shown.
 	It ignores the mouse and has no secure parts, so it may show and hide in combat.
+
+	It slides in from the nearer side of the screen when you join a queue and back out when you
+	leave the last one. A queue that joins an open window fades its row in.
 ]]
 
 local _G = _G
@@ -50,10 +53,15 @@ local LINE_HEIGHT = 16
 local ROW_GAP = 6
 local TIME_WIDTH = 60
 local ICON_SIZE = 14
+local SLIDE_OFFSET = 60
+local ANIM_IN = 0.4
+local ANIM_OUT = 0.3
 local QUEUES_UPDATED = "QueueStatusUpdate.QueuesUpdated"
 
 local frame
 local rows, queues, queuedIDs = {}, {}, {}
+local shownNames = {} -- the queues in the window before the current update
+local leaving = false -- the window is sliding out
 
 -- Queues without a clock show their state instead
 local STATUS_TEXT = {
@@ -73,7 +81,7 @@ end
 
 local function AddQueue(name, status, startTime, wait, roles)
 	tinsert(queues, {
-		name = name,
+		name = name or "",
 		status = STATUS_TEXT[status],
 		startTime = startTime,
 		wait = wait and wait > 0 and wait or nil,
@@ -159,7 +167,7 @@ local function CollectQueues()
 
 	-- The game hands the queued dungeons out in no fixed order
 	sort(queues, function(a, b)
-		return (a.name or "") < (b.name or "")
+		return a.name < b.name
 	end)
 end
 
@@ -200,6 +208,14 @@ local function GetRow(index)
 	row.Detail = CreateText(row, 12, "LEFT")
 	row.Detail:SetPoint("TOPLEFT", 0, -LINE_HEIGHT)
 
+	local fadeIn = row:CreateAnimationGroup()
+	local alpha = fadeIn:CreateAnimation("Alpha")
+	alpha:SetFromAlpha(0)
+	alpha:SetToAlpha(1)
+	alpha:SetDuration(ANIM_IN)
+	alpha:SetSmoothing("OUT")
+	row.FadeIn = fadeIn
+
 	rows[index] = row
 	return row
 end
@@ -220,8 +236,60 @@ local function OnUpdate(self, elapsed)
 	end
 end
 
+local function HideWindow()
+	leaving = false
+	frame.AnimIn:Stop()
+	frame.AnimOut:Stop()
+	frame:Hide()
+end
+
+-- Slides over the side of the screen the window is closer to, wherever it was moved
+local function GetSlideOffset()
+	local center = frame:GetCenter()
+	return center and center < E.UIParent:GetWidth() / 2 and -SLIDE_OFFSET or SLIDE_OFFSET
+end
+
+local function OpenWindow()
+	local opens = leaving or not frame:IsShown()
+	leaving = false
+	frame.AnimOut:Stop()
+	frame:SetAlpha(1)
+	frame:Show()
+
+	if opens and E.db.mui.misc.queueStatus.animation then
+		frame.AnimIn.move:SetOffset(GetSlideOffset(), 0)
+		frame.AnimIn:Play(true)
+	end
+	return opens
+end
+
+local function CloseWindow()
+	if leaving then
+		return
+	end
+
+	-- Nothing to see while the interface is hidden, and no animation would run then either
+	if not E.db.mui.misc.queueStatus.animation or not frame:IsVisible() then
+		HideWindow()
+		return
+	end
+
+	leaving = true
+	frame.AnimIn:Stop()
+	frame.AnimOut.move:SetOffset(GetSlideOffset(), 0)
+	frame.AnimOut:Play()
+end
+
 local function UpdateWindow()
 	CollectQueues()
+
+	-- The rows keep their last content while the window slides out
+	if #queues == 0 then
+		CloseWindow()
+		return
+	end
+
+	local opened = OpenWindow()
 
 	local offset = HEADER_HEIGHT + PADDING
 	for index, queue in ipairs(queues) do
@@ -235,6 +303,9 @@ local function UpdateWindow()
 		row:SetHeight(height)
 		row:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -offset)
 		row:Show()
+		if not opened and not shownNames[queue.name] and E.db.mui.misc.queueStatus.animation then
+			row.FadeIn:Play()
+		end
 		offset = offset + height + ROW_GAP
 	end
 
@@ -242,11 +313,26 @@ local function UpdateWindow()
 		rows[index]:Hide()
 	end
 
-	UpdateClocks()
-	if #queues > 0 then
-		frame:SetHeight(offset - ROW_GAP + PADDING)
+	wipe(shownNames)
+	for _, queue in ipairs(queues) do
+		shownNames[queue.name] = true
 	end
-	frame:SetShown(#queues > 0)
+
+	UpdateClocks()
+	frame:SetHeight(offset - ROW_GAP + PADDING)
+end
+
+local function CreateSlide(duration)
+	local slide = frame:CreateAnimationGroup()
+	local alpha = slide:CreateAnimation("Alpha")
+	alpha:SetFromAlpha(1)
+	alpha:SetToAlpha(0)
+	alpha:SetDuration(duration)
+
+	slide.move = slide:CreateAnimation("Translation")
+	slide.move:SetDuration(duration)
+	slide.move:SetSmoothing("IN")
+	return slide
 end
 
 local function Build()
@@ -259,6 +345,18 @@ local function Build()
 	frame.elapsed = 0
 	frame:SetScript("OnUpdate", OnUpdate)
 	frame:Hide()
+
+	-- Both run from the spot of the window to the side, the first one is played in reverse
+	frame.AnimIn = CreateSlide(ANIM_IN)
+	frame.AnimOut = CreateSlide(ANIM_OUT)
+	frame.AnimOut:SetToFinalAlpha(true)
+	frame.AnimOut:SetScript("OnFinished", HideWindow)
+	-- Hiding the interface ends a running animation without finishing it
+	frame:SetScript("OnHide", function()
+		if leaving then
+			HideWindow()
+		end
+	end)
 
 	local title = CreateText(frame, 12, "LEFT")
 	title:SetPoint("LEFT", frame, "TOPLEFT", PADDING, -HEADER_HEIGHT / 2)
@@ -288,7 +386,7 @@ function module:QueueStatus()
 	if not E.db.mui.misc.queueStatus.enable then
 		if frame then
 			_G.EventRegistry:UnregisterCallback(QUEUES_UPDATED, frame)
-			frame:Hide()
+			HideWindow()
 		end
 		return
 	end

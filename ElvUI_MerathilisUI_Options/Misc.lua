@@ -476,6 +476,15 @@ module:AddOptions(function()
 						name = F.NewFeatureText(L["Enable"]),
 						desc = L["Shows a small window while you are in a queue, so you no longer have to hover over the queue eye. It lists every queue with its time, the roles found so far and the average wait, for the raid finder each wing on its own. Covers the dungeon and raid finder, PvP and pet battles."],
 					}),
+					animation = {
+						order = 2,
+						type = "toggle",
+						name = F.NewFeatureText(L["Animation"]),
+						desc = L["The window slides in when you join a queue and slides out when you leave the last one."],
+						disabled = function()
+							return not E.db.mui.misc.queueStatus.enable
+						end,
+					},
 				},
 			}, "enable"),
 			bulkBuy = module.ModuleCard("miscBulkBuy", {

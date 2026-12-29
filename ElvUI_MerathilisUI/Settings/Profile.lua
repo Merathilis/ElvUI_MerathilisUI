@@ -445,6 +445,7 @@ P.misc = {
 	},
 	queueStatus = {
 		enable = false,
+		animation = true, -- slide in and out when joining and leaving
 	},
 	fishing = {
 		enable = false,
