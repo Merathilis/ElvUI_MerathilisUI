@@ -50,6 +50,10 @@ G.bags = {
 	},
 }
 
+G.skins = {
+	bigWigsLFGTimer = {}, -- [BigWigs profile] = true, got our look for the BigWigs LFG timer once
+}
+
 G.keybindProfiles = {
 	enable = false,
 	applyAs = "CHARACTER", -- CHARACTER: character specific bindings, CURRENT: the set the character uses now
