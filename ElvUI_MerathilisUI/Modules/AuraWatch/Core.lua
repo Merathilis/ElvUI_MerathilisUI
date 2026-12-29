@@ -664,6 +664,7 @@ function module:UpdateGroup(group)
 	local spells = self:GetGroupSpells(group)
 
 	ResizeHolder(holder, group, #spells)
+	holder.occupied = #spells > 0
 
 	if #spells == 0 then
 		DisableContainer(holder)
@@ -730,6 +731,7 @@ function module:Refresh()
 			DisableContainer(holder)
 			HideStaticButtons(holder)
 			holder:Hide()
+			holder.occupied = false
 			E:DisableMover(holder.moverName)
 		end
 	end
@@ -737,6 +739,7 @@ function module:Refresh()
 	self:SetCooldownEvents(self.db.enable and next(self.cooldownButtons) ~= nil and not self.testMode)
 	self:UpdateCooldowns()
 	self:UpdateVisibility()
+	self:UpdateBigWigsBars()
 end
 
 function module:ToggleTestMode()

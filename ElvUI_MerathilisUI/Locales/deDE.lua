@@ -2880,6 +2880,8 @@ L["Watches important buffs, debuffs and cooldowns as icons where you want them: 
 L["Aura Watch needs the aura containers of Retail (Midnight) and is not available here."] = "Der Auren-Wächter braucht die Aurencontainer von Retail (Midnight) und ist hier nicht verfügbar."
 L["Shows all icons of the enabled groups for 30 seconds so you can check the look and position."] = "Zeigt 30 Sekunden lang alle Symbole der aktiven Gruppen, damit Du Aussehen und Position prüfen kannst."
 L["Only show the icons while you are in combat."] = "Zeigt die Symbole nur im Kampf."
+L["Keep BigWigs Bars Clear"] = "BigWigs-Leisten ausweichen lassen"
+L["Moves the BigWigs bars out of the way when they would cover an Aura Watch group. They then start right behind it, otherwise they stay where you put them. While the BigWigs anchors are unlocked they show your saved position."] = "Schiebt die BigWigs-Leisten zur Seite, wenn sie eine Gruppe des Auren-Wächters verdecken würden. Sie beginnen dann direkt dahinter, sonst bleiben sie dort, wo Du sie hingesetzt hast. Solange die BigWigs-Anker entsperrt sind, stehen sie an Deiner gespeicherten Position."
 L["Shows the tooltip of an icon on mouseover. Off makes the icons click through."] = "Zeigt den Tooltip eines Symbols beim Drüberfahren. Aus macht die Symbole durchklickbar."
 L["Duration Size"] = "Größe der Dauer"
 L["Stack Size"] = "Größe der Stapel"

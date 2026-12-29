@@ -2177,6 +2177,7 @@ P.auraWatch = {
 	enable = false,
 	combatOnly = false,
 	tooltip = true,
+	avoidBigWigs = true, -- BigWigs bars start behind a group they would cover
 	font = {
 		name = I.Fonts.Primary,
 		style = "OUTLINE",

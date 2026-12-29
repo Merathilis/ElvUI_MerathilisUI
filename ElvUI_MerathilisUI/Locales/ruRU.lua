@@ -2835,6 +2835,8 @@ L["Watches important buffs, debuffs and cooldowns as icons where you want them: 
 L["Aura Watch needs the aura containers of Retail (Midnight) and is not available here."] = true
 L["Shows all icons of the enabled groups for 30 seconds so you can check the look and position."] = true
 L["Only show the icons while you are in combat."] = true
+L["Keep BigWigs Bars Clear"] = true
+L["Moves the BigWigs bars out of the way when they would cover an Aura Watch group. They then start right behind it, otherwise they stay where you put them. While the BigWigs anchors are unlocked they show your saved position."] = true
 L["Shows the tooltip of an icon on mouseover. Off makes the icons click through."] = true
 L["Duration Size"] = true
 L["Stack Size"] = true

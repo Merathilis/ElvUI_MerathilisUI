@@ -370,6 +370,15 @@ module:AddOptions(function()
 						name = L["Tooltip"],
 						desc = L["Shows the tooltip of an icon on mouseover. Off makes the icons click through."],
 					},
+					avoidBigWigs = {
+						order = 3,
+						type = "toggle",
+						name = F.NewFeatureText(L["Keep BigWigs Bars Clear"]),
+						desc = L["Moves the BigWigs bars out of the way when they would cover an Aura Watch group. They then start right behind it, otherwise they stay where you put them. While the BigWigs anchors are unlocked they show your saved position."],
+						hidden = function()
+							return not E:IsAddOnEnabled("BigWigs")
+						end,
+					},
 					font = {
 						order = 10,
 						type = "group",
