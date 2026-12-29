@@ -25,6 +25,7 @@ MER.Changelog[751] = {
 		"[HoverCast]: The conflict warning no longer shows for bindings that are never active at the same time, such as one for raids and one for PvP.",
 		"[Core]: Toasts, banners, the Loot Feed, Farm Goals and the Friends Window switch to your chosen font by themselves when the game is slow to load it after a fresh start, instead of keeping the standard font until a reload.",
 		"[Bags]: With Auto Height on, a window with few items and a long category list no longer switches between two heights each time it updates.",
+		"[Misc]: No more two timers below a dungeon invite when BigWigs is installed. Its LFG timer, which has its own options now, takes over dungeon invites. The Queue Timer still covers battlegrounds, and dungeons without BigWigs.",
 	},
 	NEW = {
 		"[Profiles]: New MapNotes profile in the installer and under Profiles > AddOns. It turns off the new world map interface of MapNotes, your other MapNotes settings are kept.",
@@ -38,7 +39,7 @@ MER.Changelog[751] = {
 		"[NamePlates]: Pandemic Highlight puts a pulsing border around your own debuffs on enemy nameplates while you can refresh them without losing duration. On by default, color, border size and pulse can be changed under NamePlates > Indicators. Idea from Platynator.",
 		"[Misc]: 'Block Group Invites' declines group invites from strangers. Friends, Battle.net friends and guild members always get through, and so does every invite for two minutes after you asked to join a group yourself. A chat message names who invited you. Off by default, under Misc > General. Idea from LuckyoneUI.",
 		"[Misc]: 'Group Join Info' shows the location, the difficulty and the title of the group after you joined one through the Group Finder, in a small window, in the chat or both. For a Mythic+ group it also names the members whose keystone fits the dungeon, as far as their addons share it. Queues for dungeons, raids, battlegrounds and arenas are covered too: a chat message when the queue pops and the window once you are inside, naming what a random queue picked. Off by default, under Misc > General. Idea from mMediaTag.",
-		"[Misc]: 'Queue Status' keeps your queues in view: a small window lists each one with its time, the roles found so far and the average wait, without hovering over the queue eye. Raid finder wings each get their own row. Off by default, under Misc > General.",
+		"[Misc]: 'Queue Status' keeps your queues in view: a small window lists each one with its time, the roles found so far and the average wait, without hovering over the queue eye. Raid finder wings each get their own row. The window slides in when you join a queue and out when you leave it. Off by default, under Misc > General.",
 	},
 	IMPROVEMENTS = {
 		"[Bags]: New 'Fit Items Only' option for Auto Height: the bag and bank windows are only as tall as your items need, a longer category list scrolls. Off by default, under Bags > Categorized Bags > General.",
@@ -51,5 +52,6 @@ MER.Changelog[751] = {
 		"[Buff Reminder]: The Raid Buff Overview only re-counts a member when a raid buff was gained or lost, instead of on every aura change in the group.",
 		"[Group Finder]: The member list in the tooltip shows the specialization icon in front of each name instead of the class and specialization as text. Can be turned off with 'Member Icons' under Misc > Group Finder.",
 		"[HoverCast]: The middle options column scrolls with the mouse wheel when a binding's options run past the bottom of the window, and keeps its position while you edit the same binding.",
+		"[Skins]: The BigWigs skin covers more of its options: the sound dropdowns with their search box, the Share button on the boss pages, the tooltip and the confirmation windows. The LFG timer gets the MerathilisUI look once, after that everything you set under BigWigs > Tools > LFG Timer stays.",
 	},
 }
