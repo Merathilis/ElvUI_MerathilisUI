@@ -121,8 +121,14 @@ module:AddOptions(function()
 							return tonumber(DB().mount) or 0
 						end,
 					},
-					colored = {
+					combatTimer = {
 						order = 5,
+						type = "toggle",
+						name = F.NewFeatureText(L["Combat Timer"]),
+						desc = L["Shows ElvUI's combat timer instead of durability and item level while you are in combat. Below the minimap it is centered on the panel, the other datatext is hidden until combat ends."],
+					},
+					colored = {
+						order = 6,
 						type = "group",
 						inline = true,
 						name = L["Colored Durability"],

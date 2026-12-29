@@ -2037,6 +2037,8 @@ L["Keeps the durability icon white instead of coloring it like the durability."]
 	"내구도 아이콘을 내구도에 따라 색을 입히지 않고 흰색으로 유지합니다."
 L["Repair Mount"] = "수리용 탈것"
 L["Summoned with a right click on the datatext."] = "데이터 텍스트를 우클릭하여 소환합니다."
+L["Combat Timer"] = "전투 타이머"
+L["Shows ElvUI's combat timer instead of durability and item level while you are in combat. Below the minimap it is centered on the panel, the other datatext is hidden until combat ends."] = "전투 중에는 내구도와 아이템 레벨 대신 ElvUI의 전투 타이머를 표시합니다. 미니맵 아래에서는 패널 중앙에 표시되며, 다른 정보문자는 전투가 끝날 때까지 숨겨집니다."
 L["Colored Durability"] = "내구도 색상 표시"
 L["Colors the durability below the thresholds. Turned off, it only turns orange below 15%."] =
 	"기준값 아래에서 내구도에 색을 입힙니다. 끄면 15% 미만에서만 주황색으로 변합니다."

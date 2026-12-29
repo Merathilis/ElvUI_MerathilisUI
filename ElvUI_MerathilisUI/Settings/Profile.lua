@@ -44,6 +44,7 @@ P.gameMenu = {
 P.datatexts = {
 	durabilityIlevel = {
 		mount = 460,
+		combatTimer = true,
 		icon = true,
 		whiteText = true,
 		whiteIcon = true,
