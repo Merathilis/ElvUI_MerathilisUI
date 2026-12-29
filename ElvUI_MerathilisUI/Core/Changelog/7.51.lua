@@ -23,6 +23,8 @@ MER.Changelog[751] = {
 		"[Group Finder]: Starting a new search before the last one was answered no longer colors every group as new.",
 		"[HoverCast]: 'Trigger Bindings on Down' now also applies to mouseover keys, not only to clicks on the frames.",
 		"[HoverCast]: The conflict warning no longer shows for bindings that are never active at the same time, such as one for raids and one for PvP.",
+		"[Core]: Toasts, banners, the Loot Feed, Farm Goals and the Friends Window switch to your chosen font by themselves when the game is slow to load it after a fresh start, instead of keeping the standard font until a reload.",
+		"[Bags]: With Auto Height on, a window with few items and a long category list no longer switches between two heights each time it updates.",
 	},
 	NEW = {
 		"[Profiles]: New MapNotes profile in the installer and under Profiles > AddOns. It turns off the new world map interface of MapNotes, your other MapNotes settings are kept.",
@@ -39,6 +41,7 @@ MER.Changelog[751] = {
 		"[Misc]: 'Queue Status' keeps your queues in view: a small window lists each one with its time, the roles found so far and the average wait, without hovering over the queue eye. Raid finder wings each get their own row. Off by default, under Misc > General.",
 	},
 	IMPROVEMENTS = {
+		"[Bags]: New 'Fit Items Only' option for Auto Height: the bag and bank windows are only as tall as your items need, a longer category list scrolls. Off by default, under Bags > Categorized Bags > General.",
 		"[Profiles]: Both cooldown rows of the SkironCooldownManager profile now size their icons by the number of icons your talents really show, so they end flush with the player power bar on every class and spec. Many icons are split evenly into two rows, which no longer cover the power bar.",
 		"[Performance]: The gradient theme no longer recolors a health bar on every health change, only when its color can have changed.",
 		"[Performance]: Bags and bank only rewrite the fonts and click actions of a slot when they changed, which makes looting and sorting with open bags lighter.",
