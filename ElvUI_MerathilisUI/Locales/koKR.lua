@@ -271,8 +271,8 @@ L["Paragon Progress"] = "용사 진행도"
 L["Reputation panel bars of paragon factions show the progress towards the next reward instead of a full bar."] =
 	"용사 평판 진영의 평판 창 막대가 가득 찬 막대 대신 다음 보상까지의 진행도를 표시합니다."
 L["Queue Timer"] = "대기열 타이머"
-L["Shows the time left to accept a dungeon or battleground invite in a bar below the invite."] =
-	"던전 또는 전장 초대를 수락할 수 있는 남은 시간을 초대창 아래 막대로 표시합니다."
+L["Shows the time left to accept a dungeon or battleground invite in a bar below the invite. With BigWigs installed, its own LFG timer takes over dungeon invites, you find its options under BigWigs > Tools > LFG Timer."] =
+	"던전 또는 전장 초대를 수락할 수 있는 남은 시간을 초대창 아래 막대로 표시합니다. BigWigs가 설치되어 있으면 던전 초대는 BigWigs의 LFG 타이머가 표시하며, 설정은 BigWigs > Tools > LFG Timer에 있습니다."
 L["Group Finder"] = "던전 및 공격대"
 L["Vendor"] = "상인"
 L["Class Trainer"] = "직업 훈련사"

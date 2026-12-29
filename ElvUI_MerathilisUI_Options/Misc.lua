@@ -97,7 +97,7 @@ module:AddOptions(function()
 			queueTimer = module.ToggleCard({
 				order = 11,
 				name = L["Queue Timer"],
-				desc = L["Shows the time left to accept a dungeon or battleground invite in a bar below the invite."],
+				desc = L["Shows the time left to accept a dungeon or battleground invite in a bar below the invite. With BigWigs installed, its own LFG timer takes over dungeon invites, you find its options under BigWigs > Tools > LFG Timer."],
 			}, 0.5),
 			paragonBar = module.ToggleCard({
 				order = 12,

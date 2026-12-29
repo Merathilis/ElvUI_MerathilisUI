@@ -66,18 +66,12 @@ local function CreateBar(parent)
 	return bar
 end
 
----BigWigs hangs its own LFG timer below the same dialog; ours takes its place
-local function HideBigWigsTimer()
-	local loader = _G.BigWigsLoader
-	if not (loader and loader.RegisterMessage) then
-		return
-	end
-
-	loader.RegisterMessage(module, "BigWigs_FrameCreated", function(_, frame, name)
-		if name == "QueueTimer" then
-			frame:Hide()
-		end
-	end)
+---BigWigs hangs its own LFG timer below the dungeon invite. It can't be turned off there but has
+---options of its own, so it goes first. It has none for battlegrounds, and none on every game version
+---@return boolean
+local function HasBigWigsTimer()
+	local db = _G.BigWigsLoader and _G.BigWigsLoader.db
+	return db and db:GetNamespace("LFGTimer", true) and true or false
 end
 
 function module:QueueTimer()
@@ -87,14 +81,12 @@ function module:QueueTimer()
 
 	-- The popup holds the invite and, once accepted, the status of the others: the timer runs through both
 	local lfgPopup = _G.LFGDungeonReadyPopup
-	if lfgPopup then
+	if lfgPopup and not HasBigWigsTimer() then
 		local lfgBar = CreateBar(lfgPopup)
 		lfgBar:RegisterEvent("LFG_PROPOSAL_SHOW")
 		lfgBar:SetScript("OnEvent", function(self)
 			StartBar(self, LFG_PROPOSAL_TIME, LFG_PROPOSAL_TIME)
 		end)
-
-		HideBigWigsTimer()
 	end
 
 	local pvpDialog = _G.PVPReadyDialog
