@@ -1195,6 +1195,8 @@ L["Shows each equipment set as its own section, right after the category or grou
 L["Auto Height"] = "높이 자동 조절"
 L["Shrinks the bag and bank windows to fit their contents. The configured height becomes the maximum instead of a fixed size."] =
 	"가방과 은행 창을 내용물에 맞게 줄입니다. 설정된 높이는 고정 크기 대신 최대값이 됩니다."
+L["Fit Items Only"] = true
+L["The category list no longer sets a minimum height for the bag and bank windows. They are only as tall as your items need and a longer list scrolls."] = true
 L["Anchor to Nearest Corner"] = true
 L["The bag and bank windows each hold the screen corner nearest to them, so they grow and shrink toward it when their size changes instead of running off the screen. The corner is picked again when you move a window."] = true
 L["Bags Corner"] = true

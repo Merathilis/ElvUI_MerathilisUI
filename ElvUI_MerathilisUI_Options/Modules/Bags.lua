@@ -286,6 +286,15 @@ module:AddOptions(function()
 								name = L["Auto Height"],
 								desc = L["Shrinks the bag and bank windows to fit their contents. The configured height becomes the maximum instead of a fixed size."],
 							},
+							autoSizeItemsOnly = {
+								order = 6.1,
+								type = "toggle",
+								name = F.NewFeatureText(L["Fit Items Only"]),
+								desc = L["The category list no longer sets a minimum height for the bag and bank windows. They are only as tall as your items need and a longer list scrolls."],
+								disabled = function()
+									return BagsDisabled() or not E.db.mui.bags.categorizedBags.autoSize
+								end,
+							},
 							anchorToCorner = {
 								order = 6.5,
 								type = "toggle",

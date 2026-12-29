@@ -285,6 +285,7 @@ P.bags = {
 		mergeDuplicates = true,
 		keepLayout = false,
 		autoSize = false,
+		autoSizeItemsOnly = false,
 		anchorToCorner = true,
 		bagsCorner = "NEAREST",
 		bankCorner = "NEAREST",

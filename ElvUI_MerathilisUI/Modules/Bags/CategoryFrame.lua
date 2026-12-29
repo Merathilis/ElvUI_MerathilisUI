@@ -5386,11 +5386,13 @@ local function ApplyAutoHeight(frame, contentChild, sidebarChild, maxHeight)
 
 	-- A long category list must not end up scrolling inside a window that
 	-- was shrunk to fit a handful of items, so the sidebar sets its own
-	-- floor: whatever it overflows by is added to the current height.
-	local sidebarOverflow = sidebarChild:GetHeight() - frame.sidebarScroll:GetHeight()
-	if sidebarOverflow > 0 then
-		wanted = math.max(wanted, frame:GetHeight() + sidebarOverflow)
+	-- floor. With Fit Items Only the list may scroll, just enough of it to
+	-- stay usable is kept in view.
+	local listHeight = sidebarChild:GetHeight()
+	if module.db.autoSizeItemsOnly then
+		listHeight = math.min(listHeight, 170)
 	end
+	wanted = math.max(wanted, frame:GetHeight() - frame.sidebarScroll:GetHeight() + listHeight)
 
 	wanted = math.min(maxHeight, math.max(AUTO_HEIGHT_MIN, wanted))
 
