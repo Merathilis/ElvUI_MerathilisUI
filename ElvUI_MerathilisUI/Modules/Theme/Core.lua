@@ -228,6 +228,7 @@ function module:Disable()
 		if frame.UpdateColor == self.UpdateHealthColor then
 			frame.UpdateColor = nil
 		end
+		self:HideSecretClassShade(frame)
 	end
 
 	self.uf:Update_AllFrames()

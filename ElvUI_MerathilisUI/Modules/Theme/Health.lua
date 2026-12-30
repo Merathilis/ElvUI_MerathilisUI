@@ -41,7 +41,9 @@ local function RememberPlayer(guid, classToken)
 	end
 end
 
--- Runs on every health tick, so each unit API call is only made when its branch needs it
+-- Runs on every health tick, so each unit API call is only made when its branch needs it.
+-- Returns the color map and its entry, or a secret class token as third value: that one can't
+-- index the color maps and must not be compared, see SetSecretClassColor.
 function module:GetHealthColor(frame, unit)
 	local guid = UnitGUID(unit)
 	local knownGUID = E:NotSecretValue(guid) and guid or nil
@@ -108,6 +110,8 @@ function module:GetHealthColor(frame, unit)
 			return "classColorMap", classToken
 		elseif knownGUID and self.knownUnitClass[knownGUID] then
 			return "classColorMap", self.knownUnitClass[knownGUID]
+		elseif E:IsSecretValue(classToken) then
+			return nil, nil, classToken
 		end
 
 		return "specialColorMap", "TAPPED"
@@ -161,7 +165,15 @@ function module:PostUpdateHealthColor(frame, unit, eR, eG, eB)
 		frame.unitDead = unitDead
 	end
 
-	local colorMap, colorEntry = self:GetHealthColor(frame, unit)
+	local colorMap, colorEntry, secretClass = self:GetHealthColor(frame, unit)
+	if E:IsSecretValue(secretClass) then
+		if self:SetSecretClassColor(frame, secretClass) then
+			return
+		end
+		colorMap, colorEntry = "specialColorMap", "TAPPED"
+	end
+	self:HideSecretClassShade(frame)
+
 	if colorMap ~= frame.colorMap or colorEntry ~= frame.colorEntry then
 		colorChanged = true
 	end

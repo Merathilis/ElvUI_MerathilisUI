@@ -162,6 +162,11 @@ local function SetTextureMask(texture, mask)
 	texture.MER_RoundedMask = mask
 end
 
+-- For a texture laid over a bar texture later on: takes over its rounded mask, or none
+function module:CopyRoundedMask(texture, source)
+	SetTextureMask(texture, source.MER_RoundedMask)
+end
+
 -- The mask lives on the frame that owns the texture, one per shape it follows
 local function GetMask(owner, anchor)
 	owner.MER_RoundedMasks = owner.MER_RoundedMasks or {}

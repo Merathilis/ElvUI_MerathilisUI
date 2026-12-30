@@ -3,6 +3,85 @@ local module = MER:GetModule("MER_Theme") ---@class Theme
 
 local CreateColor = CreateColor
 local type = type
+local C_ClassColor_GetClassColor = C_ClassColor.GetClassColor
+
+local HORIZONTAL = I.Enum.GradientMode.Mode[I.Enum.GradientMode.Mode.HORIZONTAL]
+
+-- Black at the shifted end of the bar, about as dark as the shifted default class colors are
+local SECRET_SHADE_ALPHA = 0.2
+
+-- A texture right above another texture of the health bar, with the same rounded corners
+local function GetShade(frame, key, target)
+	local shade = frame[key]
+	if not shade then
+		local layer, subLevel = target:GetDrawLayer()
+		shade = frame:CreateTexture(nil, layer, nil, (subLevel or 0) + 1)
+		shade:SetTexture(E.media.blankTex)
+		frame[key] = shade
+	end
+
+	shade:SetAllPoints(target)
+	MER:GetModule("MER_UnitFrames"):CopyRoundedMask(shade, target)
+	return shade
+end
+
+-- The class of a unit outside of the group or behind a compound token (the target's target) is
+-- secret in instances. Only the game itself can turn it into a color, and that color can neither
+-- be calculated with nor passed to SetGradient. So the bar gets it flat, and black shades on top
+-- darken it: over the bar as the gradient, over the background as its multiplier.
+---@param frame table health bar
+---@param classToken string secret class token
+---@return boolean painted
+function module:SetSecretClassColor(frame, classToken)
+	local color = C_ClassColor_GetClassColor(classToken)
+	if not color then
+		return false
+	end
+
+	local statusBar = frame:GetStatusBarTexture()
+	if not statusBar then
+		return false
+	end
+
+	local r, g, b = color:GetRGB()
+	statusBar:SetVertexColor(r, g, b, 1)
+
+	local shade = GetShade(frame, "MERSecretShade", statusBar)
+	if frame.fadeDirection == I.Enum.GradientMode.Direction.LEFT then
+		F.Color.SetGradientRGB(shade, HORIZONTAL, 0, 0, 0, SECRET_SHADE_ALPHA, 0, 0, 0, 0)
+	else
+		F.Color.SetGradientRGB(shade, HORIZONTAL, 0, 0, 0, 0, 0, 0, 0, SECRET_SHADE_ALPHA)
+	end
+	shade:Show()
+
+	local bg = frame.bg
+	if bg then
+		bg:SetVertexColor(r, g, b, 1)
+
+		local bgShade = GetShade(frame, "MERSecretShadeBG", bg)
+		bgShade:SetVertexColor(0, 0, 0, 1 - self.db.backgroundMultiplier)
+		bgShade:Show()
+	end
+
+	-- The next readable unit starts over, and every update until then paints again:
+	-- whether a secret class changed can't be checked
+	frame.colorMap = nil
+	frame.colorEntry = nil
+	frame.normalColor = nil
+	frame.resetCurrentColor = true
+	self.updateCache[frame] = nil
+
+	return true
+end
+
+function module:HideSecretClassShade(frame)
+	if frame.MERSecretShade then
+		frame.MERSecretShade:Hide()
+	end
+	if frame.MERSecretShadeBG then
+		frame.MERSecretShadeBG:Hide()
+	end
+end
 
 function module:SetGradientColors(frame, valueChanged, eR, eG, eB, colorChanged, colorMap, colorEntry)
 	if type(eR) == "table" then
