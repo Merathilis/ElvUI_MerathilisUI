@@ -22,14 +22,14 @@ local REACTION_GRADIENTS = {
 
 local NAME_EVENTS = "UNIT_NAME_UPDATE UNIT_FACTION INSTANCE_ENCOUNTER_ENGAGE_UNIT"
 
--- Only UnitName can be secret (identity restricted units), F.GradientName handles that.
+-- UnitName and UnitClass can be secret (identity restricted units), F.GradientName handles both.
 -- The other results are guarded anyway so a future API change can't break the tag.
 local function GradientName(unit, name)
 	local isPlayer = UnitIsPlayer(unit)
 	local isAI = UnitInPartyIsAI and UnitInPartyIsAI(unit)
 	if E:NotSecretValue(isPlayer) and isPlayer or E:NotSecretValue(isAI) and isAI then
 		local _, unitClass = UnitClass(unit)
-		if not unitClass or E:IsSecretValue(unitClass) then
+		if not E:IsSecretValue(unitClass) and not unitClass then
 			return name
 		end
 

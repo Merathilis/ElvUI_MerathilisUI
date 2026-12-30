@@ -8,6 +8,7 @@ local type = type
 local CreateColor = CreateColor
 
 local C_ClassColor_GetClassColor = C_ClassColor.GetClassColor
+local C_ColorUtil_WrapTextInColor = C_ColorUtil.WrapTextInColor
 local C_StringUtil_WrapString = C_StringUtil.WrapString
 
 --[[----------------------------------
@@ -98,12 +99,7 @@ end
 ---@param unitclass string?
 ---@return number r, number g, number b
 local function GetFlatColor(unitclass)
-	if E:IsSecretValue(unitclass) then
-		local classColor = C_ClassColor_GetClassColor(unitclass)
-		if classColor then
-			return classColor.r, classColor.g, classColor.b
-		end
-	elseif unitclass and ClassColorReaction[unitclass] then
+	if unitclass and ClassColorReaction[unitclass] then
 		local color = ClassColorReaction[unitclass]
 		return color.r, color.g, color.b
 	end
@@ -114,6 +110,13 @@ end
 function F.GradientName(name, unitclass, isTarget, isUnit)
 	if not name then
 		return
+	end
+
+	if E:IsSecretValue(unitclass) then
+		-- A secret class (the target's target in instances) can't index the color tables, and its
+		-- color can't be calculated with. The game turns it into a color and wraps the name itself.
+		local classColor = C_ClassColor_GetClassColor(unitclass)
+		return classColor and C_ColorUtil_WrapTextInColor(name, classColor) or name
 	end
 
 	if E:IsSecretValue(name) then
