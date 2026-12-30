@@ -1,7 +1,7 @@
 local MER = unpack(ElvUI_MerathilisUI)
 
 MER.Changelog[751] = {
-	RELEASE_DATE = "TBD",
+	RELEASE_DATE = "30.12.2026",
 	FIXES = {
 		"[Buff Reminder]: Reminders no longer stay hidden after landing from a flight master flight.",
 		"[Armory]: The socket panel only confirms the gem you picked in it. If placing it failed and you then put in another gem by hand, that one is no longer applied without asking.",
