@@ -20,7 +20,6 @@ module:AddOptions(function()
 		return not DB().enable
 	end
 
-	F.MarkTabAsNew("friendsWindow")
 	options.friendsWindow = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Friends Window"], "chat"),
@@ -39,7 +38,7 @@ module:AddOptions(function()
 			},
 			enable = module.ToggleCard({
 				order = 1,
-				name = F.NewFeatureText(L["Enable"]),
+				name = L["Enable"],
 				desc = L["An own window for your Battle.net and character friends with custom groups, nicknames, a search and sorting. Blizzard's friends window stays as it is."],
 				image = I.Media.Icons.Categories.chat,
 			}),

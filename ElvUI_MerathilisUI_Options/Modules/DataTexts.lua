@@ -124,7 +124,7 @@ module:AddOptions(function()
 					combatTimer = {
 						order = 5,
 						type = "toggle",
-						name = F.NewFeatureText(L["Combat Timer"]),
+						name = L["Combat Timer"],
 						desc = L["Shows ElvUI's combat timer instead of durability and item level while you are in combat. Below the minimap it is centered on the panel, the other datatext is hidden until combat ends."],
 					},
 					colored = {

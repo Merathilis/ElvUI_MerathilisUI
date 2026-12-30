@@ -394,7 +394,7 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["After joining a group through the Group Finder, shows its location, difficulty and title."],
 					}),
 					window = {
@@ -426,7 +426,7 @@ module:AddOptions(function()
 					queues = {
 						order = 5,
 						type = "toggle",
-						name = F.NewFeatureText(L["Queues"]),
+						name = L["Queues"],
 						desc = L["Also covers the dungeon finder, the raid finder and PvP queues. The chat message comes when the queue pops, with your role and the bosses already defeated. The window shows once you are inside and also names the dungeon or battleground a random queue picked."],
 						disabled = function()
 							return not E.db.mui.misc.groupJoinInfo.enable
@@ -473,13 +473,13 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Shows a small window while you are in a queue, so you no longer have to hover over the queue eye. It lists every queue with its time, the roles found so far and the average wait, for the raid finder each wing on its own. Covers the dungeon and raid finder, PvP and pet battles."],
 					}),
 					animation = {
 						order = 2,
 						type = "toggle",
-						name = F.NewFeatureText(L["Animation"]),
+						name = L["Animation"],
 						desc = L["The window slides in when you join a queue and slides out when you leave the last one."],
 						disabled = function()
 							return not E.db.mui.misc.queueStatus.enable
@@ -569,7 +569,7 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Hides the red error messages you pick below, together with their voice line, e.g. 'Not enough rage' or 'Spell is not ready yet'. All other errors still show."],
 					}),
 					combatOnly = {
@@ -629,7 +629,7 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Declines group invites from strangers. Friends, Battle.net friends and guild members always get through. After you asked to join a group yourself, every invite gets through for two minutes."],
 					}),
 					message = {
@@ -1286,7 +1286,7 @@ module:AddOptions(function()
 					memberIcons = {
 						order = 5,
 						type = "toggle",
-						name = F.NewFeatureText(L["Member Icons"]),
+						name = L["Member Icons"],
 						desc = L["Shows the specialization icon in front of each name in the tooltip instead of the class and specialization as text, or the class icon if the specialization is unknown."],
 						disabled = function()
 							return not E.db.mui.misc.groupFinder.enable or not E.db.mui.misc.groupFinder.memberTooltip
@@ -1540,7 +1540,6 @@ module:AddOptions(function()
 		return not E.global.mui.playerAliases.enable
 	end
 
-	F.MarkTabAsNew("playerAliases")
 	options.playerAliases = {
 		order = 12,
 		type = "group",
@@ -1548,7 +1547,7 @@ module:AddOptions(function()
 		args = {
 			enable = module.ToggleCard({
 				order = 1,
-				name = F.NewFeatureText(L["Enable"]),
+				name = L["Enable"],
 				desc = L["Adds 'Set Alias' to the right-click menu of players. The alias shows on your unit frames with the tags [name:MER:alias] or [name:MER:alias:gradient], put one of them into a name text of the frames. Aliases are shared by all your characters."],
 				get = function()
 					return E.global.mui.playerAliases.enable

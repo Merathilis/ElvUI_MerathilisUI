@@ -131,8 +131,6 @@ module:AddOptions(function()
 		}
 	end
 
-	F.MarkTabAsNew("clickArea")
-
 	options.nameplates = {
 		type = "group",
 		name = module:AddCategorieIcon(L["NamePlates"], "nameplates"),
@@ -693,7 +691,7 @@ module:AddOptions(function()
 						args = {
 							enable = module.ToggleCard({
 								order = 1,
-								name = F.NewFeatureText(L["Enable"]),
+								name = L["Enable"],
 								desc = L["Puts a border around your own debuffs on enemy nameplates while you can refresh them without losing duration. Changes made in combat apply afterwards."],
 							}),
 							preview = module.PreviewOption(1.5, "MERPandemicPreview", "nameplates"),
@@ -1057,7 +1055,7 @@ module:AddOptions(function()
 				args = {
 					enable = module.ToggleCard({
 						order = 1,
-						name = F.NewFeatureText(L["Enable"]),
+						name = L["Enable"],
 						desc = L["Makes the Clickable Size of ElvUI's nameplates work. ElvUI always leaves an area of 200x30 clickable, whatever size you set."],
 					}),
 					sizeNote = {

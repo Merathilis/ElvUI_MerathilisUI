@@ -99,7 +99,6 @@ I.AddOnProfiles = {
 		"MapNotes",
 		"ApplyMapNotesProfile",
 		desc = L["Turns off MapNotes' own world map interface, so the normal world map stays. All other settings of your current MapNotes profile are kept."],
-		isNew = true,
 	},
 	{ "PermoksAccountManager", "PermoksAccountManager", "ApplyPermoksAccountManagerProfile" },
 	{ "SkironCooldownManager", "SkironCooldownManager", "ApplySkironCooldownManagerProfile" },

@@ -150,13 +150,13 @@ module:AddOptions(function()
 							enable = {
 								order = 1,
 								type = "toggle",
-								name = F.NewFeatureText(L["Enable"]),
+								name = L["Enable"],
 								desc = L["A wider character page: the item names in quality color beside the slots, below them item level, sockets and enchant, over a glow that fades out towards your character."],
 							},
 							dividers = {
 								order = 2,
 								type = "toggle",
-								name = F.NewFeatureText(L["Divider Lines"]),
+								name = L["Divider Lines"],
 								desc = L["Thin lines below the header and beside the stats."],
 							},
 							extraWidth = {
@@ -1077,7 +1077,7 @@ module:AddOptions(function()
 					transmogIndicator = {
 						order = 2.75,
 						type = "toggle",
-						name = F.NewFeatureText(L["Transmog Indicator"]),
+						name = L["Transmog Indicator"],
 						desc = L["A pink corner on the item icon marks transmogrified items. Hover over it to see the item of the appearance."],
 						hidden = not E.Retail,
 					},

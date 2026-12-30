@@ -44,7 +44,6 @@ module:AddOptions(function()
 		FG:ShowGoalPopup(kind, id)
 	end
 
-	F.MarkTabAsNew("farmGoals")
 	options.farmGoals = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Farm Goals"], "bags"),
@@ -63,7 +62,7 @@ module:AddOptions(function()
 			},
 			enable = module.ToggleCard({
 				order = 1,
-				name = F.NewFeatureText(L["Enable"]),
+				name = L["Enable"],
 				desc = L["Shows the items and currencies you are farming as a small bar with your count, the goal and a progress bar. The tooltip adds what this session brought and about how many more pickups you need."],
 				image = I.Media.Icons.Categories.bags,
 			}),

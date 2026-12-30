@@ -373,7 +373,7 @@ module:AddOptions(function()
 					avoidBigWigs = {
 						order = 3,
 						type = "toggle",
-						name = F.NewFeatureText(L["Keep BigWigs Bars Clear"]),
+						name = L["Keep BigWigs Bars Clear"],
 						desc = L["Moves the BigWigs bars out of the way when they would cover an Aura Watch group. They then start right behind it, otherwise they stay where you put them. While the BigWigs anchors are unlocked they show your saved position."],
 						hidden = function()
 							return not E:IsAddOnEnabled("BigWigs")
