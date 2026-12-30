@@ -185,7 +185,7 @@ local function CreateChip(parent)
 	icon:SetSize(CHIP_ICON_SIZE, CHIP_ICON_SIZE)
 	icon:SetPoint("LEFT", chip, "LEFT", 4, 0)
 	icon:SetTexCoord(unpack(E.TexCoords))
-	S:CreateBG(icon)
+	chip.iconBG = S:CreateBG(icon)
 	chip.icon = icon
 
 	local text = NewText(chip, "LEFT")
@@ -243,7 +243,8 @@ local function BuildBanner()
 	local icon = frame:CreateTexture(nil, "OVERLAY")
 	icon:SetSize(REP_ICON_SIZE, REP_ICON_SIZE)
 	icon:SetTexCoord(unpack(E.TexCoords))
-	S:CreateBG(icon)
+	-- Its own texture, it has to be shown and hidden along with the icon
+	frame.iconBG = S:CreateBG(icon)
 	frame.icon = icon
 
 	local bar = CreateFrame("StatusBar", nil, frame)
@@ -327,6 +328,7 @@ local function ResetRegions(frame)
 	frame.arrow:Hide()
 	frame.line:Hide()
 	frame.icon:Hide()
+	frame.iconBG:Hide()
 	frame.bar:Hide()
 	frame.barText:Hide()
 	for _, chip in ipairs(frame.chips) do
@@ -367,11 +369,13 @@ local function LayoutChips(frame, unlocks, top, db)
 			chip.text:SetText(unlock.text)
 			chip.icon:SetTexture(unlock.icon or 134400)
 			chip.icon:Show()
+			chip.iconBG:Show()
 			chip.text:ClearAllPoints()
 			chip.text:SetPoint("LEFT", chip.icon, "RIGHT", 6, 0)
 		else
 			chip.text:SetText(format(L["+%d more"], extra))
 			chip.icon:Hide()
+			chip.iconBG:Hide()
 			chip.text:ClearAllPoints()
 			chip.text:SetPoint("LEFT", chip, "LEFT", 8, 0)
 		end
@@ -487,6 +491,7 @@ function LAYOUTS.reputation(frame, data, db)
 	frame.icon:ClearAllPoints()
 	frame.icon:SetPoint("LEFT", frame, "LEFT", PADDING, 0)
 	frame.icon:Show()
+	frame.iconBG:Show()
 
 	local left = PADDING + REP_ICON_SIZE + 12
 	local textWidth = NARROW_WIDTH - left - PADDING
