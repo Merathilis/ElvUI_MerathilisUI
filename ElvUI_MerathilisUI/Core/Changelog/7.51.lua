@@ -26,6 +26,8 @@ MER.Changelog[751] = {
 		"[Core]: Toasts, banners, the Loot Feed, Farm Goals and the Friends Window switch to your chosen font by themselves when the game is slow to load it after a fresh start, instead of keeping the standard font until a reload.",
 		"[Bags]: With Auto Height on, a window with few items and a long category list no longer switches between two heights each time it updates.",
 		"[Misc]: No more two timers below a dungeon invite when BigWigs is installed. Its LFG timer, which has its own options now, takes over dungeon invites. The Queue Timer still covers battlegrounds, and dungeons without BigWigs.",
+		"[Theme]: Gradient health bars show the class color in raids, dungeons and delves for units whose class the game hides from addons, most of all the target's target, instead of grey. These bars use Blizzard's class colors, your own gradient colors can't be applied to them.",
+		"[Tags]: [name:MER:gradient] and its variants color the name in the class color for these units too, instead of leaving it white.",
 	},
 	NEW = {
 		"[Profiles]: New MapNotes profile in the installer and under Profiles > AddOns. It turns off the new world map interface of MapNotes, your other MapNotes settings are kept.",
