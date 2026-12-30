@@ -46,6 +46,7 @@ function module:ProfileUpdate()
 	module:UpdateExecuteLines()
 	module:UpdateNeutralNameOnly()
 	module:UpdatePandemic()
+	module:UpdateClickArea()
 end
 
 function module:Initialize()
@@ -72,6 +73,7 @@ function module:Initialize()
 	module:ExecuteLine()
 	module:NeutralNameOnly()
 	module:Pandemic()
+	module:ClickArea()
 end
 
 MER:RegisterModule(module:GetName())

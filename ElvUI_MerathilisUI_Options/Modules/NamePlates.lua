@@ -131,6 +131,8 @@ module:AddOptions(function()
 		}
 	end
 
+	F.MarkTabAsNew("clickArea")
+
 	options.nameplates = {
 		type = "group",
 		name = module:AddCategorieIcon(L["NamePlates"], "nameplates"),
@@ -1035,6 +1037,33 @@ module:AddOptions(function()
 						name = L["Gradient Name"],
 						desc = L["Shows the name with the [name:MER:gradient] tag instead of the Friendly NPC name format."],
 						disabled = NeutralNameOnlyDisabled,
+					},
+				},
+			},
+			clickArea = {
+				order = 7,
+				type = "group",
+				name = L["Click Area"],
+				get = function(info)
+					return E.db.mui.nameplates.clickArea[info[#info]]
+				end,
+				set = function(info, value)
+					E.db.mui.nameplates.clickArea[info[#info]] = value
+					MNP:UpdateClickArea()
+				end,
+				disabled = function()
+					return not MER:HasRequirements(I.Requirements.NamePlates) or not E.Modern
+				end,
+				args = {
+					enable = module.ToggleCard({
+						order = 1,
+						name = F.NewFeatureText(L["Enable"]),
+						desc = L["Makes the Clickable Size of ElvUI's nameplates work. ElvUI always leaves an area of 200x30 clickable, whatever size you set."],
+					}),
+					sizeNote = {
+						order = 2,
+						type = "description",
+						name = L["You set the size in ElvUI under NamePlates > General > Clickable Size. If your health bars are wider or taller than that, raise it as well, or their ends can't be clicked."],
 					},
 				},
 			},

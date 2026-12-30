@@ -3082,3 +3082,7 @@ L["Also covers the dungeon finder, the raid finder and PvP queues. The chat mess
 L["Queue Status"] = true
 L["Shows a small window while you are in a queue, so you no longer have to hover over the queue eye. It lists every queue with its time, the roles found so far and the average wait, for the raid finder each wing on its own. Covers the dungeon and raid finder, PvP and pet battles."] = true
 L["The window slides in when you join a queue and slides out when you leave the last one."] = true
+
+L["Click Area"] = true
+L["Makes the Clickable Size of ElvUI's nameplates work. ElvUI always leaves an area of 200x30 clickable, whatever size you set."] = true
+L["You set the size in ElvUI under NamePlates > General > Clickable Size. If your health bars are wider or taller than that, raise it as well, or their ends can't be clicked."] = true

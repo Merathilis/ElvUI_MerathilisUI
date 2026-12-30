@@ -17,4 +17,5 @@
 	<Script file="ExecuteLine.lua"/>
 	<Script file="NeutralNameOnly.lua"/>
 	<Script file="Pandemic.lua"/>
+	<Script file="ClickArea.lua"/>
 </Ui>

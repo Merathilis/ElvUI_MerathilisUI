@@ -1362,6 +1362,9 @@ P.nameplates = {
 		combat = true,
 		gradientName = true,
 	},
+	clickArea = {
+		enable = true,
+	},
 	pandemic = {
 		enable = true,
 		pulse = true,
