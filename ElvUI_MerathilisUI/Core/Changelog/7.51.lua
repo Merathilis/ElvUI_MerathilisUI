@@ -28,6 +28,7 @@ MER.Changelog[751] = {
 		"[Misc]: No more two timers below a dungeon invite when BigWigs is installed. Its LFG timer, which has its own options now, takes over dungeon invites. The Queue Timer still covers battlegrounds, and dungeons without BigWigs.",
 		"[Theme]: Gradient health bars show the class color in raids, dungeons and delves for units whose class the game hides from addons, most of all the target's target, instead of grey. These bars use Blizzard's class colors, your own gradient colors can't be applied to them.",
 		"[Tags]: [name:MER:gradient] and its variants color the name in the class color for these units too, instead of leaving it white.",
+		"[NamePlates]: The Clickable Size of ElvUI's nameplates works now. ElvUI left an area of 200x30 clickable, whatever size you set. If your health bars are wider or taller than the Clickable Size, raise it as well (ElvUI > NamePlates > General). On by default, can be turned off under NamePlates > Click Area.",
 	},
 	NEW = {
 		"[Profiles]: New MapNotes profile in the installer and under Profiles > AddOns. It turns off the new world map interface of MapNotes, your other MapNotes settings are kept.",
