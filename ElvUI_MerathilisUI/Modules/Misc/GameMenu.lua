@@ -73,9 +73,6 @@ local NPC_DISPLAY_IDS = {
 	145535, -- Archmage's Familiar (268636)
 	142375, -- Pale Hexscale (269712)
 	143111, -- Zesty (271086)
-	-- Midnight 12.2
-	275505, -- Amiculus (275505)
-	268540, -- Ke-Ai (268540)
 }
 
 -- Every NPC model is scaled until its largest side has the same length, so small
