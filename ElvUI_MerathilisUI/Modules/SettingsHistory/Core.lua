@@ -795,6 +795,12 @@ function module:Initialize()
 	end)
 end
 
+-- Shared with Compare.lua
+module.BUILTIN_IGNORED = BUILTIN_IGNORED
+module.Defaults = Defaults
+module.DefaultsFor = DefaultsFor
+module.PruneEmpty = PruneEmpty
+
 local function OpenPage()
 	E:ToggleOptions("mui,modules,settingsTools,settingsHistory")
 end

@@ -3084,6 +3084,41 @@ L["Turn on Action Bar Layouts under Modules - ActionBars to link layouts to your
 L["Save an action bar layout under Modules - ActionBars first."] = true
 L["When one of these talent loadouts becomes active, by the Loadout Manager or by hand, its action bar layout is applied."] = true
 
+-- Compare Profiles
+L["Compare Profiles"] = true
+L["Compare with"] = true
+L["ElvUI Profile"] = true
+L["Private Profile"] = true
+L["Compare Again"] = true
+L["Differences"] = true
+L["Area"] = true
+L["All Areas"] = true
+L["Clear Selection"] = true
+L["Select Listed (%d)"] = true
+L["Take Over Selected (%d)"] = true
+L["Setting: yours -> other"] = true
+L["%s opens this page."] = true
+L["%d |4entry:entries;"] = true
+L["Compares your active profile with another profile or a preset code and lists every setting that differs. Tick the ones you like and take them over, everything else stays as it is."] = true
+L["Pick what to compare your active profile with. Nothing is changed until you take something over."] = true
+L["No differences, both sides have the same settings."] = true
+L["%d |4difference:differences; to %s. Each line shows your value first, then the other one."] = true
+L["This profile was last used with another version of ElvUI, some of its settings may be out of date. Switch to it once to bring it up to date."] = true
+L["Official presets are built when they are applied. Apply the preset first, then compare the two profiles."] = true
+L["This profile no longer exists."] = true
+L["The active profile has changed. Compare again."] = true
+L["Settings can't be changed in combat."] = true
+L["Taken over from %s"] = true
+L["%d |4setting:settings; taken over from %s. A reload applies them everywhere."] = true
+L["Take over %d |4setting:settings; from %s into your active profile?"] = true
+L["The Settings History is off, so this can't be undone."] = true
+L["Reads both sides again, for example after you changed settings."] = true
+L["Only lists settings with this text in their path."] = true
+L["Ticks every setting that matches the area and the search, also the ones that don't fit on the page."] = true
+L["Writes the ticked settings into your active profile. With the Settings History on, this becomes one entry you can undo."] = true
+L["Nothing matches the search."] = true
+L["... and %d more. Pick an area or search to see them."] = true
+
 -- Settings History and Settings Finder
 L["Checkpoint"] = true
 L["Settings can't be restored in combat."] = true
@@ -3159,7 +3194,7 @@ L["Start it with %s or a key binding (Key Bindings - AddOns - MerathilisUI)."] =
 L["Start Settings Finder"] = true
 L["Closes the options and starts the Settings Finder."] = true
 L["Settings Tools"] = true
-L["Two helpers for your settings: the Settings Finder shows which options page belongs to a part of your interface, the Settings History records your changes and can undo them."] = true
+L["Three helpers for your settings: the Settings Finder shows which options page belongs to a part of your interface, the Settings History records your changes and can undo them, Compare Profiles shows where two profiles differ and takes over single settings."] = true
 L["Health Ring"] = true
 L["The ring around the portrait shows the unit's health, also in combat. The missing part stays dark."] = true
 L["Aura Watch"] = true

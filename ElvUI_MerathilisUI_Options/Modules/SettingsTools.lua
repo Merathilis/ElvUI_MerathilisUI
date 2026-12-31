@@ -97,12 +97,8 @@ module:AddOptions(function()
 		if entry then
 			for i = 1, min(#entry.changes, MAX_CHOICES) do
 				local change = entry.changes[i]
-				values[i] = format(
-					"%s: %s -> %s",
-					SH:FormatPath(change),
-					SH:FormatValue(change.o),
-					SH:FormatValue(change.n)
-				)
+				values[i] =
+					format("%s: %s -> %s", SH:FormatPath(change), SH:FormatValue(change.o), SH:FormatValue(change.n))
 				sorting[i] = i
 			end
 		end
@@ -127,7 +123,7 @@ module:AddOptions(function()
 			description = {
 				order = 1,
 				type = "description",
-				name = L["Two helpers for your settings: the Settings Finder shows which options page belongs to a part of your interface, the Settings History records your changes and can undo them."],
+				name = L["Three helpers for your settings: the Settings Finder shows which options page belongs to a part of your interface, the Settings History records your changes and can undo them, Compare Profiles shows where two profiles differ and takes over single settings."],
 				fontSize = "medium",
 				width = "full",
 			},
