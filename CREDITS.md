@@ -12,6 +12,7 @@
 -   Toxi
 -   Ellesmere
 -   Witnesscm (NDui_Plus)
+-   Thaxtin (IdealReminderSystem, MIT License, Copyright (c) 2026 Thaxtin): idea of My Reminders, WoW Forever reagent list
 
 ## Sites
 

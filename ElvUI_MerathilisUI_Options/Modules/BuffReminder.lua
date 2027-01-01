@@ -1,6 +1,8 @@
 local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_Options") ---@class Options
 
+F.MarkTabAsNew("buffReminder")
+
 local ipairs, next, pairs, setmetatable = ipairs, next, pairs, setmetatable
 local format, strfind, tremove, wipe = format, strfind, tremove, wipe
 local hooksecurefunc = hooksecurefunc
@@ -410,6 +412,333 @@ module:AddOptions(function()
 	RebuildTalentList()
 	hooksecurefunc(BR, "ProfileUpdate", RebuildTalentList)
 
+	-- My Reminders: ways to add one, then one inline group per reminder
+	local customArgs
+
+	local function CustomDisabled()
+		return ModuleDisabled() or not E.db.mui.buffReminder.custom.enable
+	end
+
+	local function CustomAt(index)
+		return E.private.mui.buffReminder.reminders[index]
+	end
+
+	local function RebuildCustomList()
+		for key in pairs(customArgs) do
+			if strfind(key, "^reminder") then
+				customArgs[key] = nil
+			end
+		end
+
+		for index in ipairs(E.private.mui.buffReminder.reminders) do
+			local function IsType(kind)
+				local reminder = CustomAt(index)
+				return reminder ~= nil and reminder.type == kind
+			end
+
+			customArgs["reminder" .. index] = {
+				order = 20 + index,
+				type = "group",
+				inline = true,
+				name = function()
+					local reminder = CustomAt(index)
+					if not reminder then
+						return ""
+					end
+					local name, icon = BR:GetReminderInfo(reminder)
+					return format("|T%s:16:16:0:0:64:64:5:59:5:59|t %s", icon, name)
+				end,
+				disabled = CustomDisabled,
+				args = {
+					kind = {
+						order = 1,
+						type = "select",
+						name = L["Remind When"],
+						hidden = function()
+							return IsType("buff")
+						end,
+						values = {
+							item = L["Running Low"],
+							ready = L["Ready to Use"],
+						},
+						get = function()
+							local reminder = CustomAt(index)
+							return reminder and reminder.type
+						end,
+						set = function(_, value)
+							local reminder = CustomAt(index)
+							reminder.type = value
+							reminder.amount = reminder.amount or 5
+							BR:RequestRefresh()
+						end,
+					},
+					amount = {
+						order = 2,
+						type = "range",
+						name = L["Remind Below"],
+						hidden = function()
+							return not IsType("item")
+						end,
+						min = 1,
+						max = 1000,
+						softMax = 100,
+						step = 1,
+						get = function()
+							local reminder = CustomAt(index)
+							return reminder and reminder.amount or 1
+						end,
+						set = function(_, value)
+							CustomAt(index).amount = value
+							BR:RequestRefresh()
+						end,
+					},
+					item = {
+						order = 3,
+						type = "select",
+						name = L["Item for the Click"],
+						desc = L["A click on the icon uses this item, for buffs that come from food, a potion or a trinket. Without one, it casts the spell if you know it."],
+						width = 1.5,
+						hidden = function()
+							return not IsType("buff")
+						end,
+						values = function()
+							local values = BR:GetBagItemChoices(true)
+							values[0] = L["None"]
+							-- Stays in the list while none is left in the bags
+							local reminder = CustomAt(index)
+							if reminder and reminder.item and not values[reminder.item] then
+								local name, icon = BR:GetReminderInfo({ type = "item", id = reminder.item })
+								values[reminder.item] = format("|T%s:16:16:0:0:64:64:5:59:5:59|t %s", icon, name)
+							end
+							return values
+						end,
+						get = function()
+							local reminder = CustomAt(index)
+							return reminder and reminder.item or 0
+						end,
+						set = function(_, value)
+							CustomAt(index).item = value ~= 0 and value or nil
+							BR:RequestRefresh()
+						end,
+					},
+					delete = {
+						order = 4,
+						type = "execute",
+						name = L["Delete"],
+						func = function()
+							BR:RemoveReminder(index)
+							RebuildCustomList()
+							E.Libs.AceConfigRegistry:NotifyChange("ElvUI")
+						end,
+					},
+				},
+			}
+		end
+	end
+
+	local function AddCustom(kind, id)
+		BR:AddReminder(kind, id)
+		RebuildCustomList()
+		E.Libs.AceConfigRegistry:NotifyChange("ElvUI")
+	end
+
+	local function Nothing() end
+	local function EmptyText()
+		return ""
+	end
+
+	customArgs = {
+		enable = {
+			order = 1,
+			type = "toggle",
+			name = F.NewFeatureText(L["Enable"]),
+			width = "full",
+		},
+		desc = {
+			order = 2,
+			type = "description",
+			dialogControl = "MERTextCard",
+			name = L["Pick any buff or item. An icon shows while the buff is missing or about to end, while you carry too few of the item, or once its cooldown is over. The list is saved per character."],
+			fontSize = "medium",
+		},
+		openWorld = {
+			order = 3,
+			type = "toggle",
+			name = L["Show in Open World"],
+			disabled = CustomDisabled,
+		},
+		resting = {
+			order = 4,
+			type = "toggle",
+			name = L["Show in Rested Areas"],
+			disabled = CustomDisabled,
+		},
+		currentBuff = {
+			order = 5,
+			type = "select",
+			name = L["Add Current Buff"],
+			desc = L["The buffs on you right now."],
+			width = 1.5,
+			disabled = CustomDisabled,
+			values = function()
+				return BR:GetCurrentBuffChoices()
+			end,
+			get = Nothing,
+			set = function(_, id)
+				AddCustom("buff", id)
+			end,
+		},
+		buff = {
+			order = 6,
+			type = "input",
+			name = L["Add Buff"],
+			desc = L["Spell link, spell ID or the name of a spell you know."],
+			disabled = CustomDisabled,
+			get = EmptyText,
+			set = function(_, value)
+				local id = BR:ParseSpell(value)
+				if id then
+					AddCustom("buff", id)
+				else
+					F.Print(L["Spell not found."])
+				end
+			end,
+		},
+		bagItem = {
+			order = 7,
+			type = "select",
+			name = L["Add Item from Bags"],
+			width = 1.5,
+			disabled = CustomDisabled,
+			values = function()
+				return BR:GetBagItemChoices()
+			end,
+			get = Nothing,
+			set = function(_, id)
+				AddCustom("item", id)
+			end,
+		},
+		item = {
+			order = 8,
+			type = "input",
+			name = L["Add Item"],
+			desc = L["Item link, item ID or the name of an item you carry. Each quality of a crafting reagent is an item of its own."],
+			disabled = CustomDisabled,
+			get = EmptyText,
+			set = function(_, value)
+				local id = BR:ParseItem(value)
+				if id then
+					AddCustom("item", id)
+				else
+					F.Print(L["Item not found."])
+				end
+			end,
+		},
+	}
+	RebuildCustomList()
+
+	-- Weapon, pet and reagents, WoW Forever only
+	local function ForeverDisabled()
+		return ModuleDisabled() or not E.db.mui.buffReminder.forever.enable
+	end
+
+	local foreverArgs = {
+		enable = {
+			order = 1,
+			type = "toggle",
+			name = F.NewFeatureText(L["Enable"]),
+			width = "full",
+		},
+		openWorld = {
+			order = 2,
+			type = "toggle",
+			name = L["Show in Open World"],
+			disabled = ForeverDisabled,
+		},
+		resting = {
+			order = 3,
+			type = "toggle",
+			name = L["Reagents in Rested Areas"],
+			desc = L["Also reminds you of missing reagents in cities and inns, where you can buy them."],
+			disabled = ForeverDisabled,
+		},
+		weapon = {
+			order = 4,
+			type = "toggle",
+			name = L["Weapon Enchant"],
+			desc = L["Rogue poisons, shaman imbues and warlock stones."],
+			disabled = ForeverDisabled,
+		},
+		weaponAll = {
+			order = 5,
+			type = "toggle",
+			name = L["Weapon Enchant for All Classes"],
+			desc = L["Also reminds every other class of sharpening stones and oils."],
+			disabled = ForeverDisabled,
+		},
+		wellFed = {
+			order = 6,
+			type = "toggle",
+			name = L["Food"],
+			disabled = ForeverDisabled,
+		},
+		pet = {
+			order = 7,
+			type = "toggle",
+			name = L["Pet"],
+			desc = L["Reminds you when your pet is missing or dead. For warlocks, a click summons the demon you used last."],
+			hidden = E.myclass ~= "HUNTER" and E.myclass ~= "WARLOCK",
+			disabled = ForeverDisabled,
+		},
+		feedPet = {
+			order = 8,
+			type = "toggle",
+			name = L["Feed Pet"],
+			desc = L["Reminds you when your pet is not happy."],
+			hidden = E.myclass ~= "HUNTER",
+			disabled = ForeverDisabled,
+		},
+	}
+	if E.Forever then
+		for index, reagent in ipairs(BR.REAGENTS) do
+			if reagent.class == E.myclass then
+				foreverArgs[reagent.key] = {
+					order = 20 + index,
+					type = "range",
+					name = reagent.label or function()
+						local itemID = BR:GetReagentItem(reagent, E.mylevel) or reagent.levels[1][2]
+						return (BR:GetReminderInfo({ type = "item", id = itemID }))
+					end,
+					desc = L["Reminds you when you carry fewer than this. 0 turns it off."],
+					min = 0,
+					max = 40,
+					step = 1,
+					disabled = ForeverDisabled,
+					get = function()
+						return E.db.mui.buffReminder.forever.reagents[reagent.key]
+					end,
+					set = function(_, value)
+						E.db.mui.buffReminder.forever.reagents[reagent.key] = value
+						BR:RequestRefresh()
+					end,
+				}
+			end
+		end
+	end
+
+	---Get and set of a section whose toggles are its own keys
+	local function SectionGet(section)
+		return function(info)
+			return E.db.mui.buffReminder[section][info[#info]]
+		end
+	end
+	local function SectionSet(section)
+		return function(info, value)
+			E.db.mui.buffReminder[section][info[#info]] = value
+			BR:RequestRefresh()
+		end
+	end
+
 	options.buffReminder = {
 		type = "group",
 		name = module:AddCategorieIcon(L["Buff Reminder"], "buff_reminder"),
@@ -611,6 +940,23 @@ module:AddOptions(function()
 							return ModuleDisabled() or not E.db.mui.buffReminder.sound.enable
 						end,
 					},
+					custom = {
+						order = 6,
+						type = "toggle",
+						name = F.NewFeatureText(L["My Reminders"]),
+						disabled = function()
+							return ModuleDisabled() or not E.db.mui.buffReminder.sound.enable
+						end,
+					},
+					forever = {
+						order = 7,
+						type = "toggle",
+						name = F.NewFeatureText(L["Weapon, Pet and Reagents"]),
+						hidden = not E.Forever,
+						disabled = function()
+							return ModuleDisabled() or not E.db.mui.buffReminder.sound.enable
+						end,
+					},
 				},
 			},
 			raidBuffs = {
@@ -646,6 +992,27 @@ module:AddOptions(function()
 				hidden = E.Forever,
 				disabled = ModuleDisabled,
 				args = talentArgs,
+			},
+			custom = {
+				order = 9.1,
+				type = "group",
+				name = L["My Reminders"],
+				guiInline = true,
+				disabled = ModuleDisabled,
+				get = SectionGet("custom"),
+				set = SectionSet("custom"),
+				args = customArgs,
+			},
+			forever = {
+				order = 9.2,
+				type = "group",
+				name = L["Weapon, Pet and Reagents"],
+				guiInline = true,
+				hidden = not E.Forever,
+				disabled = ModuleDisabled,
+				get = SectionGet("forever"),
+				set = SectionSet("forever"),
+				args = foreverArgs,
 			},
 			-- Independent of the reminder icons, so not disabled with the module
 			raidCheck = {

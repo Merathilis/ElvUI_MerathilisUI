@@ -96,6 +96,12 @@ V.quickGrid = {
 	custom = {},
 }
 
+-- Buff Reminder: { type = "buff" | "item" | "ready", id = number, amount = number?, item = itemID? }, in display order
+V.buffReminder = {
+	reminders = {},
+	-- lastDemon: spellID of the demon a warlock summoned last (WoW Forever)
+}
+
 -- Farm Goals: { type = "item" | "currency", id = number, goal = number }, in display order
 V.farmGoals = {
 	goals = {},

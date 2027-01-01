@@ -1695,6 +1695,8 @@ P.buffReminder = {
 		auras = true,
 		consumables = true,
 		talents = true,
+		custom = true,
+		forever = true,
 		soundKitID = _G.SOUNDKIT and _G.SOUNDKIT.READY_CHECK or 8960,
 	},
 	raidBuffs = {
@@ -1708,6 +1710,39 @@ P.buffReminder = {
 		enable = true,
 		-- { spellID, class, specID, zones = { ["<instanceID>"|"arena"|"pvp"] = true }, notNeeded = "never"|"season"|"all" }
 		reminders = {},
+	},
+	-- My Reminders, the list itself is per character: V.buffReminder
+	custom = {
+		enable = true,
+		openWorld = true,
+		resting = true,
+	},
+	-- WoW Forever: weapon enchants, pet, food and reagents
+	forever = {
+		enable = false,
+		openWorld = true,
+		resting = true, -- reagents only, the shops are there
+		weapon = true, -- classes with poisons, imbues or stones
+		weaponAll = false,
+		pet = true,
+		feedPet = true,
+		wellFed = true,
+		-- remind below this many, 0 = off
+		reagents = {
+			divinity = 1,
+			kings = 5,
+			flashPowder = 5,
+			blindingPowder = 3,
+			candle = 5,
+			ankh = 2,
+			teleport = 5,
+			portal = 5,
+			arcanePowder = 5,
+			soulShard = 3,
+			healthstone = 1,
+			seed = 1,
+			wild = 5,
+		},
 	},
 	auras = {
 		enable = true,

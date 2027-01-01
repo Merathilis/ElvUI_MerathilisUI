@@ -2307,6 +2307,9 @@ function MER:DeveloperSettings()
 	if E.Retail then
 		E.db["mui"]["auraWatch"]["enable"] = true
 	end
+	if E.Forever then
+		E.db["mui"]["buffReminder"]["forever"]["enable"] = true
+	end
 
 	-- Private (E.private.mui)
 	E.private["mui"]["skins"]["embed"]["enable"] = true

@@ -803,6 +803,10 @@ module.Tex = Tex
 module.SpellName = SpellName
 module.UnitBenefits = UnitBenefits
 module.SafeUnitInRange = SafeUnitInRange
+-- Shared with Custom.lua and Forever.lua
+module.ShortLabel = ShortLabel
+module.HighestKnown = HighestKnown
+module.PlayerHasAuraByID = PlayerHasAuraByID
 
 local function CountGroupBuffCoverage(buffIDs, benefit)
 	local have, total, first = 0, 0, nil
@@ -1125,8 +1129,8 @@ local function GetOrCreateIcon(index)
 			GameTooltip:SetSpellByID(self._tooltipSpell)
 		elseif self._tooltipItem then
 			GameTooltip:SetItemByID(self._tooltipItem)
-		elseif self._label then
-			GameTooltip:SetText(self._label)
+		elseif self._tooltipText or self._label then
+			GameTooltip:SetText(self._tooltipText or self._label)
 		end
 		GameTooltip:Show()
 	end)
@@ -1231,8 +1235,10 @@ local function AcquireEntry()
 	e.mode, e.spellID, e.itemID, e.macro, e.texture, e.label = nil, nil, nil, nil, nil, nil
 	e.dismissKey, e.bagCount, e.desaturated = nil, nil, false
 	e.tooltipSpell, e.clickThrough, e.unit = nil, nil, nil
+	e.tooltipItem, e.tooltipText = nil, nil
 	return e
 end
+module.AcquireEntry = AcquireEntry
 
 local function CollectRaidBuffs(missing, playerClass, db)
 	local rb = db.raidBuffs
@@ -1691,23 +1697,47 @@ end
 -------------------------------------------------------------------------------
 --  Sounds
 -------------------------------------------------------------------------------
-local _soundPrev, _soundCur, _soundPrimed = {}, {}, false
-local function HandleAppearSounds(missing)
+-- Prefix of a dismiss key -> sound switch, every other prefix is a consumable
+local SOUND_KEYS = {
+	raidbuff = "raidBuffs",
+	aura = "auras",
+	talent = "talents",
+	custom = "custom",
+	forever = "forever",
+}
+
+local function SoundKey(dismissKey)
+	return SOUND_KEYS[dismissKey:match("^(%a+):")] or "consumables"
+end
+
+-- My Reminders and the Forever section have their own places to show, the rest
+-- shares the module's
+local function SoundGroup(soundKey)
+	return (soundKey == "custom" or soundKey == "forever") and soundKey or "standard"
+end
+
+local _soundPrev, _soundCur, _soundPrimed = {}, {}, {}
+
+---@param collected table [group] = whether it was looked at in this refresh
+local function HandleAppearSounds(missing, collected)
 	local db = module.db
 	wipe(_soundCur)
+	-- What was not looked at keeps its state, else it sounds as new when it is back
+	for dk in pairs(_soundPrev) do
+		if not collected[SoundGroup(SoundKey(dk))] then
+			_soundCur[dk] = true
+		end
+	end
+
 	-- Every current key has to be recorded, a break here made the rest count as new again
 	local played = false
 	for i = 1, #missing do
 		local dk = missing[i].dismissKey
 		if dk then
 			_soundCur[dk] = true
-			if not played and _soundPrimed and not _soundPrev[dk] and db.sound.enable then
-				local prefix = dk:match("^(%a+):")
-				local key = prefix == "raidbuff" and "raidBuffs"
-					or prefix == "aura" and "auras"
-					or prefix == "talent" and "talents"
-					or "consumables"
-				-- One sound per refresh, a muted category must not swallow it
+			local key = SoundKey(dk)
+			-- One sound per refresh, a muted category must not swallow it
+			if not played and _soundPrimed[SoundGroup(key)] and not _soundPrev[dk] and db.sound.enable then
 				if db.sound[key] then
 					PlaySound(db.sound.soundKitID or 8960, "Master")
 					played = true
@@ -1716,7 +1746,11 @@ local function HandleAppearSounds(missing)
 		end
 	end
 	_soundPrev, _soundCur = _soundCur, _soundPrev
-	_soundPrimed = true
+	for group, on in pairs(collected) do
+		if on then
+			_soundPrimed[group] = true
+		end
+	end
 end
 
 -------------------------------------------------------------------------------
@@ -1761,7 +1795,9 @@ local function ApplyEntry(btn, e)
 	else
 		SetIconTexture(btn, e.texture)
 		btn._tooltipSpell = e.tooltipSpell
+		btn._tooltipItem = e.tooltipItem
 	end
+	btn._tooltipText = e.tooltipText
 	SetClickThrough(btn, e.clickThrough)
 
 	btn._label = e.label
@@ -1851,12 +1887,42 @@ function module:ToggleTestMode()
 	self:RequestRefresh()
 end
 
+-- The next moment a reminder is due that no event tells (a buff about to end, a
+-- cooldown that is over). In combat it does nothing, leaving combat refreshes.
+local _nextIn, _nextTimer
+
+---@param seconds number
+function module:RefreshIn(seconds)
+	if not _nextIn or seconds < _nextIn then
+		_nextIn = seconds
+	end
+end
+
+local function ClearNextRefresh()
+	_nextIn = nil
+	if _nextTimer then
+		_nextTimer:Cancel()
+		_nextTimer = nil
+	end
+end
+
+local function ScheduleNextRefresh()
+	if _nextIn then
+		_nextTimer = C_Timer.NewTimer(_nextIn + 0.1, function()
+			_nextTimer = nil
+			module:RequestRefresh()
+		end)
+	end
+end
+
 local _refreshMissing = {}
+local _collected = {}
 function module:Refresh()
 	local db = self.db
 	if not db or InCombatLockdown() then
 		return
 	end
+	ClearNextRefresh()
 
 	-- Created the first time the module is on, also when it is turned on
 	-- later in the options or by a profile switch
@@ -1906,7 +1972,6 @@ function module:Refresh()
 		or self.onTaxi == "takeoff"
 		or (IsMounted() and IsFlying() and db.hideWhileMounted)
 		or UnitIsDeadOrGhost("player")
-		or IsResting()
 	then
 		HideAllIcons()
 		return
@@ -1918,8 +1983,13 @@ function module:Refresh()
 	local inPvP = InPvPInstance()
 
 	-- Talent reminders and class specials also cover arenas and battlegrounds,
-	-- the rest follows Hide in Open World there
-	if db.hideInOpenWorld and not inInstance and not inPvP then
+	-- the rest follows Hide in Open World there. My Reminders and the Forever
+	-- section have their own switches for the open world and rested areas.
+	local resting = IsResting() and true or false
+	local standard = not resting and (inInstance or inPvP or not db.hideInOpenWorld)
+	local custom = self:CustomActive(inInstance or inPvP, resting)
+	local forever = self:ForeverActive(inInstance or inPvP, resting)
+	if not (standard or custom or forever) then
 		HideAllIcons()
 		return
 	end
@@ -1928,7 +1998,7 @@ function module:Refresh()
 	local missing = _refreshMissing
 	wipe(missing)
 
-	if inInstance or not db.hideInOpenWorld then
+	if standard and (inInstance or not db.hideInOpenWorld) then
 		CollectRaidBuffs(missing, playerClass, db)
 		CollectAuras(missing, playerClass, specID, db)
 		-- The consumable and class special data is Retail's (Midnight items,
@@ -1939,14 +2009,22 @@ function module:Refresh()
 	end
 	-- Poisons, rites, imbues and shields are the player's own spells, unlike
 	-- consumables they count in PvP too
-	if not E.Forever and db.consumables.enable and (inInstance or inPvP or not db.hideInOpenWorld) then
+	if standard and not E.Forever and db.consumables.enable then
 		CollectClassSpecials(missing, playerClass, db.consumables)
 	end
-	if inInstance or inPvP then
+	if standard and (inInstance or inPvP) then
 		CollectTalents(missing, playerClass, specID, db)
 	end
+	if forever then
+		self:CollectForever(missing, playerClass, resting)
+	end
+	if custom then
+		self:CollectCustom(missing)
+	end
+	ScheduleNextRefresh()
 
-	HandleAppearSounds(missing)
+	_collected.standard, _collected.custom, _collected.forever = standard, custom, forever
+	HandleAppearSounds(missing, _collected)
 
 	HideAllIcons()
 	for i, e in ipairs(missing) do
@@ -2007,10 +2085,21 @@ local EVENTS = {
 	-- Taxi flights hide the icons, takeoff and landing
 	"PLAYER_CONTROL_LOST",
 	"PLAYER_CONTROL_GAINED",
+	-- My Reminders: an item that is ready again
+	"BAG_UPDATE_COOLDOWN",
 }
 -- A started key hides the talent reminders
 if not E.Forever then
 	EVENTS[#EVENTS + 1] = "CHALLENGE_MODE_START"
+else
+	-- Pet, its mood and weapon enchants, see Forever.lua
+	EVENTS[#EVENTS + 1] = "UNIT_PET"
+	EVENTS[#EVENTS + 1] = "UNIT_INVENTORY_CHANGED"
+	if E.myclass == "HUNTER" and C_EventUtils.IsEventValid("UNIT_HAPPINESS") then
+		EVENTS[#EVENTS + 1] = "UNIT_HAPPINESS"
+	elseif E.myclass == "WARLOCK" then
+		EVENTS[#EVENTS + 1] = "UNIT_SPELLCAST_SUCCEEDED"
+	end
 end
 
 -- Only the player and the group matter, nameplates, target and focus fire this constantly
@@ -2025,6 +2114,24 @@ end
 
 function module:BAG_UPDATE()
 	InvalidateBagCounts()
+	self:RequestRefresh()
+end
+
+-- Fires with every cast, only worth a refresh while a cooldown is watched
+function module:BAG_UPDATE_COOLDOWN()
+	if self.watchesCooldowns then
+		self:RequestRefresh()
+	end
+end
+
+function module:UNIT_PET(_, unit)
+	if unit == "player" then
+		self:RequestRefresh()
+	end
+end
+module.UNIT_INVENTORY_CHANGED = module.UNIT_PET
+
+function module:UNIT_HAPPINESS()
 	self:RequestRefresh()
 end
 
