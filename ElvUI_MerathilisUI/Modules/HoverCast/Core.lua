@@ -1915,7 +1915,7 @@ function module:GetEquippedItems()
 	end
 	-- Bag on-use items (potions, healthstones, consumables, etc.)
 	if C_Container then
-		for bag = 0, 4 do
+		for bag = 0, Enum.BagIndex.ReagentBag do
 			local numSlots = C_Container.GetContainerNumSlots(bag)
 			for slot = 1, numSlots do
 				local containerInfo = C_Container.GetContainerItemInfo(bag, slot)
