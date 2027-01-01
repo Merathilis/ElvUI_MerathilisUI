@@ -17,22 +17,18 @@
 
 -   [https://www.wowhead.com/](https://www.wowhead.com/)
 -   [https://www.townlong-yak.com/](https://www.townlong-yak.com/)
--   [https://wow.tools/](https://wow.tools/)
--   [https://wow.gamepedia.com](https://wow.gamepedia.com)
+-   [https://wago.tools/](https://wago.tools/)
+-   [https://warcraft.wiki.gg/](https://warcraft.wiki.gg/)
 
 ## Medias
 
 -   ToxiUI Team
-
-    -   Media/Texture/ToxiUI
 
 -   Simaia
 
     -   Media/Icons/ClassIcon
 
 -   LynUI, ElvUI Shadow & Light
-
-    -   Media/Icons/LynUI
 
 -   IconPark from https://iconpark.oceanengine.com/official
 
@@ -47,8 +43,8 @@
 -   Icon made by pixelperfect from www.flaticon.com
     -   Media/Icons/New.tga
 -   Icon made by kliwir art from www.flaticon.com
-    -   Media/Icons/Accept.tga
-    -   Media/Icons/Fail.tga
+    -   Media/Icons/Ok.tga
+    -   Media/Icons/No.tga
 -   Icon made by juicy_fish art from www.flaticon.com
     -   Media/Icons/Install.tga
 -   Blinker (The Blinker Project Authors) and TikTok Sans (TikTok Inc.), SIL Open Font License 1.1, in the modified versions from EllesmereUI
