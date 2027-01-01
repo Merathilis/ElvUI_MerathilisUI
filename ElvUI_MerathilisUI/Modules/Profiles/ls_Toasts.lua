@@ -32,6 +32,7 @@ function module:LoadLSProfile()
 						["y"] = -210,
 					},
 					["scale"] = 1,
+					["skin"] = "MerathilisUI",
 				},
 			},
 		}
@@ -39,16 +40,10 @@ function module:LoadLSProfile()
 
 	self:ApplyAceDBProfile(LC.db, I.ProfileNames.Default, {
 		["layouts"] = layouts,
-		["font"] = {
-			["name"] = I.Fonts.Primary,
-			["size"] = 11,
-		},
 		["colors"] = {
-			["enabled"] = true,
 			["threshold"] = 2,
 			["border"] = false,
 		},
-		["skin"] = "MerathilisUI",
 		["types"] = {
 			["garrison_6_0"] = {
 				["enabled"] = true,
