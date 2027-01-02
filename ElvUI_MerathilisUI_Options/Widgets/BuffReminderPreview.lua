@@ -34,10 +34,10 @@ local function CreateIcon(parent, entry)
 	icon:SetDesaturated(entry.desaturated or false)
 	MER:GetModule("MER_Skins"):CreateBG(icon)
 
-	button.text = button:CreateFontString(nil, "OVERLAY")
-	button.text:FontTemplate()
-	button.text:SetPoint("TOP", button, "BOTTOM", 0, -2)
-	button.text:SetText(entry.label or "")
+	button._text = button:CreateFontString(nil, "OVERLAY")
+	button._text:FontTemplate()
+	button._text:SetPoint("TOP", button, "BOTTOM", 0, -2)
+	button._text:SetText(entry.label or "")
 
 	button.count = button:CreateFontString(nil, "OVERLAY")
 	button.count:FontTemplate(nil, 10, "OUTLINE")
@@ -93,19 +93,13 @@ local function Update(widget)
 	local textHeight = db.showText and (db.textSize + 4) or 0
 
 	local holder = widget.holder
-	holder:SetSize(totalWidth, size + textHeight)
-	local available = widget.frame:GetWidth() - PADDING * 2
-	local scale = available > 0 and min(1, available / totalWidth) or 1
-	holder:SetScale(scale)
-	widget.frame:SetHeight(max(MIN_HEIGHT, (size + textHeight) * scale + PADDING * 2))
-
 	for index, button in ipairs(icons) do
 		button:SetSize(size, size)
 		button:ClearAllPoints()
 		button:SetPoint("TOPLEFT", holder, "TOPLEFT", (index - 1) * (size + spacing), 0)
 
-		button.text:FontTemplate(nil, db.textSize, db.textOutline)
-		button.text:SetShown(db.showText)
+		button._text:FontTemplate(nil, db.textSize, db.textOutline)
+		button._text:SetShown(db.showText)
 
 		local bagCount = button.bagCount
 		if db.showBagCount and bagCount ~= nil then
@@ -116,6 +110,17 @@ local function Update(widget)
 
 		ApplyGlow(button, db)
 	end
+
+	-- Long labels wrap as on the live row, the second line needs its own room here
+	if GetBuffReminder().FitRowLabels(icons, size + spacing) then
+		textHeight = textHeight + db.textSize
+	end
+
+	holder:SetSize(totalWidth, size + textHeight)
+	local available = widget.frame:GetWidth() - PADDING * 2
+	local scale = available > 0 and min(1, available / totalWidth) or 1
+	holder:SetScale(scale)
+	widget.frame:SetHeight(max(MIN_HEIGHT, (size + textHeight) * scale + PADDING * 2))
 
 	Preview.SetEnabled(widget, db.enable)
 end

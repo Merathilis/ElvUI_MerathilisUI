@@ -17,5 +17,7 @@ MER.Changelog[752] = {
 		"[Buff Reminder]: My Reminders. Pick any buff or item and get an icon while the buff is missing or about to end, while you carry too few of the item, or once its cooldown is over. The list is saved per character.",
 		"[Buff Reminder]: On WoW Forever, it can also remind you of weapon enchants, food, your pet and its mood, and of the reagents of your class. Off by default.",
 	},
-	IMPROVEMENTS = {},
+	IMPROVEMENTS = {
+		"[Buff Reminder]: Long names under icons next to each other no longer overlap, they wrap onto a second line.",
+	},
 }

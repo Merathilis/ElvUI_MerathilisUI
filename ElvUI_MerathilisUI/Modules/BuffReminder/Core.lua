@@ -1765,6 +1765,40 @@ local function HideAllIcons()
 	wipe(activeIcons)
 end
 
+-- A hidden label takes no room, nor does one whose width can't be read
+local function LabelWidth(text)
+	local width = text and text:IsShown() and text:GetUnboundedStringWidth() or 0
+	return E:IsSecretValue(width) and 0 or width
+end
+
+-- A label that would touch its neighbour's is held to its own slot and wraps onto
+-- a second line; one with free room beside it stays on one line. pitch is the
+-- distance from icon to icon. Returns true when a label was wrapped. Shared with
+-- the options preview.
+function module.FitRowLabels(row, pitch)
+	local wrapped = false
+	for i, btn in ipairs(row) do
+		local text = btn._text
+		local width, fit = LabelWidth(text), false
+		if width > pitch then
+			local prev, nxt = row[i - 1], row[i + 1]
+			fit = (prev and width + LabelWidth(prev._text) > 2 * pitch)
+				or (nxt and width + LabelWidth(nxt._text) > 2 * pitch)
+				or false
+		end
+
+		text:SetWidth(fit and pitch or 0)
+		if fit then
+			wrapped = true
+			text:SetWordWrap(true)
+			-- A single long word has no space to wrap at, it breaks inside
+			text:SetNonSpaceWrap(not strfind(text:GetText() or "", " ", 1, true))
+			text:SetMaxLines(2)
+		end
+	end
+	return wrapped
+end
+
 local function LayoutIcons()
 	local count = #activeIcons
 	if count == 0 then
@@ -1782,6 +1816,7 @@ local function LayoutIcons()
 		btn:ClearAllPoints()
 		btn:SetPoint("CENTER", iconAnchor, "CENTER", startX + (i - 1) * (sz + spacing), textH / 2)
 	end
+	module.FitRowLabels(activeIcons, sz + spacing)
 	iconAnchor:SetSize(max(totalW, sz), sz + textH)
 end
 
