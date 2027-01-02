@@ -3491,5 +3491,7 @@ L["Also reminds every other class of sharpening stones and oils."] = true
 L["Reminds you when your pet is missing or dead. For warlocks, a click summons the demon you used last."] = true
 L["Feed Pet"] = true
 L["Reminds you when your pet is not happy."] = true
+L["Stance"] = true
+L["Reminds you out of combat to go back to the stance of your main talent tree: Battle Stance for Arms, Berserker Stance for Fury, Defensive Stance for Protection."] = true
 L["Healthstone"] = true
 L["Reminds you when you carry fewer than this. 0 turns it off."] = true

@@ -1726,6 +1726,7 @@ P.buffReminder = {
 		weaponAll = false,
 		pet = true,
 		feedPet = true,
+		stance = false, -- warriors, the stance of the leading talent tree
 		wellFed = true,
 		-- remind below this many, 0 = off
 		reagents = {

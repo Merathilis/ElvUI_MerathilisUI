@@ -1235,7 +1235,7 @@ local function AcquireEntry()
 	e.mode, e.spellID, e.itemID, e.macro, e.texture, e.label = nil, nil, nil, nil, nil, nil
 	e.dismissKey, e.bagCount, e.desaturated = nil, nil, false
 	e.tooltipSpell, e.clickThrough, e.unit = nil, nil, nil
-	e.tooltipItem, e.tooltipText = nil, nil
+	e.tooltipItem, e.tooltipText, e.silent = nil, nil, nil
 	return e
 end
 module.AcquireEntry = AcquireEntry
@@ -1737,7 +1737,8 @@ local function HandleAppearSounds(missing, collected)
 			_soundCur[dk] = true
 			local key = SoundKey(dk)
 			-- One sound per refresh, a muted category must not swallow it
-			if not played and _soundPrimed[SoundGroup(key)] and not _soundPrev[dk] and db.sound.enable then
+			local isNew = _soundPrimed[SoundGroup(key)] and not _soundPrev[dk] and not missing[i].silent
+			if not played and isNew and db.sound.enable then
 				if db.sound[key] then
 					PlaySound(db.sound.soundKitID or 8960, "Master")
 					played = true
@@ -2134,6 +2135,13 @@ else
 		EVENTS[#EVENTS + 1] = "UNIT_HAPPINESS"
 	elseif E.myclass == "WARLOCK" then
 		EVENTS[#EVENTS + 1] = "UNIT_SPELLCAST_SUCCEEDED"
+	elseif E.myclass == "WARRIOR" then
+		-- The stance, and what can move the leading talent tree
+		EVENTS[#EVENTS + 1] = "UPDATE_SHAPESHIFT_FORM"
+		EVENTS[#EVENTS + 1] = "UPDATE_SHAPESHIFT_FORMS"
+		EVENTS[#EVENTS + 1] = "ACTIVE_COMBAT_CONFIG_CHANGED"
+		EVENTS[#EVENTS + 1] = "TRAIT_CONFIG_UPDATED"
+		EVENTS[#EVENTS + 1] = "CHARACTER_POINTS_CHANGED"
 	end
 end
 

@@ -698,6 +698,14 @@ module:AddOptions(function()
 			hidden = E.myclass ~= "HUNTER",
 			disabled = ForeverDisabled,
 		},
+		stance = {
+			order = 9,
+			type = "toggle",
+			name = L["Stance"],
+			desc = L["Reminds you out of combat to go back to the stance of your main talent tree: Battle Stance for Arms, Berserker Stance for Fury, Defensive Stance for Protection."],
+			hidden = E.myclass ~= "WARRIOR",
+			disabled = ForeverDisabled,
+		},
 	}
 	if E.Forever then
 		for index, reagent in ipairs(BR.REAGENTS) do

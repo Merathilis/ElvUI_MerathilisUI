@@ -3204,5 +3204,7 @@ L["Also reminds every other class of sharpening stones and oils."] = "Erinnert a
 L["Reminds you when your pet is missing or dead. For warlocks, a click summons the demon you used last."] = "Erinnert Dich, wenn Dein Begleiter fehlt oder tot ist. Beim Hexenmeister beschwört ein Klick den zuletzt benutzten Dämon."
 L["Feed Pet"] = "Tier füttern"
 L["Reminds you when your pet is not happy."] = "Erinnert Dich, wenn Dein Tier nicht glücklich ist."
+L["Stance"] = "Haltung"
+L["Reminds you out of combat to go back to the stance of your main talent tree: Battle Stance for Arms, Berserker Stance for Fury, Defensive Stance for Protection."] = "Erinnert Dich außerhalb des Kampfes, in die Haltung Deines wichtigsten Talentbaums zurückzuwechseln: Kampfhaltung für Waffen, Berserkerhaltung für Furor, Verteidigungshaltung für Schutz."
 L["Healthstone"] = "Gesundheitsstein"
 L["Reminds you when you carry fewer than this. 0 turns it off."] = "Erinnert Dich, wenn Du weniger als diese Anzahl dabeihast. 0 schaltet es aus."

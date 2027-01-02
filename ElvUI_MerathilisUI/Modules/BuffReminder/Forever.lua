@@ -2,8 +2,8 @@ local MER, W, WF, F, E, I, V, P, G, L = unpack(ElvUI_MerathilisUI)
 local module = MER:GetModule("MER_BuffReminder")
 
 -------------------------------------------------------------------------------
---  Weapon, pet and reagents (WoW Forever): what a class needs besides its
---  buffs. Reagents and levels after the presets of IdealReminderSystem by
+--  Weapon, pet, stance and reagents (WoW Forever): what a class needs besides
+--  its buffs. Reagents and levels after the presets of IdealReminderSystem by
 --  Thaxtin (MIT License), see CREDITS.md.
 -------------------------------------------------------------------------------
 
@@ -13,6 +13,8 @@ local ipairs, max, pairs, pcall, type = ipairs, math.max, pairs, pcall, type
 local Enum = Enum
 local GetInventoryItemID = GetInventoryItemID
 local GetInventoryItemTexture = GetInventoryItemTexture
+local GetNumShapeshiftForms = GetNumShapeshiftForms
+local GetShapeshiftFormInfo = GetShapeshiftFormInfo
 local IsMounted = IsMounted
 local UnitExists = UnitExists
 local UnitIsDead = UnitIsDead
@@ -78,6 +80,9 @@ local PET_HAPPY = 3
 local DEMONS = { [688] = true, [697] = true, [712] = true, [691] = true }
 -- Demonic Sacrifice: the demon is gone on purpose
 local SACRIFICE_BUFFS = { 18789, 18790, 18791, 18792 }
+
+-- Battle, Berserker and Defensive Stance for Arms, Fury and Protection
+local TREE_STANCES = { 2457, 2458, 71 }
 
 local function Readable(value)
 	return value ~= nil and not E:IsSecretValue(value)
@@ -227,6 +232,64 @@ function module:UNIT_SPELLCAST_SUCCEEDED(_, unit, _, spellID)
 end
 
 -------------------------------------------------------------------------------
+--  Stance
+-------------------------------------------------------------------------------
+local leadTree -- index of the leading tree, false without one, nil = read again
+
+local function GetLeadTree()
+	if leadTree == nil then
+		local index, _, tied = F.GetForeverTopTree()
+		-- Without an index it may just not be readable yet, so nothing is kept
+		if not index then
+			return
+		end
+		leadTree = not tied and index or false
+	end
+	return leadTree
+end
+
+-- Nothing shows without a leading tree, before its stance is learned, or while
+-- the stance bar can't be read
+local function CollectStance(missing)
+	local stanceID = TREE_STANCES[GetLeadTree() or 0]
+	local numForms = stanceID and GetNumShapeshiftForms()
+	if not Readable(numForms) then
+		return
+	end
+
+	for i = 1, numForms do
+		-- Stances are forms, not auras
+		local _, isActive, _, spellID = GetShapeshiftFormInfo(i)
+		if E:IsSecretValue(isActive) or E:IsSecretValue(spellID) then
+			return
+		end
+		if spellID == stanceID then
+			if not isActive then
+				local e = Add(missing, "stance")
+				e.mode = "spell"
+				e.spellID = stanceID
+				e.label = module.ShortLabel(module.SpellName(stanceID))
+				-- It comes back with every stance switch
+				e.silent = true
+			end
+			return
+		end
+	end
+end
+
+if E.Forever and E.myclass == "WARRIOR" then
+	function module:PLAYER_TALENT_UPDATE()
+		leadTree = nil
+		self:RequestRefresh()
+	end
+	module.ACTIVE_COMBAT_CONFIG_CHANGED = module.PLAYER_TALENT_UPDATE
+	module.TRAIT_CONFIG_UPDATED = module.PLAYER_TALENT_UPDATE
+	module.CHARACTER_POINTS_CHANGED = module.PLAYER_TALENT_UPDATE
+	module.UPDATE_SHAPESHIFT_FORM = module.RequestRefresh
+	module.UPDATE_SHAPESHIFT_FORMS = module.RequestRefresh
+end
+
+-------------------------------------------------------------------------------
 --  Reagents
 -------------------------------------------------------------------------------
 ---@return number? itemID the reagent for the level, nil below the first one
@@ -296,6 +359,9 @@ function module:CollectForever(missing, class, resting)
 	if not resting then
 		CollectWeapon(missing, class, level, db)
 		CollectPet(missing, class, db)
+		if db.stance and class == "WARRIOR" then
+			CollectStance(missing)
+		end
 		if db.wellFed and self:IsBuffMissing(WELL_FED) then
 			local e = Add(missing, "wellFed")
 			SetInfo(e, self.Tex(WELL_FED))

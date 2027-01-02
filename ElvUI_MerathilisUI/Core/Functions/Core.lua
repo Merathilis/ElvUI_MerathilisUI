@@ -1175,6 +1175,58 @@ function F.GetPlayerSpec()
 	return specIndex, specID
 end
 
+local function ByOrderIndex(a, b)
+	return a.orderIndex < b.orderIndex
+end
+
+-- The config's one trait tree holds the class's three trees as trait groups
+local function ReadForeverTopTree(group)
+	group = group or C_SpecializationInfo.GetActiveSpecGroup()
+	local configID = C_SpecializationInfo.GetCombatConfigIDForSpecGroup(group)
+	local config = configID and C_Traits.GetConfigInfo(configID)
+	local treeID = config and config.treeIDs and config.treeIDs[1]
+	local trees = treeID and C_Traits.GetGroupDisplayInfoByTreeID(treeID)
+	if type(trees) ~= "table" or #trees == 0 then
+		return
+	end
+	table.sort(trees, ByOrderIndex)
+
+	local ids = {}
+	for i = 1, #trees do
+		ids[i] = trees[i].groupID
+	end
+
+	local spentBy = {}
+	for _, g in ipairs(C_Traits.GetGroupCurrencyInfo(configID, ids) or {}) do
+		local currency = g.currencyInfos and g.currencyInfos[1]
+		spentBy[g.traitNodeGroupID] = currency and currency.spent or 0
+	end
+
+	local index, best, tied = nil, 0, false
+	for i = 1, #trees do
+		local spent = spentBy[trees[i].groupID] or 0
+		if spent > best then
+			index, best, tied = i, spent, false
+		elseif spent == best and spent > 0 then
+			tied = true
+		end
+	end
+	return index, index and trees[index].displayName, tied
+end
+
+---WoW Forever: the talent tree holding the most points in a spec group's build,
+---the leftmost one on a tie. All nil without points or while the build can't be read.
+---@param group number? spec group, the active one by default
+---@return number? index 1 to 3, from left to right
+---@return string? name
+---@return boolean? tied another tree holds as many points
+function F.GetForeverTopTree(group)
+	local ok, index, name, tied = pcall(ReadForeverTopTree, group)
+	if ok then
+		return index, name, tied
+	end
+end
+
 ---Move frame by offset while preserving all anchor points
 ---@param frame Frame The frame to move
 ---@param x number X offset to apply

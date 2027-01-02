@@ -248,52 +248,10 @@ local function ActiveSpecGroup()
 	end
 end
 
-local function ByOrderIndex(a, b)
-	return a.orderIndex < b.orderIndex
-end
-
--- The tree with the most points in a group's build ("Holy"), or nil. The
--- config's one trait tree holds the class's three trees as trait groups.
-local function ReadTopTree(group)
-	local configID = C_SpecializationInfo.GetCombatConfigIDForSpecGroup(group)
-	local config = configID and C_Traits.GetConfigInfo(configID)
-	local treeID = config and config.treeIDs and config.treeIDs[1]
-	if not treeID then
-		return nil
-	end
-
-	local trees = C_Traits.GetGroupDisplayInfoByTreeID(treeID)
-	if type(trees) ~= "table" or #trees == 0 then
-		return nil
-	end
-	tsort(trees, ByOrderIndex)
-
-	local ids = {}
-	for i = 1, #trees do
-		ids[i] = trees[i].groupID
-	end
-
-	local spentBy = {}
-	for _, g in ipairs(C_Traits.GetGroupCurrencyInfo(configID, ids) or {}) do
-		local c = g.currencyInfos and g.currencyInfos[1]
-		spentBy[g.traitNodeGroupID] = c and c.spent or 0
-	end
-
-	local best, bestSpent = nil, 0
-	for i = 1, #trees do
-		local spent = spentBy[trees[i].groupID] or 0
-		if spent > bestSpent then
-			best, bestSpent = trees[i].displayName, spent
-		end
-	end
-
-	return best
-end
-
 local function SpecGroupName(group)
 	local tab = group == 1 and _G.DUAL_SPEC_PRIMARY or _G.DUAL_SPEC_SECONDARY
-	local ok, tree = pcall(ReadTopTree, group)
-	return (ok and tree) and (tab .. " (" .. tree .. ")") or tab
+	local _, tree = F.GetForeverTopTree(group)
+	return tree and (tab .. " (" .. tree .. ")") or tab
 end
 
 -- The spec group a listed loadout stands for, or nil for a real loadout
