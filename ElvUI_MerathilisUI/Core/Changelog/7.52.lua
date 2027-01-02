@@ -19,5 +19,6 @@ MER.Changelog[752] = {
 	},
 	IMPROVEMENTS = {
 		"[Buff Reminder]: Long names under icons next to each other no longer overlap, they wrap onto a second line.",
+		"[Skins]: The MapNotes skin now also covers the new MapNotes UI on the world map: the header with its dropdowns and buttons, the controls in its options menu, the search filters, the result list and the question whether to turn it on. The windows for your own icons are skinned too, like the editor, the icon selection and the sharing and restore windows.",
 	},
 }
