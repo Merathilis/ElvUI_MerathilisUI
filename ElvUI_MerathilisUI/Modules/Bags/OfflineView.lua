@@ -244,6 +244,10 @@ local function Slot_OnEnter(self)
 		return
 	end
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	-- A caged pet has a tooltip of its own, placed where GameTooltip would stand
+	if item.str:find("|Hbattlepet:", 1, true) and _G.BattlePetToolTip_ShowLink(item.str) then
+		return
+	end
 	if not pcall(GameTooltip.SetHyperlink, GameTooltip, item.str) then
 		GameTooltip:AddLine(item.name, 1, 1, 1)
 	end

@@ -131,6 +131,7 @@ local CHECKBOX_HEIGHT = 24
 
 local frame
 local events = CreateFrame("Frame")
+local Schedule -- below, the window's OnShow needs it
 local flaskIDs
 local rows, heads = {}, {}
 local units = {} -- display order
@@ -561,6 +562,17 @@ local function CreateWindow()
 		self:StopMovingOrSizing()
 		Listen(false)
 		StopWake()
+	end)
+	-- Also runs when a hidden interface (Alt+Z) comes back: everything is read anew,
+	-- and a fight that began meanwhile closes the window
+	frame:SetScript("OnShow", function(self)
+		if InCombatLockdown() then
+			self:Hide()
+			return
+		end
+		Listen(true)
+		rosterDirty = true
+		Schedule()
 	end)
 	tinsert(_G.UISpecialFrames, "MER_RaidBuffCheck")
 
@@ -1039,7 +1051,7 @@ local function Flush()
 	Render()
 end
 
-local function Schedule()
+function Schedule()
 	if not flushPending then
 		flushPending = true
 		C_Timer.After(0.2, Flush)
@@ -1071,7 +1083,6 @@ local function Open()
 		CreateWindow()
 	end
 	frame:Show()
-	Listen(true)
 	Rebuild()
 end
 

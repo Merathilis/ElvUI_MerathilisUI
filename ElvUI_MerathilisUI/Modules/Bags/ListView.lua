@@ -149,6 +149,9 @@ local function StampEntry(entry)
 
 	if entry.isUntilEquipped then
 		bindType = BIND_UNTIL_EQUIPPED
+	elseif entry.isWarbound and bindType == IB.OnAcquire then
+		-- Some warbound items report bind on pickup and carry the account flag instead
+		bindType = IB.ToBnetAccount
 	end
 	if entry.isBound and BIND_BECOMES_SOULBOUND[bindType] then
 		entry.lvBind = L["SB"]

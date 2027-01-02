@@ -427,8 +427,13 @@ function handlers.PLAYER_ENTERING_WORLD()
 end
 handlers.ZONE_CHANGED_NEW_AREA = handlers.PLAYER_ENTERING_WORLD
 
+-- InCombatLockdown() already reports true here, but protected calls stay legal until
+-- this handler returns: hide now, HideTeleportPrompt would wait for the end of combat
 function handlers.PLAYER_REGEN_DISABLED()
-	module:HideTeleportPrompt()
+	pendingShow, pendingHide = nil, nil
+	if frame and frame:IsShown() then
+		frame:Hide()
+	end
 end
 
 function handlers.PLAYER_REGEN_ENABLED()

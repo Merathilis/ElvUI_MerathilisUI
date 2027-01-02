@@ -1425,6 +1425,34 @@ local function FitMacro(text, hover)
 	return nil
 end
 
+-- A player's own macro that does not fit behind its HoverCast guards: the guards
+-- go into one /stopmacro and the macro's # lines (icon and tooltip, they run
+-- nothing) are left out, then the mount guard goes too, since the key itself is
+-- given back while mounted or flying (mer_hoverguard). The commands stay whole,
+-- nil when they still do not fit.
+local function FitUserMacro(binding)
+	local idx = GetBindingMacroIndex(binding)
+	local body = idx and GetMacroBody(idx)
+	if not body then
+		return nil
+	end
+	body = ("\n" .. body):gsub("\n#[^\n]*", ""):gsub("^\n", "")
+
+	local unitType = GetBindingUnitType(binding)
+	local stop = unitType == "friendly" and "[@mouseover,nohelp]"
+		or unitType == "harmful" and "[@mouseover,noharm]"
+		or ""
+	if binding.oocOnly then
+		stop = stop .. "[combat]"
+	end
+
+	local text = "/stopmacro " .. stop .. "[mounted][flying]\n" .. body
+	if #text > MACRO_MAX then
+		text = (stop ~= "" and "/stopmacro " .. stop .. "\n" or "") .. body
+	end
+	return #text <= MACRO_MAX and text or nil
+end
+
 -- Wraps base macrotext with Smart Rez: when binding.smartRez is set, dynamic-rez
 -- /cast lines are prepended (they fail their [dead] condition on a living unit,
 -- so the macro falls through to the normal action). Every result fits the
@@ -1438,7 +1466,10 @@ local function BuildMacroText(binding)
 	if binding.type ~= "macro" then
 		cleared = AddTargetingClears(plain)
 	end
-	local base = FitMacro(cleared, hover) or FitMacro(plain, hover) or plain
+	local base = FitMacro(cleared, hover)
+		or FitMacro(plain, hover)
+		or (hover and binding.type == "macro" and FitUserMacro(binding))
+		or plain
 	if not binding.smartRez then
 		return base
 	end
